@@ -119,8 +119,7 @@ public final class ResonanceService implements Listener {
         if (!profile.hasClass() || !RunesmithClass.ID.equalsIgnoreCase(profile.classId())) {
             return false;
         }
-        int minLevel = config.raw().getInt("runes.resonance.min-level", 4);
-        return profile.level() >= minLevel;
+        return classManager.has(player, "runesmith", "resonance");
     }
 
     private boolean roll() {

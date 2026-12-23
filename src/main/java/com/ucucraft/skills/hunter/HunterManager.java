@@ -141,6 +141,7 @@ public final class HunterManager implements Listener {
         player.getInventory().setItemInMainHand(item);
         lang.send(player, "hunter.reroll-done", Map.of(
                 "name", modName(roll), "left", String.valueOf(max - modifiers.rerollCount(item))));
+        classManager.award(player, "reforge");
     }
 
     /** Tier-1 positive fallback so a paid reroll always changes the bow. */

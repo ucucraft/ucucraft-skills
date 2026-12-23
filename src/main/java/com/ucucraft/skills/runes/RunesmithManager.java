@@ -167,12 +167,12 @@ public final class RunesmithManager implements Listener {
                 lang.send(player, "runes.carve-remapped", Map.of("rune", patternName(rune)));
                 return;
             }
-            int upgradeMin = config.raw().getInt("runes.upgrade.min-level", 3);
-            if (level < upgradeMin) {
-                lang.send(player, "runes.carve-upgrade-locked", Map.of("level", String.valueOf(upgradeMin)));
+            if (!classManager.has(player, "runesmith", "upgrade-runes")) {
+                classManager.sendLocked(player, "runesmith", "upgrade-runes");
                 return;
             }
-            int maxUpgrades = config.raw().getInt("runes.max-upgrades", 3);
+            // Runeweaver allows one more.
+            int maxUpgrades = config.raw().getInt("runes.max-upgrades", 3) + (int) classManager.bonus(player, "max-upgrades");
             if (runes.upgrades(base) >= maxUpgrades) {
                 lang.send(player, "runes.carve-upgrade-limit", Map.of("max", String.valueOf(maxUpgrades)));
                 return;
@@ -222,6 +222,7 @@ public final class RunesmithManager implements Listener {
                 }
                 lang.send(player, "runes.carve-win", Map.of(
                         "rune", patternName(rune), "roman", RuneService.roman(grantedLevel)));
+                classManager.award(player, "carve");
             }
             case PARTIAL -> {
                 int grantedLevel = Math.max(1, roller.carveLevel(tier, rune.enchantment()) - 1);
@@ -231,6 +232,7 @@ public final class RunesmithManager implements Listener {
                 }
                 lang.send(player, "runes.carve-partial", Map.of(
                         "rune", patternName(rune), "roman", RuneService.roman(grantedLevel)));
+                classManager.award(player, "carve-partial");
             }
             case FAIL -> {
                 runes.applyCurse(item, randomCurse());
@@ -283,9 +285,8 @@ public final class RunesmithManager implements Listener {
             Rune rune = offPattern == null ? null : registry.get(offPattern);
             if (rune != null) {
                 event.setCancelled(true);
-                int nonArmorMin = config.raw().getInt("runes.non-armor.min-level", 2);
-                if (level < nonArmorMin) {
-                    lang.send(player, "runes.carve-non-armor-locked", Map.of("level", String.valueOf(nonArmorMin)));
+                if (!classManager.has(player, "runesmith", "gear-runes")) {
+                    classManager.sendLocked(player, "runesmith", "gear-runes");
                 } else {
                     carveNonArmor(player, main, off, rune, level);
                 }
@@ -344,9 +345,8 @@ public final class RunesmithManager implements Listener {
      * duplication chains, and a template is refused outright once its own budget hits 0.
      */
     private void duplicate(Player player, ItemStack template, int level) {
-        int minLevel = config.raw().getInt("runes.duplication.min-level", 2);
-        if (level < minLevel) {
-            lang.send(player, "runes.duplicate-need-level", Map.of("level", String.valueOf(minLevel)));
+        if (!classManager.has(player, "runesmith", "copy-templates")) {
+            classManager.sendLocked(player, "runesmith", "copy-templates");
             return;
         }
         if (isCopy(template)) {
@@ -393,6 +393,7 @@ public final class RunesmithManager implements Listener {
         giveBack(player, extra);
 
         lang.send(player, "runes.duplicate-done", Map.of("remaining", String.valueOf(remaining)));
+        classManager.award(player, "duplicate");
     }
 
     private Integer copiesRemaining(ItemStack item) {
@@ -418,20 +419,19 @@ public final class RunesmithManager implements Listener {
     }
 
     private void stripCurse(Player player, ItemStack item, int level) {
-        int minLevel = config.raw().getInt("runes.strip-curse.min-level", 3);
-        if (level < minLevel) {
-            lang.send(player, "runes.strip-need-level", Map.of("level", String.valueOf(minLevel)));
+        if (!classManager.has(player, "runesmith", "strip-curses")) {
+            classManager.sendLocked(player, "runesmith", "strip-curses");
             return;
         }
         runes.stripCurse(item);
         player.getInventory().setItemInMainHand(item);
         lang.send(player, "runes.strip-done");
+        classManager.award(player, "strip");
     }
 
     private void transfer(Player player, ItemStack source, int level) {
-        int minLevel = config.raw().getInt("runes.transfer.min-level", 3);
-        if (level < minLevel) {
-            lang.send(player, "runes.transfer-need-level", Map.of("level", String.valueOf(minLevel)));
+        if (!classManager.has(player, "runesmith", "move-runes")) {
+            classManager.sendLocked(player, "runesmith", "move-runes");
             return;
         }
         ItemStack target = player.getInventory().getItemInOffHand();
@@ -455,7 +455,7 @@ public final class RunesmithManager implements Listener {
             lang.send(player, "runes.carve-banned", Map.of("rune", patternName(rune)));
             return;
         }
-        if (!targetArmor && level < config.raw().getInt("runes.non-armor.min-level", 2)) {
+        if (!targetArmor && !classManager.has(player, "runesmith", "gear-runes")) {
             lang.send(player, "runes.transfer-target-invalid");
             return;
         }
@@ -469,6 +469,7 @@ public final class RunesmithManager implements Listener {
         runes.apply(target, rune, enchantment, material, grantedLevel, targetArmor);
         player.getInventory().setItemInOffHand(target);
         lang.send(player, "runes.transfer-done");
+        classManager.award(player, "transfer");
     }
 
     // --- Helpers --------------------------------------------------------------------------------

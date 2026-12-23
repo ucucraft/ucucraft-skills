@@ -11,6 +11,8 @@ public final class PlayerProfile {
     private double xp;
     private boolean guardStance;
     private long nextStanceSwitch;
+    private final java.util.Set<String> learned = new java.util.LinkedHashSet<>();
+    private long nextTreeReset;
 
     public PlayerProfile(UUID uuid) {
         this.uuid = uuid;
@@ -34,8 +36,22 @@ public final class PlayerProfile {
         return guardStance && hasWarriorStances();
     }
 
+    /** Stances come from the Warrior tree's Battle Stance node. */
     public boolean hasWarriorStances() {
-        return level >= 3 && "warrior".equals(classId);
+        return "warrior".equals(classId) && learned.contains("battle-stance");
+    }
+
+    /** Skill tree nodes learned for the current class, root not included. */
+    public java.util.Set<String> learned() {
+        return learned;
+    }
+
+    public long nextTreeReset() {
+        return nextTreeReset;
+    }
+
+    public void nextTreeReset(long at) {
+        nextTreeReset = at;
     }
 
     public long nextStanceSwitch() {

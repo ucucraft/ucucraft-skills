@@ -43,7 +43,7 @@ public final class ThiefSmoke implements Listener {
     @EventHandler
     public void onSwap(PlayerSwapHandItemsEvent event) {
         Player thief = event.getPlayer();
-        if (!thief.isSneaking() || thiefLevel(thief) < config.raw().getInt("thief.smoke.min-level", 3)) {
+        if (!thief.isSneaking() || !classManager.has(thief, "thief", "smoke-screen")) {
             return;
         }
         event.setCancelled(true);

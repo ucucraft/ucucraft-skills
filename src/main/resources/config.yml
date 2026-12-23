@@ -10,9 +10,125 @@ storage:
 # Default level-progression curve, used unless a class overrides it.
 # xpForLevel(n) = base * (multiplier ^ (n - 1))
 progression:
-  base-xp: 100
-  multiplier: 1.35
-  max-level: 50
+  # XP from one level to the next: base-xp * multiplier^(level - 1), so 200, 320, 512, 819.
+  base-xp: 200
+  multiplier: 1.6
+  # The class abilities stop at level 5 (most at 4).
+  max-level: 5
+  # With Countries: the highest level a country's era allows. An era not listed allows what the
+  # last listed era before it allows. XP stops at a full bar until the country reaches the era,
+  # and the level comes the next time XP is earned or the player joins. Levels are never taken away.
+  era-caps:
+    stone-age: 1
+    copper-age: 2
+    iron-age: 3
+    gunpowder-age: 4
+    diamond-age: 5
+  # Highest level for a player without a country.
+  countryless-cap: 1
+
+# Class XP for class work, per class. A source a class doesn't list gives it nothing.
+#   melee-kill / sneak-kill: a hostile mob killed by hand (sneak-kill while sneaking, on top)
+#   ranged-kill: a hostile mob or wild animal killed by the player's own arrow or bolt
+# Mobs from spawners, eggs, commands and breeding never give XP.
+xp:
+  warrior:
+    melee-kill: 4
+  hunter:
+    ranged-kill: 4
+    reforge: 25
+  thief:
+    lockpick: 15
+    pickpocket: 20
+    sneak-kill: 3
+  blacksmith:
+    forge: 25
+    fix: 10
+  runesmith:
+    carve: 30
+    carve-partial: 15
+    duplicate: 20
+    strip: 15
+    transfer: 20
+
+# Skill trees. Each class starts with its root node. Every level after the first gives one
+# point, so 4 points by level 5, and every tree has more nodes than that: a player picks a path.
+#   level     the class level the node needs (so the country's era, see progression.era-caps)
+#   row       its line in the menu drawing; the column is its level
+#   requires  any one of these must be learned first (none: the root)
+#   excludes  learning one rules out the other
+#   attributes "attribute amount" while learned; "*0.1" multiplies (adds 10%)
+#   bonus     adds to a number the class reads (named in each node's comment)
+# Names and descriptions are under tree.<class>.<node> in the language files.
+trees:
+  # Assault or defence, a tougher body, or a fighter who heals from kills.
+  warrior:
+    strike: {level: 1, row: 1, icon: "minecraft:iron_sword"}
+    battle-stance: {level: 2, row: 0, icon: "minecraft:shield", requires: [strike]}
+    bulwark: {level: 3, row: 1, icon: "minecraft:iron_chestplate", requires: [battle-stance], excludes: [warlord],
+      bonus: {guard-reduction: 0.05}}           # Guard stance blocks this much more melee damage
+    warlord: {level: 5, row: 0, icon: "minecraft:netherite_sword", requires: [battle-stance], excludes: [bulwark],
+      bonus: {strike-max: 0.05}}                # Assault's cap on the strike bonus goes up by this
+    thick-skin: {level: 2, row: 2, icon: "minecraft:leather_chestplate", requires: [strike],
+      attributes: ["max_health 4"]}
+    unshakable: {level: 4, row: 2, icon: "minecraft:anvil", requires: [thick-skin],
+      attributes: ["knockback_resistance 0.4", "explosion_knockback_resistance 0.5"]}
+    second-wind: {level: 3, row: 3, icon: "minecraft:golden_apple", requires: [strike],
+      bonus: {heal-on-kill: 2}}                 # health restored by killing a hostile mob by hand
+  # One long tracker line to the capstone, a marksman line, and the crossbow on its own.
+  hunter:
+    reforge: {level: 1, row: 1, icon: "minecraft:fletching_table"}
+    mark-prey: {level: 2, row: 0, icon: "minecraft:spyglass", requires: [reforge]}
+    fleet-foot: {level: 3, row: 0, icon: "minecraft:rabbit_foot", requires: [mark-prey],
+      attributes: ["movement_speed *0.08"]}
+    predators-rush: {level: 4, row: 0, icon: "minecraft:sugar", requires: [fleet-foot]}
+    hawk-eye: {level: 5, row: 0, icon: "minecraft:ender_eye", requires: [predators-rush],
+      bonus: {mark-radius: 8, mark-seconds: 4}} # Mark Prey reaches further and lasts longer
+    ready-crossbow: {level: 3, row: 1, icon: "minecraft:crossbow", requires: [reforge]}
+    slowing-arrows: {level: 2, row: 2, icon: "minecraft:tipped_arrow", requires: [reforge]}
+    steady-aim: {level: 3, row: 2, icon: "minecraft:bow", requires: [slowing-arrows]}
+    stacking-hits: {level: 4, row: 2, icon: "minecraft:spectral_arrow", requires: [steady-aim]}
+  # Fighter, ghost or cutpurse; the last two rule each other out at the end.
+  thief:
+    shadow: {level: 1, row: 1, icon: "minecraft:black_dye"}
+    backstab: {level: 2, row: 0, icon: "minecraft:iron_sword", requires: [shadow]}
+    light-feet: {level: 4, row: 0, icon: "minecraft:leather_boots", requires: [backstab],
+      attributes: ["sneaking_speed 0.15", "safe_fall_distance 3"]}
+    smoke-screen: {level: 3, row: 1, icon: "minecraft:gunpowder", requires: [shadow]}
+    ghost: {level: 5, row: 1, icon: "minecraft:phantom_membrane", requires: [smoke-screen], excludes: [deep-pockets]}
+    quiet-picks: {level: 2, row: 2, icon: "minecraft:tripwire_hook", requires: [shadow],
+      bonus: {quiet-lockpick: 1}}               # picking a lock makes no sound
+    pickpocket: {level: 3, row: 2, icon: "minecraft:bundle", requires: [quiet-picks]}
+    deep-pockets: {level: 4, row: 2, icon: "minecraft:chest", requires: [pickpocket], excludes: [ghost],
+      bonus: {pickpocket-choices: 3}}           # more of the victim's items to pick from
+  # Better forging, a sturdier smith, or both halfway.
+  blacksmith:
+    hammer: {level: 1, row: 1, icon: "minecraft:anvil"}
+    steady-hand: {level: 2, row: 0, icon: "minecraft:iron_ingot", requires: [hammer],
+      bonus: {forge-chance: 0.10}}              # added to the chance a strike forges a modifier
+    masterwork: {level: 4, row: 0, icon: "minecraft:smithing_table", requires: [steady-hand],
+      bonus: {rerolls: 2}}                      # more forges allowed on one item
+    grandmaster: {level: 5, row: 0, icon: "minecraft:netherite_ingot", requires: [masterwork],
+      bonus: {forge-chance: 0.10, rerolls: 1}}
+    tempered-skin: {level: 3, row: 1, icon: "minecraft:iron_chestplate", requires: [hammer],
+      attributes: ["armor_toughness 2"]}
+    anvil-born: {level: 2, row: 2, icon: "minecraft:iron_block", requires: [hammer],
+      attributes: ["knockback_resistance 0.2", "max_health 2"]}
+    miners-grip: {level: 3, row: 2, icon: "minecraft:iron_pickaxe", requires: [anvil-born],
+      attributes: ["block_break_speed *0.15"]}
+  # Runes on gear, copying and moving them, or the long road of upgrades.
+  runesmith:
+    runes: {level: 1, row: 1, icon: "minecraft:smithing_table"}
+    gear-runes: {level: 2, row: 0, icon: "minecraft:diamond_sword", requires: [runes]}
+    resonance: {level: 4, row: 0, icon: "minecraft:amethyst_shard", requires: [gear-runes]}
+    copy-templates: {level: 2, row: 1, icon: "minecraft:paper", requires: [runes]}
+    move-runes: {level: 3, row: 1, icon: "minecraft:ender_pearl", requires: [copy-templates]}
+    strip-curses: {level: 3, row: 2, icon: "minecraft:milk_bucket", requires: [runes]}
+    upgrade-runes: {level: 4, row: 2, icon: "minecraft:experience_bottle", requires: [strip-curses]}
+    runeweaver: {level: 5, row: 2, icon: "minecraft:enchanted_book", requires: [upgrade-runes],
+      bonus: {max-upgrades: 1}}                 # one more upgrade per item
+  # A full tree can be reset this often; Forget class always clears it.
+  reset-cooldown-hours: 24
 
 # The specialty scroll item.
 scroll:
@@ -20,8 +136,22 @@ scroll:
   # MiniMessage. <class> is replaced with the target class display name.
   name: "<gradient:#7f5af0:#2cb67d>Scroll of <class></gradient>"
   glow: true
+  # Sprite from the UcucraftItems resource pack; <class> is the class id. Empty for plain paper.
+  item-model: "ucucraft:class_scroll_<class>"
   # Class id granted when the scroll is used. Must match a registered class id.
   grants: example
+
+# The class menu (/skills class), shown on the Countries screen when Countries is installed.
+menu:
+  # Classes listed, in this order. Their text is under menu.classes in the language file.
+  order: [warrior, hunter, thief, blacksmith, runesmith]
+  # Name colour of each class, matching the seal on its scroll.
+  colours:
+    warrior: "#ef5330"
+    hunter: "#67b85a"
+    thief: "#a98ad8"
+    blacksmith: "#ef9a3a"
+    runesmith: "#6cc6ef"
 
 # Per-class tuning. Classes are registered in code but read their numbers here.
 classes:
@@ -86,7 +216,6 @@ hunter:
     4: { max-tier: 4, base-chance: 0.60, tier-weights: [25, 35, 25, 15] }
   # Level 2 "slow arrow": a chance on each shot for extra damage + slowness, with cue + trail.
   arrow-slow:
-    min-level: 2
     chance: 0.10
     damage-multiplier: 1.05
     slowness-seconds: 1
@@ -95,31 +224,26 @@ hunter:
     particle: SNOWFLAKE
   # Level 2 "highlight prey": sneak + right-click a bow to glow nearby mobs (and mark them as prey).
   highlight:
-    min-level: 2
     radius: 16
     duration-seconds: 6
     cooldown-seconds: 24
     sound: "minecraft:entity.fox.sniff"
   # Level 3 crossbow mastery.
   crossbow:
-    min-level: 3
     keep-loaded-chance: 0.05   # chance the crossbow stays loaded after firing
   # Level 3 steady aim: sneak and hold still with a bow/crossbow to charge a bonus shot.
   steady-aim:
-    min-level: 3
     charge-seconds: 1.5        # time held still + sneaking before the next shot is focused
     damage-multiplier: 1.10     # damage multiplier applied to the focused shot on hit
     move-tolerance: 0.08       # blocks of movement allowed between checks before focus resets
     ready-sound: "minecraft:block.note_block.pling"  # paired with the action-bar cue (accessibility)
   # Level 4 consecutive-hit damage stacking.
   stacking:
-    min-level: 4
     window-seconds: 4
     damage-per-stack: 0.25
     max-bonus: 1.0
   # Level 4 reward for killing highlighted prey.
   marked-kill:
-    min-level: 4
     speed-seconds: 5
     speed-amplifier: 0
     regen-seconds: 5
@@ -158,14 +282,12 @@ thief:
     min-level: 1
     max-blocks: 6.0        # sneaking negates fall damage for falls up to this height
   backstab:
-    min-level: 2
     multiplier: 1.10        # damage multiplier for a sneaking hit from behind
     rear-threshold: 0.2     # how far into the target's rear arc the attacker must be (0..1)
   # Level 3: pickpocket a nearby player. Success is decided by a minigame, not luck; on success the
   # thief picks one of a few random items from a menu, which is dropped to them.
   pickpocket:
     enabled: false
-    min-level: 3
     minigame: typing        # registered minigame id (typing | clicking | rhythm | sequence)
     choices: 5              # random victim items offered in the selection menu
     amount: 1               # size of the chosen stack that is taken
@@ -182,10 +304,8 @@ thief:
     min-level: 1
     delay-seconds-per-level: 3
     max-delay-seconds: 60
-    silent-level: 5
   # Level 3: Smoke Screen (sneak + swap-hand / F).
   smoke:
-    min-level: 3
     cooldown-seconds: 60
     radius: 3
     particle: CAMPFIRE_SIGNAL_SMOKE
@@ -316,10 +436,8 @@ runes:
     enchantments: [binding_curse, vanishing_curse]
   # Level 2: weapons/tools/bows too (rendered as lore only — vanilla trims are armour-only).
   non-armor:
-    min-level: 2
   # Level 2: duplicate a smithing template. "TYPE:amount" or "MATERIAL:amount".
   duplication:
-    min-level: 2
     cost:
       - "EMERALD:3"
       - "DIAMOND:1"
@@ -351,18 +469,14 @@ runes:
   # Level 3: re-carve the same pattern with a better material, keeping the rune.
   max-upgrades: 3
   upgrade:
-    min-level: 3
   # Level 3: move a rune from one item to another.
   transfer:
-    min-level: 3
   # Level 3: strip a rune-curse. Vanilla grindstone can never do this on its own (EnchantmentGate).
   strip-curse:
-    min-level: 3
   # Level 4 passive: a held runed item has a chance to act one level higher. Scoped to what Bukkit's
   # public API can pre-compute (Fortune drops, melee/armor damage families, Mending's repair amount);
   # every other rune still procs the sound + particle even without a numeric effect. See docs/runesmith.md.
   resonance:
-    min-level: 4
     chance: 0.15
     mend-bonus: 0.5
     sound: "minecraft:block.amethyst_block.chime"

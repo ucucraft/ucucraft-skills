@@ -78,7 +78,7 @@ public final class GlowService implements Listener {
                 || GearType.of(player.getInventory().getItemInMainHand().getType()) != GearType.BOW) {
             return;
         }
-        if (hunterLevel(player) < config.raw().getInt("hunter.highlight.min-level", 2)) {
+        if (!classManager.has(player, "hunter", "mark-prey")) {
             return;
         }
         long now = System.currentTimeMillis();
@@ -89,8 +89,10 @@ public final class GlowService implements Listener {
         }
         cooldowns.put(player.getUniqueId(), now);
 
-        int radius = config.raw().getInt("hunter.highlight.radius", 16);
-        int durationTicks = config.raw().getInt("hunter.highlight.duration-seconds", 6) * 20;
+        // Hawk Eye reaches further and lasts longer.
+        int radius = config.raw().getInt("hunter.highlight.radius", 16) + (int) classManager.bonus(player, "mark-radius");
+        int durationTicks = (config.raw().getInt("hunter.highlight.duration-seconds", 6)
+                + (int) classManager.bonus(player, "mark-seconds")) * 20;
         int marked = highlight(player, radius, durationTicks);
         if (marked > 0) {
             playSound(player);

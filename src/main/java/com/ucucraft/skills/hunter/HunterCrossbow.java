@@ -40,7 +40,7 @@ public final class HunterCrossbow implements Listener {
                 || event.getBow() == null || event.getBow().getType() != Material.CROSSBOW) {
             return;
         }
-        if (hunterLevel(player) < crossbowMinLevel()) {
+        if (!classManager.has(player, "hunter", "ready-crossbow")) {
             return;
         }
         if (ThreadLocalRandom.current().nextDouble() >= config.raw().getDouble("hunter.crossbow.keep-loaded-chance", 0.05)) {
@@ -60,9 +60,6 @@ public final class HunterCrossbow implements Listener {
         });
     }
 
-    private int crossbowMinLevel() {
-        return config.raw().getInt("hunter.crossbow.min-level", 3);
-    }
 
     private int hunterLevel(Player player) {
         PlayerProfile profile = classManager.profile(player);

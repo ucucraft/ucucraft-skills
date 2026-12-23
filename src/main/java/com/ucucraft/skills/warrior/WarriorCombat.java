@@ -63,13 +63,31 @@ public final class WarriorCombat implements Listener {
             if (swing != null && swing.tick() == Bukkit.getCurrentTick()
                     && swing.target().equals(event.getEntity().getUniqueId()) && !classes.profile(player).inGuardStance()) {
                 double bonus = config.raw().getDouble("warrior.strike.bonus-per-level", 0.025) * level(player);
-                event.setDamage(event.getDamage() * (1 + Math.min(bonus, config.raw().getDouble("warrior.strike.max-bonus", 0.10))));
+                // Warlord raises the cap.
+                double cap = config.raw().getDouble("warrior.strike.max-bonus", 0.10) + classes.bonus(player, "strike-max");
+                event.setDamage(event.getDamage() * (1 + Math.min(bonus, cap)));
             }
         } else if (event.getDamager() instanceof Enemy && event.getEntity() instanceof Player player
                 && config.raw().getBoolean("warrior.enabled", true) && classes.profile(player).inGuardStance()
                 && player.getInventory().getItemInOffHand().getType() == Material.SHIELD) {
-            double reduction = config.raw().getDouble("warrior.shield.damage-reduction", 0.05);
+            // Bulwark adds to it.
+            double reduction = config.raw().getDouble("warrior.shield.damage-reduction", 0.05) + classes.bonus(player, "guard-reduction");
             event.setDamage(event.getDamage() * (1 - Math.clamp(reduction, 0, 1)));
+        }
+    }
+
+    /** Second Wind: a hostile mob killed by hand heals the Warrior. */
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
+    public void onKill(org.bukkit.event.entity.EntityDeathEvent event) {
+        Player killer = event.getEntity().getKiller();
+        if (killer == null || !(event.getEntity() instanceof Enemy) || level(killer) < 1
+                || !(event.getEntity().getLastDamageCause() instanceof EntityDamageByEntityEvent hit) || !killer.equals(hit.getDamager())) {
+            return;
+        }
+        double heal = classes.bonus(killer, "heal-on-kill");
+        var max = killer.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH);
+        if (heal > 0 && max != null && !killer.isDead()) {
+            killer.setHealth(Math.min(max.getValue(), killer.getHealth() + heal));
         }
     }
 

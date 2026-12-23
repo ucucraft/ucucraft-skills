@@ -19,6 +19,8 @@ help:
   entries:
     - "<white>/skills class</white> <gray>· ваш клас, рівень і досвід"
     - "<white>/skills class remove</white> <gray>· забути клас"
+    - "<white>/skills tree [reset]</white> <gray>· дерево вмінь або його скидання"
+    - "<white>/skills learn [вміння]</white> <gray>· витратити очко вміння"
     - "<white>/skills stance [assault|guard]</white> <gray>· переглянути або змінити стійку воїна (рівень 3)"
     - "<white>/skills minigame <id></white> <gray>· зіграти в міні-гру"
   admin-entries:
@@ -38,7 +40,7 @@ class-names:
   runesmith: "<gradient:#8e6bd6:#43c6e0>Рунар</gradient>"
 
 stance:
-  locked: "<gray>Стійки відкриваються на третьому рівні воїна."
+  locked: "<gray>Спершу вивчіть Бойову стійку в дереві вмінь (/skills class)."
   cooldown: "<gray>Змінити стійку можна буде через <seconds> с."
   assault: "<green>Наступальна стійка. Повністю заряджені удари мечем або сокирою завдають ворожим мобам додаткової шкоди."
   guard: "<green>Захисна стійка. Тримай щит у другій руці, щоб отримувати менше шкоди від ворожих мобів у ближньому бою."
@@ -54,6 +56,9 @@ class:
   xp-added: "<green>Додано <yellow><amount></yellow> досвіду."
   level-up: "<gold>Новий рівень! <yellow><class></yellow> тепер рівня <yellow><level></yellow>."
   max-level: "<gold>Ви досягли максимального рівня."
+  xp-gain: "<yellow>+<amount> досвіду: <class>"
+  era-capped: "<gray>Досвід класу <yellow><class></yellow> заповнено. Рівень <yellow><level></yellow> відкриється, коли ваша країна досягне епохи <yellow><era></yellow>."
+  capped: "<gray>Досвід класу <yellow><class></yellow> заповнено. Вступіть до країни, щоб отримати рівень <yellow><level></yellow>."
 
 scroll:
   received: "<green>Ви отримали сувій класу <yellow><class></yellow>."
@@ -203,3 +208,228 @@ trim-table:
   confirm: "Застосувати · 1 шаблон і <cost> рівнів досвіду"
   low-xp: "Для зачарування бракує рівнів досвіду."
   applied: "Зачарування застосовано."
+
+menu:
+  title: "Класи"
+  hints: "Клацніть клас · Присісти — назад · F — закрити"
+  your-class: "Ваш клас"
+  none-title: "Класу ще немає"
+  none-body: "Клацніть правою кнопкою по сувою класу, щоб вивчити клас. Клас може бути лише один."
+  level: "Рівень <level> з <max>"
+  level-short: "Рів. <level>"
+  xp: "Досвід"
+  xp-value: "<xp> / <next>"
+  xp-max: "Найвищий рівень"
+  earn: "Досвід за <how>"
+  cap-era: "Рівень <level> від епохи <era>"
+  cap-country: "Рівень <level>: вступіть до країни"
+  tile: "Класи"
+  tile-none: "Класу ще немає"
+  tile-class: "<class>, рівень <level>"
+  tile-tip: "Ваш клас, його рівень і що вміє кожен клас"
+  stance: "Стійка"
+  assault: "Натиск"
+  guard: "Захист"
+  assault-tip: "Заряджені удари мечем і сокирою б'ють ворожих мобів на 2,5% сильніше за рівень, до 10%"
+  guard-tip: "Зі щитом у другій руці ворожі моби завдають на 5% менше шкоди в ближньому бою"
+  stance-wait: "Змінити знову можна через <seconds> с"
+  forget: "Забути клас"
+  forget-tip: "Рівень і досвід зникнуть"
+  forget-title: "Забути клас «<class>»?"
+  forget-body: "Рівень і досвід зникнуть. Повернути клас можна лише новим сувоєм."
+  forget-yes: "Забути"
+  forgotten: "Клас забуто"
+  all-classes: "Усі класи"
+  yours: "Ваш · рівень <level>"
+  open-tip: "Що вміє клас «<class>»"
+  find: "Звідки беруться сувої"
+  tree-hints: "Клацніть уміння · Присісти — назад · F — закрити"
+  points: "Очок до витрати: <points>"
+  points-next: "Наступне очко на рівні <level>"
+  points-none: "Усі очки витрачено"
+  tree: "Дерево вмінь"
+  tree-tip: "Витратити очки й подивитися, що дає кожне вміння"
+  skill-count: "Умінь: <count>"
+  column: "Рів. <level> · <era>"
+  pick-skill: "клацніть уміння"
+  learn: "Вивчити"
+  learn-tip: "Витратити очко на <skill>"
+  learned: "Вивчено: <skill>"
+  state-learned: "Вивчено"
+  state-open: "Можна вивчити"
+  state-no-points: "Очок немає"
+  state-level: "Потрібен рівень <level>"
+  state-level-era: "Рівень <level> · країна в епосі <era>"
+  state-path: "Спершу <skill>"
+  state-excluded: "Виключено: <skill>"
+  reset: "Скинути"
+  reset-tip: "Повернути всі очки"
+  reset-nothing: "Нічого скидати"
+  reset-wait: "Скинути знову можна через <minutes> хв"
+  reset-title: "Скинути дерево вмінь?"
+  reset-body: "Усі очки повернуться, щоб витратити їх знову. Наступне скидання — через добу."
+  reset-yes: "Скинути"
+  reset-done: "Усі очки повернуто"
+  classes:
+    warrior:
+      summary: "Сильніше б'є ворожих мобів. З 3-го рівня обирає стійку для натиску чи захисту."
+      find: "Моби воєнних загонів, скрині піратських бригів, варіанти Stormcrown і Aurum, рибальські скарби"
+      earn: "бій з мобами"
+    hunter:
+      summary: "Луки й арбалети. Перековує луки й позначає здобич."
+      find: "Моби воєнних загонів; варіанти Westwood, Snowpine, Shiverfjord і Verdhollow; рибальські скарби"
+      earn: "вбивства стрілами й перекування луків"
+    thief:
+      summary: "Тихо й швидко. Інші країни дізнаються про Злодія на своїй землі пізніше або ніколи."
+      find: "Варіанти Blackmere і Wreckers, рибальські скарби"
+      earn: "замки, кишені й тихі вбивства"
+    blacksmith:
+      summary: "Накладає модифікатори на зброю, інструменти й броню молотом на ковадлі."
+      find: "Варіанти Heartland, Glacier і Dunesea, рибальські скарби"
+      earn: "кування й лагодження спорядження"
+    runesmith:
+      summary: "Зачаровувач. Вирізає руни на спорядженні й зачаровує шаблонами."
+      find: "Варіанти Silverbirch, Palehollow і Geodehaven, рибальські скарби"
+      earn: "вирізання й перенесення рун"
+
+# Skill trees: messages, then each node's name and description.
+tree:
+  points-waiting: "<gold>У вас <yellow><points></yellow> очок умінь. <gray>Відкрийте /skills class, щоб вибрати."
+  locked: "<gray>Спершу вивчіть <yellow><node></yellow> у дереві вмінь (/skills class)."
+  none: "<gray>У вашого класу немає дерева вмінь."
+  learn-usage: "<gray>Використання: /skills learn [вміння]. /skills tree покаже всі."
+  learned: "<green>Вивчено <yellow><node></yellow>. <gray>Лишилось очок: <points>"
+  refused-taken: "<gray>Ви вже знаєте <yellow><node></yellow>."
+  refused-no-points: "<gray>Очок немає. Кожен рівень дає одне."
+  refused-level: "<gray><yellow><node></yellow> потребує <level> рівня класу."
+  refused-path: "<gray>Спершу вивчіть уміння, що веде до <yellow><node></yellow>."
+  refused-excluded: "<gray>Вибране вами вміння виключає <yellow><node></yellow>."
+  refused-unknown: "<gray>Такого вміння немає. /skills tree покаже всі."
+  reset-done: "<green>Дерево вмінь скинуто. Усі очки повернуто."
+  reset-wait: "<gray>Нічого скидати, або наступне скидання через <time>."
+  header: "<blue>Дерево вмінь <gray>· очок: <yellow><points>"
+  line-learned: "<green>✔ <white><node></white> <gray>· <desc>"
+  line-open: "<yellow>○ <white><node></white> <gray>· /skills learn <id> · <desc>"
+  line-locked: "<dark_gray>○ <node> · рівень <level>"
+  warrior:
+    strike:
+      name: "Удар"
+      desc: "Заряджені удари мечем і сокирою б'ють ворожих мобів на 2,5% сильніше за рівень, до 10%"
+    battle-stance:
+      name: "Бойова стійка"
+      desc: "Перемикайтеся між Натиском із бонусом удару й Захистом: на 5% менше шкоди за щитом"
+    bulwark:
+      name: "Бастіон"
+      desc: "Захист блокує 10% шкоди замість 5%. Виключає Воєначальника"
+    warlord:
+      name: "Воєначальник"
+      desc: "Бонус удару в Натиску сягає 15%. Виключає Бастіон"
+    thick-skin:
+      name: "Товста шкура"
+      desc: "Два додаткові серця"
+    unshakable:
+      name: "Непохитний"
+      desc: "Удари й вибухи відкидають набагато слабше"
+    second-wind:
+      name: "Друге дихання"
+      desc: "Вбивство ворожого моба зблизька лікує одне серце"
+  hunter:
+    reforge:
+      name: "Перекування"
+      desc: "Перекинути модифікатор лука на столі лучника"
+    mark-prey:
+      name: "Мітка здобичі"
+      desc: "Присядьте й клацніть луком, щоб підсвітити істот поруч"
+    fleet-foot:
+      name: "Прудкі ноги"
+      desc: "Рух на 8% швидший"
+    predators-rush:
+      name: "Ривок хижака"
+      desc: "Вбивство позначеної здобичі дає прискорення"
+    hawk-eye:
+      name: "Яструбине око"
+      desc: "Мітка здобичі сягає на 8 блоків далі й триває на 4 с довше"
+    ready-crossbow:
+      name: "Готовий арбалет"
+      desc: "Арбалет іноді лишається зарядженим після пострілу"
+    slowing-arrows:
+      name: "Сповільнювальні стріли"
+      desc: "Деякі стріли сповільнюють ціль"
+    steady-aim:
+      name: "Твердий приціл"
+      desc: "Присядьте й завмріть для сильнішого пострілу"
+    stacking-hits:
+      name: "Серія влучань"
+      desc: "Влучання поспіль завдають дедалі більше шкоди"
+  thief:
+    shadow:
+      name: "Тінь"
+      desc: "Безпечне падіння з шести блоків крадькома. Країни дізнаються про вас на своїй землі пізніше"
+    backstab:
+      name: "Удар у спину"
+      desc: "Атаки крадькома зі спини завдають на 10% більше"
+    light-feet:
+      name: "Легкі ноги"
+      desc: "Швидше крадетеся й безпечно падаєте на три блоки більше"
+    smoke-screen:
+      name: "Димова завіса"
+      desc: "Присядьте й поміняйте руки, щоб випустити дим"
+    ghost:
+      name: "Привид"
+      desc: "Вхід на землю іншої країни не піднімає тривоги. Виключає Глибокі кишені"
+    quiet-picks:
+      name: "Тихі відмички"
+      desc: "Зламування замка не видає звуку"
+    pickpocket:
+      name: "Кишеньковий злодій"
+      desc: "Присядьте й клацніть по гравцю, щоб обшукати кишені"
+    deep-pockets:
+      name: "Глибокі кишені"
+      desc: "На три речі жертви більше на вибір. Виключає Привида"
+  blacksmith:
+    hammer:
+      name: "Молот"
+      desc: "Скуйте молот. Присядьте й клацніть по ковадлу, щоб кувати"
+    steady-hand:
+      name: "Тверда рука"
+      desc: "Кожен удар на 10% імовірніше кує модифікатор"
+    masterwork:
+      name: "Шедевр"
+      desc: "На два перековування одного предмета більше"
+    grandmaster:
+      name: "Великий майстер"
+      desc: "Ще 10% на кожен удар і ще одне перековування"
+    tempered-skin:
+      name: "Загартована шкіра"
+      desc: "Міцність броні +2"
+    anvil-born:
+      name: "Ковальська кров"
+      desc: "Одне додаткове серце й слабше відкидання"
+    miners-grip:
+      name: "Хватка гірника"
+      desc: "Ламаєте блоки на 15% швидше"
+  runesmith:
+    runes:
+      name: "Руни"
+      desc: "Вирізайте руни 1 і 2 рівня на броні. Читайте будь-які руни"
+    gear-runes:
+      name: "Руни на знаряддя"
+      desc: "Вирізайте руни на зброї, інструментах і луках"
+    resonance:
+      name: "Резонанс"
+      desc: "Спорядження з руною іноді діє на рівень вище"
+    copy-templates:
+      name: "Копіювання шаблонів"
+      desc: "Копіюйте шаблони рун"
+    move-runes:
+      name: "Перенесення рун"
+      desc: "Переносьте руну з одного предмета на інший"
+    strip-curses:
+      name: "Зняття прокльонів"
+      desc: "Знімайте прокляття з предмета"
+    upgrade-runes:
+      name: "Посилення рун"
+      desc: "Вирізайте руну повторно, щоб підняти рівень, до 3 разів"
+    runeweaver:
+      name: "Рунний ткач"
+      desc: "Ще одне посилення на предмет"

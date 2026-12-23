@@ -39,8 +39,8 @@ public final class ThiefStealth implements IntrusionStealth {
         }
         int delay = Math.min(raw.getInt("thief.stealth.max-delay-seconds", 60),
                 level * raw.getInt("thief.stealth.delay-seconds-per-level", 3));
-        int silentLevel = raw.getInt("thief.stealth.silent-level", 5);
-        return new Stealth(Math.max(0, delay), silentLevel > 0 && level >= silentLevel);
+        // Ghost, from the tree, sets off no alert on entry at all.
+        return new Stealth(Math.max(0, delay), classes.has(intruder, "thief", "ghost"));
     }
 
     /** Registers with Countries; touches its classes only here, so a missing Countries is harmless. */

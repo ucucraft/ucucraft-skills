@@ -105,6 +105,12 @@ public final class LangManager {
         return value != null ? value : key;
     }
 
+    /** Child keys of a section, shipped defaults included; empty when it is not a section. */
+    public java.util.Set<String> keys(String path) {
+        var section = messages.getConfigurationSection(path);
+        return section == null ? java.util.Set.of() : section.getKeys(false);
+    }
+
     public List<String> list(String key) {
         return messages.getStringList(key);
     }

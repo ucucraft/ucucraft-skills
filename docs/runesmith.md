@@ -1,5 +1,7 @@
 # Runesmith (РУНАР)
 
+> Which abilities a player has now comes from their skill tree, not their level alone: see [levels.md](levels.md). Level numbers below are the tree column each ability sits in.
+
 The ordinary table can give several compatible enchantments on one item. Each tops out at level I, including for Runesmiths and operators. Mending, Silk Touch and Infinity are rune-only. Runesmiths carve an enchantment 2, 2, 1, 1 or 0 levels below its vanilla maximum for the five material tiers (`runes.levels-below-max`): Sharpness III/III/IV/IV/V, Protection II/II/III/III/IV. A partial success grants one level less. No path passes the vanilla maximum, and every path follows vanilla compatibility: the enchantment must suit the item and must not conflict with the enchantments already on it. Anyone can use finished runed gear.
 
 Every vanilla enchantment except the curses has a template. Enchantments that go to IV or V, plus the three rune-only ones, use the 18 vanilla trim patterns so they can be carved. The rest use paper patterns at the trim table. [Every template and where it drops](enchantment-sources.md)

@@ -48,7 +48,7 @@ public final class ThiefCombat implements Listener {
                 || !(event.getEntity() instanceof LivingEntity victim)) {
             return;
         }
-        if (thiefLevel(player) < config.raw().getInt("thief.backstab.min-level", 2) || !player.isSneaking()) {
+        if (!classManager.has(player, "thief", "backstab") || !player.isSneaking()) {
             return;
         }
         if (!isBehind(player, victim)) {

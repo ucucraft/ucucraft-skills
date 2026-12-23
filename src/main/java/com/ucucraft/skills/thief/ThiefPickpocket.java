@@ -70,7 +70,7 @@ public final class ThiefPickpocket implements Listener {
         }
         Player thief = event.getPlayer();
         if (!config.raw().getBoolean("thief.pickpocket.enabled", false)
-                || !thief.isSneaking() || thiefLevel(thief) < config.raw().getInt("thief.pickpocket.min-level", 3)) {
+                || !thief.isSneaking() || !classManager.has(thief, "thief", "pickpocket")) {
             return;
         }
         event.setCancelled(true);
@@ -127,7 +127,9 @@ public final class ThiefPickpocket implements Listener {
             return;
         }
         Collections.shuffle(victimSlots);
-        int choices = Math.min(Math.max(1, config.raw().getInt("thief.pickpocket.choices", 5)), victimSlots.size());
+        // Deep Pockets offers more to pick from.
+        int choices = Math.min(Math.max(1, config.raw().getInt("thief.pickpocket.choices", 5)
+                + (int) classManager.bonus(thief, "pickpocket-choices")), victimSlots.size());
 
         Map<Integer, Integer> slotMap = new HashMap<>();
         Menu menu = new Menu(victim.getUniqueId(), slotMap);
@@ -175,6 +177,7 @@ public final class ThiefPickpocket implements Listener {
         thief.getWorld().dropItemNaturally(thief.getLocation(), stolen);
         lang.send(thief, "thief.pickpocket-success",
                 Map.of("item", plain(stolen), "amount", String.valueOf(stolen.getAmount())));
+        classManager.award(thief, "pickpocket");
         if (config.raw().getBoolean("thief.pickpocket.alert-victim", true)) {
             lang.send(victim, "thief.pickpocket-victim", Map.of("thief", thief.getName()));
         }

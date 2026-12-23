@@ -1,5 +1,7 @@
 # Thief (ЗЛОДІЙ)
 
+> Which abilities a player has now comes from their skill tree, not their level alone: see [levels.md](levels.md). Level numbers below are the tree column each ability sits in.
+
 A stealth/utility class. Its power is entirely ability-driven — no attribute passive — and unlocks
 one ability per level. Grant it like any class: `/skills set thief [player]` or a `thief` scroll.
 

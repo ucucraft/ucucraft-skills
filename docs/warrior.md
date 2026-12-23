@@ -1,5 +1,7 @@
 # Warrior
 
+> Which abilities a player has now comes from their skill tree, not their level alone: see [levels.md](levels.md). Level numbers below are the tree column each ability sits in.
+
 Levels 1 and 2 give a charged-hit bonus against hostile mobs. At Warrior level 3, choose one of two stances with `/skills stance assault` or `/skills stance guard`. Use `/skills stance` to check the current choice.
 
 | Stance | Effect |

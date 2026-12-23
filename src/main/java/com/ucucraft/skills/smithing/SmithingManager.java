@@ -80,9 +80,11 @@ public final class SmithingManager implements Listener, BlacksmithAccess {
             modifiers.clearModifier(gear);
             inv.setItemInMainHand(gear);
             lang.send(player, "smithing.fix-done");
+            classes.award(player, "fix");
             return;
         }
-        int max = config.raw().getInt("smithing.reroll.max-rerolls", 5);
+        // Masterwork and Grandmaster allow more forges on one item.
+        int max = config.raw().getInt("smithing.reroll.max-rerolls", 5) + (int) classes.bonus(player, "rerolls");
         if (modifiers.rerollCount(gear) >= max) {
             lang.send(player, "smithing.reroll-limit", Map.of("max", String.valueOf(max)));
             return;
@@ -92,11 +94,12 @@ public final class SmithingManager implements Listener, BlacksmithAccess {
             lang.send(player, "smithing.no-modifier");
             return;
         }
-        var roll = roller.rollPositive("smithing", classes.profile(player).level(), type)
+        var roll = roller.rollPositive("smithing", classes.profile(player).level(), type, classes.bonus(player, "forge-chance"))
                 .orElseGet(() -> new ModifierRoller.Roll(pool.get(ThreadLocalRandom.current().nextInt(pool.size())), 1));
         modifiers.apply(gear, roll.modifier(), roll.tier());
         modifiers.incrementReroll(gear);
         inv.setItemInMainHand(gear);
         lang.send(player, "smithing.reroll-done", Map.of("name", roll.modifier().tier(roll.tier()).name()));
+        classes.award(player, "forge");
     }
 }

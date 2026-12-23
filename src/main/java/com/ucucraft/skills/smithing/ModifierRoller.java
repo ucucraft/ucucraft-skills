@@ -27,6 +27,11 @@ public final class ModifierRoller {
 
     /** Roll using the class's level table. Empty results can fall back to tier one at a forge. */
     public Optional<Roll> rollPositive(String base, int level, GearType type) {
+        return rollPositive(base, level, type, 0);
+    }
+
+    /** As above, with extraChance added to the level's base chance (Steady Hand, Grandmaster). */
+    public Optional<Roll> rollPositive(String base, int level, GearType type, double extraChance) {
         List<Modifier> pool = registry.positivesFor(type);
         if (pool.isEmpty()) {
             return Optional.empty();
@@ -36,7 +41,7 @@ public final class ModifierRoller {
         if (cfg == null) {
             return Optional.empty();
         }
-        double chance = Math.clamp(cfg.getDouble("base-chance", 0.2), 0, 1);
+        double chance = Math.clamp(cfg.getDouble("base-chance", 0.2) + extraChance, 0, 1);
         ThreadLocalRandom rnd = ThreadLocalRandom.current();
         if (rnd.nextDouble() > chance) {
             return Optional.empty();

@@ -90,7 +90,9 @@ public final class ThiefManager implements Listener {
         }
 
         Location loc = block.getLocation();
-        playLoud(loc);
+        if (classManager.bonus(player, "quiet-lockpick") <= 0) { // Quiet Picks makes no sound
+            playLoud(loc);
+        }
         String game = config.raw().getString("thief.lockpick.minigame", "sequence");
         var difficulty = config.raw().getConfigurationSection("thief.lockpick.difficulty");
         if (!minigames.start(player, game, result -> finishLockpick(player, block, result.won()), difficulty)) {
@@ -108,6 +110,7 @@ public final class ThiefManager implements Listener {
         if (block.getState() instanceof Container container) {
             player.openInventory(container.getInventory());
             lang.send(player, "thief.lockpick-success");
+            classManager.award(player, "lockpick");
         }
     }
 

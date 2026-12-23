@@ -50,6 +50,7 @@ methods; none reaches into another's internals.
 | `thief` | Thief (stealth): `ThiefManager` (lockpicking), `ThiefCombat` (fall/backstab), `ThiefPickpocket`, `ThiefSmoke`; soft-dep hooks `Lockpick` (ucucraft-items) and `CountriesHook` (Countries API). |
 | `warrior` | WarriorCombat handles charged melee hits and shield defense against hostile mobs. Level 3 unlocks mutually exclusive Assault and Guard stances. |
 | `runes` | Runesmith (enchanting): data-driven `Rune`/`RuneRegistry` (`runes/*.yml`, one per vanilla trim pattern), `RuneRoller`, `RuneService` (PDC + trim/enchant/lore), `RunesmithManager` (carve/upgrade/duplicate/transfer/strip/read), `ResonanceService` (level-4 passive), `EnchantmentGate` (vanilla enchant cap, enabled by default). |
+| `menu` | `ClassScreen` (the class menu, drawn with Countries' `com.ucucraft.ui`) and `ClassMenu` (opens it through the `MenuHost` service). Text in `menu.*` of the language files, order and colours in `menu` of `config.yml`. `ClassScreenTest` writes previews to `build/ui-previews`. |
 | `command` | `SkillsCommand` — the single `/skills` entry point. |
 
 Persistence goes through `DataStore`; only `YamlDataStore` exists today. To add SQLite/MySQL,

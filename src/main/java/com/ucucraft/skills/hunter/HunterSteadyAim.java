@@ -61,11 +61,10 @@ public final class HunterSteadyAim implements Listener {
         if (!config.raw().getBoolean("hunter.enabled", true)) {
             return;
         }
-        int minLevel = config.raw().getInt("hunter.steady-aim.min-level", 3);
         long needed = Math.round(config.raw().getDouble("hunter.steady-aim.charge-seconds", 1.5) * 20);
         double tolerance = config.raw().getDouble("hunter.steady-aim.move-tolerance", 0.08);
         for (Player player : plugin.getServer().getOnlinePlayers()) {
-            if (hunterLevel(player) < minLevel || !holdingRanged(player) || !player.isSneaking()) {
+            if (!classManager.has(player, "hunter", "steady-aim") || !holdingRanged(player) || !player.isSneaking()) {
                 focus.remove(player.getUniqueId());
                 continue;
             }

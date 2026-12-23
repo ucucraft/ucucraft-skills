@@ -38,6 +38,11 @@ public final class ScrollItem {
         meta.displayName(lang.parse(config.raw().getString("scroll.name", "<class>"),
                 Map.of("class", className)));
 
+        String modelId = config.raw().getString("scroll.item-model", "ucucraft:class_scroll_<class>");
+        NamespacedKey model = modelId.isBlank() ? null : NamespacedKey.fromString(modelId.replace("<class>", classId));
+        if (model != null) {
+            meta.setItemModel(model);
+        }
         if (config.raw().getBoolean("scroll.glow", true)) {
             meta.setEnchantmentGlintOverride(true);
         }

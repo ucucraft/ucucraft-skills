@@ -81,7 +81,7 @@ public final class HunterCombat implements Listener {
         if (bonus != 0.0) {
             arrow.getPersistentDataContainer().set(dmgKey, PersistentDataType.DOUBLE, bonus);
         }
-        if (level >= config.raw().getInt("hunter.arrow-slow.min-level", 2)
+        if (classManager.has(player, "hunter", "slowing-arrows")
                 && ThreadLocalRandom.current().nextDouble() < config.raw().getDouble("hunter.arrow-slow.chance", 0.1)) {
             arrow.getPersistentDataContainer().set(slowKey, PersistentDataType.BYTE, (byte) 1);
             playSound(player.getLocation(), config.raw().getString("hunter.arrow-slow.sound", ""));
@@ -111,7 +111,7 @@ public final class HunterCombat implements Listener {
                         config.raw().getInt("hunter.arrow-slow.slowness-amplifier", 0)));
             }
         }
-        if (hunterLevel(player) >= config.raw().getInt("hunter.stacking.min-level", 4)) {
+        if (classManager.has(player, "hunter", "stacking-hits")) {
             damage += stackBonus(player);
         }
         event.setDamage(Math.max(0.0, damage));
@@ -123,7 +123,7 @@ public final class HunterCombat implements Listener {
     public void onKill(EntityDeathEvent event) {
         LivingEntity victim = event.getEntity();
         Player killer = victim.getKiller();
-        if (killer == null || hunterLevel(killer) < config.raw().getInt("hunter.marked-kill.min-level", 4)) {
+        if (killer == null || !classManager.has(killer, "hunter", "predators-rush")) {
             return;
         }
         if (!glow.isMarkedBy(victim, killer.getUniqueId())) {

@@ -11,7 +11,7 @@ Targets Paper 26.4 and Java 25. Build from this checkout with `sh gradlew build`
 | Command | Who | Effect |
 |---|---|---|
 | `/skills help` | everyone | List the commands |
-| `/skills class` | everyone | Your class, level and XP |
+| `/skills class` | everyone | The class menu: your class, level, XP and stance, and every class's abilities by level. Without Countries, or while riding or swimming, a chat line |
 | `/skills class remove` | everyone | Forget your class |
 | `/skills stance [assault\|guard]` | everyone | Show or switch Warrior stance (level 3) |
 | `/skills minigame <id>` | everyone | Play a minigame |

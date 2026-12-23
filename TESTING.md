@@ -47,3 +47,36 @@ No known bugs.
 
 - [ ] typing, clicking, rhythm and sequence through `/skills minigame <id>`
 - [ ] The sequence game's title and the other prompts in the action bar
+
+### Class menu and scroll sprites · #7
+
+**Kind:** Needs testing
+
+- [ ] `/skills class` opens the class menu with Countries installed; riding, swimming or without Countries it answers in chat
+- [ ] Each class row and page shows its own scroll sprite (needs the UcucraftItems pack)
+- [ ] A Warrior from level 3 switches stance in the menu; the other button waits out the 10-second cooldown
+- [ ] Forget class asks first, then clears the class
+- [ ] Scrolls from `/skills scroll`, mob drops and fishing treasure show the scroll sprite with the shimmer
+
+### Class levels from class work and the era cap
+
+**Kind:** Needs testing
+
+- [ ] Each class gains XP from its own work (see docs/levels.md) and the gain shows on the action bar
+- [ ] Spawner and spawn-egg mobs give no XP
+- [ ] A citizen of a Stone Age country stops at level 1 with a full bar and is told the era for level 2
+- [ ] When the country reaches Copper Age, the level comes on the next XP gain or rejoin
+- [ ] The class menu shows "Level N of 5", the points to spend and the era the next level needs
+- [ ] The Charter Hall has a Classes tile that opens the class menu; it disappears when Skills is disabled
+
+### Skill trees
+
+**Kind:** Needs testing
+
+- [ ] A new class starts with its root skill and no points; each level up gives one point and says so
+- [ ] The tree page lights the path taken; clicking a skill shows why it is locked or a Learn button
+- [ ] Learning Bulwark rules out Warlord (and Ghost / Deep Pockets for the Thief)
+- [ ] Each ability works only once learned: stances, Mark Prey, Smoke Screen, Ghost, Gear Runes and the rest
+- [ ] Attribute skills (Thick Skin, Fleet Foot, Miner's Grip...) apply at once, survive a rejoin and go away on reset
+- [ ] Reset gives every point back and then waits a day; Forget class clears the tree
+- [ ] `/skills tree`, `/skills learn <skill>` and `/skills tree reset` work in chat

@@ -20,6 +20,8 @@ help:
   entries:
     - "<white>/skills class</white> <gray>· your class, level and XP"
     - "<white>/skills class remove</white> <gray>· forget your class"
+    - "<white>/skills tree [reset]</white> <gray>· your skill tree, or reset it"
+    - "<white>/skills learn [node]</white> <gray>· spend a skill point"
     - "<white>/skills stance [assault|guard]</white> <gray>· show or switch Warrior stance (level 3)"
     - "<white>/skills minigame <id></white> <gray>· play a minigame"
   admin-entries:
@@ -39,7 +41,7 @@ class-names:
   runesmith: "<gradient:#8e6bd6:#43c6e0>Runesmith</gradient>"
 
 stance:
-  locked: "<gray>Warrior stances unlock at Warrior level 3."
+  locked: "<gray>Learn Battle Stance in your skill tree first (/skills class)."
   cooldown: "<gray>You can switch stances again in <seconds>s."
   assault: "<green>Assault stance. Fully charged sword and axe hits deal extra damage to hostile mobs."
   guard: "<green>Guard stance. Hold a shield in your offhand to take less melee damage from hostile mobs."
@@ -55,6 +57,9 @@ class:
   xp-added: "<green>Added <yellow><amount></yellow> XP."
   level-up: "<gold>Level up! <yellow><class></yellow> is now level <yellow><level></yellow>."
   max-level: "<gold>You have reached the maximum level."
+  xp-gain: "<yellow>+<amount> <class> XP"
+  era-capped: "<gray>Your <yellow><class></yellow> XP is full. Level <yellow><level></yellow> opens when your country reaches <yellow><era></yellow>."
+  capped: "<gray>Your <yellow><class></yellow> XP is full. Join a country to reach level <yellow><level></yellow>."
 
 scroll:
   received: "<green>You received a <yellow><class></yellow> scroll."
@@ -205,3 +210,228 @@ trim-table:
   confirm: "Apply · 1 template and <cost> XP levels"
   low-xp: "You need more XP levels for this enchantment."
   applied: "Enchantment applied."
+
+menu:
+  title: "Classes"
+  hints: "Click a class · Sneak: back · F: close"
+  your-class: "Your class"
+  none-title: "No class yet"
+  none-body: "Right-click a class scroll to learn its class. You can have one class at a time."
+  level: "Level <level> of <max>"
+  level-short: "Lv <level>"
+  xp: "XP"
+  xp-value: "<xp> / <next>"
+  xp-max: "Max level"
+  earn: "XP from <how>"
+  cap-era: "Level <level> needs <era>"
+  cap-country: "Join a country for level <level>"
+  tile: "Classes"
+  tile-none: "No class yet"
+  tile-class: "<class>, level <level>"
+  tile-tip: "Your class, its level and what every class can do"
+  stance: "Stance"
+  assault: "Assault"
+  guard: "Guard"
+  assault-tip: "Charged sword and axe hits deal 2.5% more to hostile mobs per level, up to 10%"
+  guard-tip: "With a shield in your offhand, hostile mobs deal 5% less melee damage"
+  stance-wait: "You can switch again in <seconds>s"
+  forget: "Forget class"
+  forget-tip: "Your level and XP are lost"
+  forget-title: "Forget <class>?"
+  forget-body: "Your level and XP are lost. Only a new scroll gives you a class again."
+  forget-yes: "Forget"
+  forgotten: "Class forgotten"
+  all-classes: "All classes"
+  yours: "Yours · level <level>"
+  open-tip: "What a <class> can do"
+  find: "Where scrolls come from"
+  tree-hints: "Click a skill · Sneak: back · F: close"
+  points: "Skill points to spend: <points>"
+  points-next: "Next skill point at level <level>"
+  points-none: "Every skill point spent"
+  tree: "Skill tree"
+  tree-tip: "Spend points and see what every skill does"
+  skill-count: "<count> skills"
+  column: "Lv <level> · <era>"
+  pick-skill: "click a skill"
+  learn: "Learn"
+  learn-tip: "Spend a point on <skill>"
+  learned: "Learned <skill>"
+  state-learned: "Learned"
+  state-open: "Can learn"
+  state-no-points: "No points left"
+  state-level: "Needs level <level>"
+  state-level-era: "Level <level> · country in <era>"
+  state-path: "Learn <skill> first"
+  state-excluded: "Ruled out by <skill>"
+  reset: "Reset"
+  reset-tip: "Get every point back"
+  reset-nothing: "Nothing to reset"
+  reset-wait: "You can reset again in <minutes> min"
+  reset-title: "Reset your skill tree?"
+  reset-body: "Every point comes back to spend again. The next reset waits a day."
+  reset-yes: "Reset"
+  reset-done: "Every point is back"
+  classes:
+    warrior:
+      summary: "Hits hostile mobs harder. From level 3, picks a stance for attack or defence."
+      find: "War band mobs, pirate brig coffers, Stormcrown and Aurum variants, fishing treasure"
+      earn: "melee kills of hostile mobs"
+    hunter:
+      summary: "Bows and crossbows. Reforges bows and marks prey."
+      find: "War band mobs; Westwood, Snowpine, Shiverfjord and Verdhollow variants; fishing treasure"
+      earn: "arrow kills and bow reforges"
+    thief:
+      summary: "Quiet and quick. Other countries hear about a Thief on their land later, or not at all."
+      find: "Blackmere and Wreckers variants, fishing treasure"
+      earn: "lockpicks, pickpockets and sneak kills"
+    blacksmith:
+      summary: "Forges modifiers onto weapons, tools and armour with a hammer at an anvil."
+      find: "Heartland, Glacier and Dunesea variants, fishing treasure"
+      earn: "forging and fixing gear"
+    runesmith:
+      summary: "The enchanter. Carves runes into gear and works the trim table."
+      find: "Silverbirch, Palehollow and Geodehaven variants, fishing treasure"
+      earn: "carving and moving runes"
+
+# Skill trees: messages, then each node's name and description.
+tree:
+  points-waiting: "<gold>Skill points to spend: <yellow><points></yellow>. <gray>Open /skills class to choose."
+  locked: "<gray>Learn <yellow><node></yellow> in your skill tree first (/skills class)."
+  none: "<gray>Your class has no skill tree."
+  learn-usage: "<gray>Use /skills learn [node]. /skills tree lists them."
+  learned: "<green>Learned <yellow><node></yellow>. <gray>Points left: <points>"
+  refused-taken: "<gray>You already know <yellow><node></yellow>."
+  refused-no-points: "<gray>No points left. Each level gives one."
+  refused-level: "<gray><yellow><node></yellow> needs class level <level>."
+  refused-path: "<gray>Learn a node leading to <yellow><node></yellow> first."
+  refused-excluded: "<gray>A node you chose rules out <yellow><node></yellow>."
+  refused-unknown: "<gray>No such node. /skills tree lists them."
+  reset-done: "<green>Skill tree reset. Every point is back."
+  reset-wait: "<gray>Nothing to reset, or the next reset is in <time>."
+  header: "<blue>Skill tree <gray>· points to spend: <yellow><points>"
+  line-learned: "<green>✔ <white><node></white> <gray>· <desc>"
+  line-open: "<yellow>○ <white><node></white> <gray>· /skills learn <id> · <desc>"
+  line-locked: "<dark_gray>○ <node> · level <level>"
+  warrior:
+    strike:
+      name: "Strike"
+      desc: "Charged sword and axe hits deal 2.5% more to hostile mobs per level, up to 10%"
+    battle-stance:
+      name: "Battle Stance"
+      desc: "Switch between Assault, with the strike bonus, and Guard, 5% less melee damage behind a shield"
+    bulwark:
+      name: "Bulwark"
+      desc: "Guard blocks 10% of melee damage instead of 5%. Rules out Warlord"
+    warlord:
+      name: "Warlord"
+      desc: "The Assault strike bonus can reach 15%. Rules out Bulwark"
+    thick-skin:
+      name: "Thick Skin"
+      desc: "Two extra hearts"
+    unshakable:
+      name: "Unshakable"
+      desc: "Hits and blasts push you back much less"
+    second-wind:
+      name: "Second Wind"
+      desc: "Killing a hostile mob by hand heals one heart"
+  hunter:
+    reforge:
+      name: "Reforge"
+      desc: "Reroll a bow's modifier at a fletching table"
+    mark-prey:
+      name: "Mark Prey"
+      desc: "Sneak and right-click a bow to make nearby creatures glow"
+    fleet-foot:
+      name: "Fleet Foot"
+      desc: "Move 8% faster"
+    predators-rush:
+      name: "Predator's Rush"
+      desc: "Killing marked prey gives a burst of speed"
+    hawk-eye:
+      name: "Hawk Eye"
+      desc: "Mark Prey reaches 8 blocks further and lasts 4 seconds longer"
+    ready-crossbow:
+      name: "Ready Crossbow"
+      desc: "A crossbow sometimes stays loaded after a shot"
+    slowing-arrows:
+      name: "Slowing Arrows"
+      desc: "Some arrows slow what they hit"
+    steady-aim:
+      name: "Steady Aim"
+      desc: "Sneak and hold still for a stronger shot"
+    stacking-hits:
+      name: "Stacking Hits"
+      desc: "Arrow hits in a row deal more and more damage"
+  thief:
+    shadow:
+      name: "Shadow"
+      desc: "Land safely from six blocks while sneaking. Countries hear about you on their land later"
+    backstab:
+      name: "Backstab"
+      desc: "Sneak attacks from behind deal 10% more"
+    light-feet:
+      name: "Light Feet"
+      desc: "Sneak faster and fall three more blocks safely"
+    smoke-screen:
+      name: "Smoke Screen"
+      desc: "Sneak and swap hands for a cloud of smoke"
+    ghost:
+      name: "Ghost"
+      desc: "Stepping onto another country's land sets off no alert. Rules out Deep Pockets"
+    quiet-picks:
+      name: "Quiet Picks"
+      desc: "Picking a lock makes no sound"
+    pickpocket:
+      name: "Pickpocket"
+      desc: "Sneak and right-click a player to try their pockets"
+    deep-pockets:
+      name: "Deep Pockets"
+      desc: "Three more of the victim's items to pick from. Rules out Ghost"
+  blacksmith:
+    hammer:
+      name: "Hammer"
+      desc: "Craft a hammer. Sneak and right-click an anvil to forge"
+    steady-hand:
+      name: "Steady Hand"
+      desc: "Every strike is 10% likelier to forge a modifier"
+    masterwork:
+      name: "Masterwork"
+      desc: "Two more forges allowed on one item"
+    grandmaster:
+      name: "Grandmaster"
+      desc: "Another 10% on every strike and one more forge per item"
+    tempered-skin:
+      name: "Tempered Skin"
+      desc: "Armour toughness +2"
+    anvil-born:
+      name: "Anvil Born"
+      desc: "One extra heart and less knockback"
+    miners-grip:
+      name: "Miner's Grip"
+      desc: "Break blocks 15% faster"
+  runesmith:
+    runes:
+      name: "Runes"
+      desc: "Carve tier 1 and 2 runes on armour. Read any rune"
+    gear-runes:
+      name: "Gear Runes"
+      desc: "Carve runes on weapons, tools and bows"
+    resonance:
+      name: "Resonance"
+      desc: "Runed gear sometimes acts one rune level higher"
+    copy-templates:
+      name: "Copy Templates"
+      desc: "Copy rune templates"
+    move-runes:
+      name: "Move Runes"
+      desc: "Move a rune from one item to another"
+    strip-curses:
+      name: "Strip Curses"
+      desc: "Remove a curse from an item"
+    upgrade-runes:
+      name: "Upgrade Runes"
+      desc: "Carve a rune again to raise its level, up to 3 times"
+    runeweaver:
+      name: "Runeweaver"
+      desc: "One more upgrade per item"

@@ -60,6 +60,7 @@ public final class SkillsPlugin extends JavaPlugin {
     private ModifierRegistry modifierRegistry;
     private RuneRegistry runeRegistry;
     private TrimTable trimTable;
+    private com.ucucraft.skills.menu.ClassMenu classMenu;
 
     @Override
     public void onEnable() {
@@ -127,6 +128,7 @@ public final class SkillsPlugin extends JavaPlugin {
             // Countries absent: no intrusion alerts to soften.
         }
 
+        getServer().getPluginManager().registerEvents(new com.ucucraft.skills.classes.KillXp(classManager), this);
         WarriorCombat combat = new WarriorCombat(this, configManager, classManager);
         getServer().getPluginManager().registerEvents(combat, this);
         getServer().getOnlinePlayers().forEach(combat::clearLegacyStance);
@@ -173,13 +175,15 @@ public final class SkillsPlugin extends JavaPlugin {
 
         DamageMeter damageMeter = new DamageMeter(this, lang);
         getServer().getPluginManager().registerEvents(damageMeter, this);
+        classMenu = com.ucucraft.skills.menu.ClassMenu.connect(this, classManager, classRegistry, lang, configManager);
         Objects.requireNonNull(getCommand("skills")).setExecutor(new SkillsCommand(
-                this, lang, classManager, classRegistry, scrollItem, minigameManager, damageMeter));
+                this, lang, classManager, classRegistry, scrollItem, minigameManager, damageMeter, classMenu));
     }
 
     @Override
     public void onDisable() {
         if (trimTable != null) trimTable.closeViews();
+        if (classMenu != null) classMenu.closeAll(getServer().getOnlinePlayers());
         if (classManager != null) {
             classManager.saveAll();
         }
@@ -189,6 +193,7 @@ public final class SkillsPlugin extends JavaPlugin {
     public void reloadAll() {
         configManager.reload();
         lang.reload();
+        classManager.reloadTrees();
         modifierRegistry.load();
         runeRegistry.load();
     }
