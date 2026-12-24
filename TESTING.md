@@ -48,7 +48,7 @@ No known bugs.
 - [ ] typing, clicking, rhythm and sequence through `/skills minigame <id>`
 - [ ] The sequence game's title and the other prompts in the action bar
 
-### Class menu and scroll sprites · #7
+### Class menu and scroll sprites · #9
 
 **Kind:** Needs testing
 
@@ -58,7 +58,7 @@ No known bugs.
 - [ ] Forget class asks first, then clears the class
 - [ ] Scrolls from `/skills scroll`, mob drops and fishing treasure show the scroll sprite with the shimmer
 
-### Class levels from class work and the era cap
+### Class levels from class work and the era cap · #7
 
 **Kind:** Needs testing
 
@@ -69,7 +69,7 @@ No known bugs.
 - [ ] The class menu shows "Level N of 5", the points to spend and the era the next level needs
 - [ ] The Charter Hall has a Classes tile that opens the class menu; it disappears when Skills is disabled
 
-### Skill trees
+### Skill trees · #8
 
 **Kind:** Needs testing
 
