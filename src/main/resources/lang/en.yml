@@ -404,6 +404,9 @@ tree:
     tempered-skin:
       name: "Tempered Skin"
       desc: "Armour toughness +2"
+    netherite-temper:
+      name: "Netherite Temper"
+      desc: "Diamond armour you wear protects and lasts like netherite"
     anvil-born:
       name: "Anvil Born"
       desc: "One extra heart and less knockback"

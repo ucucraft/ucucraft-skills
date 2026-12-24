@@ -29,6 +29,7 @@ public final class ClassManager implements Listener {
     private final Map<UUID, PlayerProfile> cache = new HashMap<>();
     private final LevelCap levelCap;
     private Map<String, SkillTree> trees = Map.of();
+    private final java.util.List<java.util.function.Consumer<Player>> treeListeners = new java.util.ArrayList<>();
 
     public ClassManager(DataStore store, SkillClassRegistry registry, LangManager lang, ConfigManager config) {
         this.store = store;
@@ -134,8 +135,18 @@ public final class ClassManager implements Listener {
 
     private static final String TREE_KEY = "tree_";
 
+    /** Runs the action whenever a player's learned nodes change or are put back on joining. */
+    public void onTreeChange(java.util.function.Consumer<Player> action) {
+        treeListeners.add(action);
+    }
+
     /** Puts the learned nodes' attribute modifiers on the player, and takes off any others. */
     public void applyTree(Player player) {
+        applyAttributes(player);
+        treeListeners.forEach(action -> action.accept(player));
+    }
+
+    private void applyAttributes(Player player) {
         for (Attribute attribute : Registry.ATTRIBUTE) {
             AttributeInstance instance = player.getAttribute(attribute);
             if (instance == null) {

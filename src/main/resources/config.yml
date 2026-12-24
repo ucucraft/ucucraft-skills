@@ -112,6 +112,10 @@ trees:
       bonus: {forge-chance: 0.10, rerolls: 1}}
     tempered-skin: {level: 3, row: 1, icon: "minecraft:iron_chestplate", requires: [hammer],
       attributes: ["armor_toughness 2"]}
+    # Each worn piece of diamond armour protects like netherite. Countries keeps netherite armour
+    # itself out of the game (settings.gate.never in its eras.yml).
+    netherite-temper: {level: 5, row: 1, icon: "minecraft:netherite_chestplate", requires: [tempered-skin],
+      bonus: {diamond-toughness: 1, diamond-knockback-resistance: 0.1, diamond-wear: 0.108}}   # per piece; wear: share of durability loss skipped
     anvil-born: {level: 2, row: 2, icon: "minecraft:iron_block", requires: [hammer],
       attributes: ["knockback_resistance 0.2", "max_health 2"]}
     miners-grip: {level: 3, row: 2, icon: "minecraft:iron_pickaxe", requires: [anvil-born],

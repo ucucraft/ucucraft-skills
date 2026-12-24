@@ -29,6 +29,8 @@ No known bugs.
 **Kind:** Needs testing · **Environment:** with UcucraftItems
 
 - [ ] The forge at the anvil with the hammer, following [docs/blacksmith.md](docs/blacksmith.md)
+- [ ] Netherite Temper (level 5, after Tempered Skin): each piece of diamond armour adds 1 toughness and 0.1 knockback resistance to the blacksmith, and taking a piece off, resetting the tree or changing class takes it away
+- [ ] The same diamond armour gives nobody else the bonus
 - [ ] Modifier tiers roll as described in [docs/modifiers.md](docs/modifiers.md), names and lore show the modifier
 
 ### Runesmith and the enchanting gate · #5

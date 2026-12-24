@@ -71,7 +71,7 @@ the Warrior's strike bonus and the Thief's alert delay all grow with level. The 
 | Warrior | Battle Stance (2) → Bulwark (3) **or** Warlord (5) · Thick Skin (2) → Unshakable (4) · Second Wind (3) |
 | Hunter | Mark Prey (2) → Fleet Foot (3) → Predator's Rush (4) → Hawk Eye (5) · Ready Crossbow (3) · Slowing Arrows (2) → Steady Aim (3) → Stacking Hits (4) |
 | Thief | Backstab (2) → Light Feet (4) · Smoke Screen (3) → Ghost (5) · Quiet Picks (2) → Pickpocket (3) → Deep Pockets (4); Ghost **or** Deep Pockets |
-| Blacksmith | Steady Hand (2) → Masterwork (4) → Grandmaster (5) · Tempered Skin (3) · Anvil Born (2) → Miner's Grip (3) |
+| Blacksmith | Steady Hand (2) → Masterwork (4) → Grandmaster (5) · Tempered Skin (3) → Netherite Temper (5) · Anvil Born (2) → Miner's Grip (3) |
 | Runesmith | Gear Runes (2) → Resonance (4) · Copy Templates (2) → Move Runes (3) · Strip Curses (3) → Upgrade Runes (4) → Runeweaver (5) |
 
 Hawk Eye needs all 4 points spent down one line. Runeweaver needs 3.

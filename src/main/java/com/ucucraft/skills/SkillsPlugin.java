@@ -146,6 +146,7 @@ public final class SkillsPlugin extends JavaPlugin {
         ResonanceService resonanceService = new ResonanceService(configManager, lang, classManager,
                 runeService, runeRegistry);
 
+        getServer().getPluginManager().registerEvents(new com.ucucraft.skills.smithing.DiamondTemper(classManager), this);
         getServer().getPluginManager().registerEvents(classManager, this);
         getServer().getPluginManager().registerEvents(minigameManager, this);
         getServer().getPluginManager().registerEvents(hunterManager, this);

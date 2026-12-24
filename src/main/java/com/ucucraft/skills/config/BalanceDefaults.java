@@ -16,16 +16,19 @@ import java.util.Set;
 /** Refreshes unedited files from earlier releases on the first start of the balance update. */
 public final class BalanceDefaults {
     private static final Map<String, Set<String>> PREVIOUS = Map.ofEntries(
-            Map.entry("config.yml", Set.of("6b7ca350279c10d6914babe60a56c0d2006711409f06bcbb0c9a8099daba8a24",
+            Map.entry("config.yml", Set.of("063d3600ea78ab833342e4b41b91e04c0667cfab66b81c99478969d496165d29",
+                    "6b7ca350279c10d6914babe60a56c0d2006711409f06bcbb0c9a8099daba8a24",
                     "c3addff25e41f67039d2386b8918fbc3d65a300f1a30d69e9b9aeb0cebb618d6",
                     "c4c4127201776697b25987fc2058c4908e7531cb9e33e73a10ede6b66006176f",
                     "2a31edf4e0d5f835015858dc7b0efa049368c6f1f0b988acb6ed56d9d25276f2",
                     "f7987036007554a539bc68b194cb8e3eff0884f3859a4010ed662bc5bc571be5")),
-            Map.entry("lang/en.yml", Set.of("a74ee955c4adf0160a28a2c574e15f59a17477a9ebfb07872f2db8d547b08956",
+            Map.entry("lang/en.yml", Set.of("7c7a8ea54c48f3f6dbce8d403c7c239bc1adcb4342a5b68459d79ed2be646e9f",
+                    "a74ee955c4adf0160a28a2c574e15f59a17477a9ebfb07872f2db8d547b08956",
                     "4ffc91014edb46de76d3489c78c648aad7de16e6b04d354bf1229d1478c9b471",
                     "7d4a69e75ebd3f5373c4dc05eca45cb33f3ff87feaee4b232406660d225bfb84",
                     "f987c3bdc41f8afa513757e7314311c144cab3ccceac3045ee00c426690b5bdb")),
-            Map.entry("lang/uk.yml", Set.of("bab2f1cfe38bcdb3502fa88f3a73c698c441a2fd67c4363086f0f5def2369e5c",
+            Map.entry("lang/uk.yml", Set.of("b67d6625a517d9f745c14e76f4af6614f1d7e49ed7da01498b26f1f1f6cfdc4c",
+                    "bab2f1cfe38bcdb3502fa88f3a73c698c441a2fd67c4363086f0f5def2369e5c",
                     "be5f301bbb2de4323e607aa44b169f7efe59c1f9702c18a8241f36c66bf931b4",
                     "1f40ec6881ca75ee1b03a269d980e6c43b210ad27d44fc5c77d7e597c4ab4120",
                     "43dfb569a692e6ebce365143f56f2e7f513f9f9be0328709eb66144edfcb63bf")),
