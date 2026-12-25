@@ -330,7 +330,8 @@ public final class RunesmithManager implements Listener {
                 "roman", RuneService.roman(runes.level(item)),
                 "modifier", modifier,
                 "upgrades", String.valueOf(runes.upgrades(item)),
-                "max", String.valueOf(config.raw().getInt("runes.max-upgrades", 3)),
+                "max", String.valueOf(config.raw().getInt("runes.max-upgrades", 3)
+                        + (int) classManager.bonus(player, "max-upgrades")),
                 "rerolls", String.valueOf(modifiers.rerollCount(item))));
         if (runes.isCursed(item)) {
             lang.send(player, "runes.read-cursed");
@@ -604,9 +605,16 @@ public final class RunesmithManager implements Listener {
         return parsed;
     }
 
+    /** To the cursor while a table or chest is open, where it shows; otherwise to the hand it came from. */
     private void giveBack(Player player, ItemStack item) {
         ItemStack cursor = player.getItemOnCursor();
-        if (cursor == null || cursor.getType() == Material.AIR) {
+        InventoryType open = player.getOpenInventory().getType();
+        if (open == InventoryType.CRAFTING || open == InventoryType.CREATIVE) {
+            if (player.getInventory().getItemInMainHand().isEmpty()) {
+                player.getInventory().setItemInMainHand(item);
+                return;
+            }
+        } else if (cursor.isEmpty()) {
             player.setItemOnCursor(item);
             return;
         }

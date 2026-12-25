@@ -176,7 +176,11 @@ public final class SkillsPlugin extends JavaPlugin {
 
         DamageMeter damageMeter = new DamageMeter(this, lang);
         getServer().getPluginManager().registerEvents(damageMeter, this);
-        classMenu = com.ucucraft.skills.menu.ClassMenu.connect(this, classManager, classRegistry, lang, configManager);
+        try {
+            classMenu = com.ucucraft.skills.menu.ClassMenu.connect(this, classManager, classRegistry, lang, configManager);
+        } catch (NoClassDefFoundError noCountries) {
+            getLogger().info("Countries isn't installed: the class menu is off; /skills tree and /skills learn work in chat.");
+        }
         Objects.requireNonNull(getCommand("skills")).setExecutor(new SkillsCommand(
                 this, lang, classManager, classRegistry, scrollItem, minigameManager, damageMeter, classMenu));
     }

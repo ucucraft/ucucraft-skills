@@ -102,7 +102,9 @@ public final class ThiefManager implements Listener {
     }
 
     private void finishLockpick(Player player, Block block, boolean success) {
-        playLoud(block.getLocation()); // the tell-tale click at the end
+        if (classManager.bonus(player, "quiet-lockpick") <= 0) {
+            playLoud(block.getLocation()); // the tell-tale click at the end
+        }
         if (!success) {
             lang.send(player, "thief.lockpick-failed");
             return;

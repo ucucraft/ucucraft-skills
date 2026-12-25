@@ -13,8 +13,15 @@ import org.junit.jupiter.api.Test;
 /** The shipped trees load, have one root each and follow the learning rules. */
 class SkillTreeTest {
 
+    /** The trees with stealing on, which shows every skill. */
     private static Map<String, SkillTree> shipped() {
+        return shipped(true);
+    }
+
+    private static Map<String, SkillTree> shipped(boolean stealing) {
         var config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
+        config.set("thief.lockpick.enabled", stealing);
+        config.set("thief.pickpocket.enabled", stealing);
         return SkillTree.load(config.getConfigurationSection("trees"));
     }
 
@@ -37,6 +44,20 @@ class SkillTreeTest {
                 }
             }
         }
+    }
+
+    @Test void skillsOfSwitchedOffFeaturesLeaveTheTree() {
+        SkillTree thief = shipped(false).get("thief");
+        assertEquals(List.of("shadow", "backstab", "light-feet", "smoke-screen", "ghost"),
+                thief.nodes().stream().map(SkillTree.Node::id).toList());
+        Set<String> learned = Set.of("quiet-picks", "pickpocket", "deep-pockets");
+        assertEquals(4, thief.points(5, learned), "points spent on them are free again");
+        assertNull(thief.blocker(thief.node("ghost"), learned));
+
+        var config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
+        config.set("thief.pickpocket.enabled", true);
+        SkillTree half = SkillTree.load(config.getConfigurationSection("trees")).get("thief");
+        assertEquals(List.of("shadow"), half.node("pickpocket").requires(), "the line passes over the skill in between");
     }
 
     @Test void pointsPathLevelAndExclusion() {

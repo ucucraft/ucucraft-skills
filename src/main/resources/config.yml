@@ -97,9 +97,12 @@ trees:
     smoke-screen: {level: 3, row: 1, icon: "minecraft:gunpowder", requires: [shadow]}
     ghost: {level: 5, row: 1, icon: "minecraft:phantom_membrane", requires: [smoke-screen], excludes: [deep-pockets]}
     quiet-picks: {level: 2, row: 2, icon: "minecraft:tripwire_hook", requires: [shadow],
+      needs: thief.lockpick.enabled,            # not in the tree while this setting is off
       bonus: {quiet-lockpick: 1}}               # picking a lock makes no sound
-    pickpocket: {level: 3, row: 2, icon: "minecraft:bundle", requires: [quiet-picks]}
+    pickpocket: {level: 3, row: 2, icon: "minecraft:bundle", requires: [quiet-picks],
+      needs: thief.pickpocket.enabled}
     deep-pockets: {level: 4, row: 2, icon: "minecraft:chest", requires: [pickpocket], excludes: [ghost],
+      needs: thief.pickpocket.enabled,
       bonus: {pickpocket-choices: 3}}           # more of the victim's items to pick from
   # Better forging, a sturdier smith, or both halfway.
   blacksmith:

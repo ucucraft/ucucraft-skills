@@ -86,8 +86,11 @@ Names and descriptions are under `tree.<class>.<skill>` in the language files. M
 to another level or row redraws the menu tree. Two skills must not share a cell, and a skill
 must sit to the right of the skill it needs.
 
-Pickpocket only works while `thief.pickpocket.enabled` is true (false by default), so until
-then the Thief's bottom line ends at Quiet Picks in practice.
+- `needs`: a true/false setting the skill depends on. While it is off the skill isn't in the tree, and
+  points already spent on it are free again.
+
+Quiet Picks needs `thief.lockpick.enabled`, Pickpocket and Deep Pockets need
+`thief.pickpocket.enabled`. Both are false by default, so the Thief's tree starts without them.
 
 `/skills tree` lists the tree in chat, `/skills learn <skill>` spends a point and
 `/skills tree reset` resets it: for players who can't open the menu.

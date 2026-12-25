@@ -105,7 +105,25 @@ public record SkillTree(String classId, List<Node> nodes) {
         return null;
     }
 
-    /** Every tree under the section, keyed by class id. A class without one gets none. */
+    /** The node with its lines past the skills that are switched off drawn to what those needed. */
+    private static Node without(Node node, Map<String, List<String>> off) {
+        List<String> requires = new ArrayList<>(node.requires());
+        for (int i = 0; i < requires.size(); i++) {
+            List<String> behind = off.get(requires.get(i));
+            if (behind != null) {
+                requires.remove(i--);
+                behind.stream().filter(id -> !requires.contains(id)).forEach(requires::add);
+            }
+        }
+        List<String> excludes = node.excludes().stream().filter(id -> !off.containsKey(id)).toList();
+        return new Node(node.id(), node.level(), node.row(), node.icon(), List.copyOf(requires), excludes,
+                node.attributes(), node.bonus());
+    }
+
+    /**
+     * Every tree under the section, keyed by class id. A class without one gets none. A skill whose
+     * {@code needs} names a setting that is off is left out, and points spent on it are free again.
+     */
     public static Map<String, SkillTree> load(ConfigurationSection trees) {
         Map<String, SkillTree> out = new LinkedHashMap<>();
         if (trees == null) {
@@ -117,9 +135,15 @@ public record SkillTree(String classId, List<Node> nodes) {
                 continue;
             }
             List<Node> nodes = new ArrayList<>();
+            Map<String, List<String>> off = new LinkedHashMap<>();
             for (String id : section.getKeys(false)) {
                 ConfigurationSection n = section.getConfigurationSection(id);
                 if (n == null) {
+                    continue;
+                }
+                String needs = n.getString("needs", "");
+                if (!needs.isBlank() && !trees.getRoot().getBoolean(needs, true)) {
+                    off.put(id, n.getStringList("requires"));
                     continue;
                 }
                 Map<String, Double> bonus = new LinkedHashMap<>();
@@ -132,6 +156,9 @@ public record SkillTree(String classId, List<Node> nodes) {
                 nodes.add(new Node(id, Math.max(1, n.getInt("level", 1)), n.getInt("row", 0),
                         n.getString("icon", "minecraft:paper"), List.copyOf(n.getStringList("requires")),
                         List.copyOf(n.getStringList("excludes")), List.copyOf(n.getStringList("attributes")), Map.copyOf(bonus)));
+            }
+            if (!off.isEmpty()) {
+                nodes.replaceAll(node -> without(node, off));
             }
             out.put(classId, new SkillTree(classId, List.copyOf(nodes)));
         }
