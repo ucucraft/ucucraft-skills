@@ -24,7 +24,7 @@ No known bugs.
 - [ ] Hunter aim in the action bar
 - [ ] Thief stealth and the delay of the Countries intruder alert
 
-### Lockpicks for everyone, with a loot menu
+### Lockpicks for everyone, with a loot menu · #10
 
 **Kind:** Needs testing · **Environment:** Countries with an open country, UcucraftItems, real clients
 
