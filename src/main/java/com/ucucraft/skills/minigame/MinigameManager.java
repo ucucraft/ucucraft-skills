@@ -42,6 +42,11 @@ public final class MinigameManager implements Listener {
         games.put(game.id().toLowerCase(Locale.ROOT), game);
     }
 
+    /** True while the player is in a minigame. */
+    public boolean playing(Player player) {
+        return active.containsKey(player);
+    }
+
     public Set<String> ids() {
         return games.keySet();
     }

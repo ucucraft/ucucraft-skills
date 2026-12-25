@@ -90,7 +90,7 @@ must sit to the right of the skill it needs.
   points already spent on it are free again.
 
 Quiet Picks needs `thief.lockpick.enabled`, Pickpocket and Deep Pockets need
-`thief.pickpocket.enabled`. Both are false by default, so the Thief's tree starts without them.
+`thief.pickpocket.enabled`. Lockpicks are on by default and pickpocketing is off, so the Thief's tree starts with Quiet Picks and without the other two. Lockpicks themselves need no skill: see [thief.md](thief.md#lockpicks).
 
 `/skills tree` lists the tree in chat, `/skills learn <skill>` spends a point and
 `/skills tree reset` resets it: for players who can't open the menu.

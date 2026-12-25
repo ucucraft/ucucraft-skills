@@ -2,56 +2,54 @@ package com.ucucraft.skills.thief;
 
 import com.ucucraft.countries.api.CountriesAPI;
 import com.ucucraft.countries.api.CountriesProvider;
-import com.ucucraft.countries.api.CountryView;
+import com.ucucraft.countries.api.LockService;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
 
 /**
- * Soft dependency on the Countries plugin. Compiled against its API jar but resolved at runtime;
- * every call degrades gracefully (returns {@link #UNAVAILABLE}) when the plugin is absent.
+ * Soft dependency on the Countries plugin, which decides whose containers are locked and when a lock
+ * may be picked. Compiled against its API but resolved at runtime: without Countries, or with a build
+ * from before {@link LockService}, nothing is locked.
  */
 public final class CountriesHook {
 
-    /** Returned when the Countries plugin is not present, so its rule cannot be evaluated. */
-    public static final int UNAVAILABLE = -1;
-
-    public boolean available() {
+    private static LockService locks() {
         try {
-            return Bukkit.getPluginManager().getPlugin("Countries") != null && CountriesProvider.get() != null;
-        } catch (Throwable t) {
-            return false;
+            if (Bukkit.getPluginManager().getPlugin("Countries") == null) {
+                return null;
+            }
+            CountriesAPI api = CountriesProvider.get();
+            return api == null ? null : api.locks();
+        } catch (LinkageError | IllegalStateException missingOrOld) {
+            return null;
         }
     }
 
-    /**
-     * Number of the owning country's members currently standing in the chunk of {@code location}.
-     * {@link #UNAVAILABLE} when Countries is absent; 0 for wilderness or an empty claim.
-     */
-    public int membersInChunk(Location location) {
-        try {
-            if (!available()) {
-                return UNAVAILABLE;
-            }
-            CountriesAPI api = CountriesProvider.get();
-            CountryView country = api.getCountryAt(location).orElse(null);
-            if (country == null) {
-                return 0;
-            }
-            int chunkX = location.getBlockX() >> 4;
-            int chunkZ = location.getBlockZ() >> 4;
-            int count = 0;
-            for (Player online : Bukkit.getOnlinePlayers()) {
-                Location loc = online.getLocation();
-                if (loc.getWorld() == location.getWorld()
-                        && (loc.getBlockX() >> 4) == chunkX && (loc.getBlockZ() >> 4) == chunkZ
-                        && country.members().contains(online.getUniqueId())) {
-                    count++;
-                }
-            }
-            return count;
-        } catch (Throwable t) {
-            return UNAVAILABLE;
+    /** True when this container won't open for the player because of whose land it is on. */
+    public boolean locked(Player player, Block container) {
+        LockService locks = locks();
+        return locks != null && locks.locked(player, container);
+    }
+
+    /** Why the lock can't be picked now, or null when it can. */
+    public Component refusal(Player player, Block container) {
+        LockService locks = locks();
+        return locks == null ? null : locks.refusal(player, container);
+    }
+
+    /** Warns the owners; {@code hidden} leaves out where. */
+    public void tried(Player player, Block container, boolean hidden) {
+        LockService locks = locks();
+        if (locks != null) {
+            locks.tried(player, container, hidden);
         }
+    }
+
+    /** Records the picked lock; false when someone was faster. */
+    public boolean picked(Player player, Block container) {
+        LockService locks = locks();
+        return locks != null && locks.picked(player, container);
     }
 }

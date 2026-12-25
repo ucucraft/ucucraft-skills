@@ -24,6 +24,17 @@ No known bugs.
 - [ ] Hunter aim in the action bar
 - [ ] Thief stealth and the delay of the Countries intruder alert
 
+### Lockpicks for everyone, with a loot menu
+
+**Kind:** Needs testing · **Environment:** Countries with an open country, UcucraftItems, real clients
+
+Checked with bots on a scratch server on 2026-12-25: someone without a class and Thieves of level 1 and 5, failing, the cooldown, the loot menu, once per raid, a double chest, an empty chest, walking away, logging out, shielded land, Ghost, no answer in time and a battle.
+
+- [ ] The sequence is readable at 0.6 s for people and really is a last resort at 6–7 numbers
+- [ ] Is the haul of a level 5 Thief (4 of 7 stacks per chest) too much for the defenders
+- [ ] The menu and messages read well in English and Ukrainian
+- [ ] Typing the answer while in a ticket's chat or a country chat goes to the lock, not to the chat
+
 ### Blacksmith and modifiers · #4
 
 **Kind:** Needs testing · **Environment:** with UcucraftItems

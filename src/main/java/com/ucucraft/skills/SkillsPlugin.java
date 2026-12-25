@@ -116,9 +116,8 @@ public final class SkillsPlugin extends JavaPlugin {
                 org.bukkit.plugin.ServicePriority.Normal);
 
         Lockpick lockpick = new Lockpick(configManager);
-        CountriesHook countriesHook = new CountriesHook();
-        ThiefManager thiefManager = new ThiefManager(this, lang, configManager, classManager,
-                minigameManager, lockpick, countriesHook);
+        ThiefManager thiefManager = new ThiefManager(lang, configManager, classManager,
+                minigameManager, lockpick, new CountriesHook());
         ThiefCombat thiefCombat = new ThiefCombat(configManager, classManager);
         ThiefPickpocket thiefPickpocket = new ThiefPickpocket(configManager, classManager, lang, minigameManager);
         ThiefSmoke thiefSmoke = new ThiefSmoke(configManager, classManager, lang);
@@ -155,7 +154,7 @@ public final class SkillsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(hunterCrossbow, this);
         getServer().getPluginManager().registerEvents(hunterSteadyAim, this);
         hunterSteadyAim.start();
-        getServer().getPluginManager().registerEvents(thiefManager, this);
+        thiefManager.register(this);
         getServer().getPluginManager().registerEvents(thiefCombat, this);
         getServer().getPluginManager().registerEvents(thiefPickpocket, this);
         getServer().getPluginManager().registerEvents(thiefSmoke, this);

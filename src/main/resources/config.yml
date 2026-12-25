@@ -261,29 +261,34 @@ hunter:
 # Thief: lockpicking + stealth abilities. Uses the Countries and ucucraft-items plugins when present.
 thief:
   enabled: true
-  # Level 1: right-click a container with a lockpick to break in.
+  # Right-click a container on another country's land with a lockpick to steal from it. Works for
+  # everyone while that land is open to raiders (Countries), once per container in a raid. The owners
+  # are warned with coordinates; the Ghost skill hides those. Without Countries nothing is locked.
   lockpick:
-    enabled: false
+    enabled: true
     # Soft-dep identity of ucucraft-items' lockpick (its item-id PDC).
     namespace: ucucraftitems
     key: item_id
     id: lockpick
-    # Only allow stealing when the chunk holds members of the owning country (Countries plugin).
-    # When Countries is absent this check is skipped (any container is pickable).
-    require-country-members: true
-    # Minigame run to pick the lock; must be a registered minigame id
-    # (typing | clicking | rhythm | sequence).
-    minigame: sequence
-    # Easier difficulty just for lockpicking — overrides the chosen minigame's own settings. Keys
-    # match the picked minigame; these defaults suit "sequence" (a short 2->3 memory, shown longer).
-    difficulty:
-      start-length: 2
-      max-length: 3
-      show-ms: 1500
+    # The lock is a sequence of numbers to type back in chat. start-length and max-length are its
+    # first and last round, show-ms how long each is shown. Then offered random stacks from inside
+    # appear and the player takes up to taken of them, at most max-items from each (0 = all of it).
+    # A failed try breaks the lockpick with break-chance. cooldown-seconds counts from the try's start.
+    untrained: {start-length: 6, max-length: 7, show-ms: 600, offered: 3, taken: 1, max-items: 4, break-chance: 1.0, cooldown-seconds: 60}
+    # A Thief by level; levels past the last use the last.
+    levels:
+      1: {start-length: 4, max-length: 4, show-ms: 1200, offered: 3, taken: 1, max-items: 0, break-chance: 1.0, cooldown-seconds: 0}
+      2: {start-length: 2, max-length: 3, show-ms: 1500, offered: 4, taken: 1, max-items: 0, break-chance: 1.0, cooldown-seconds: 0}
+      3: {start-length: 2, max-length: 3, show-ms: 1500, offered: 5, taken: 2, max-items: 0, break-chance: 1.0, cooldown-seconds: 0}
+      4: {start-length: 2, max-length: 2, show-ms: 1800, offered: 6, taken: 3, max-items: 0, break-chance: 0.5, cooldown-seconds: 0}
+      5: {start-length: 2, max-length: 2, show-ms: 1800, offered: 7, taken: 4, max-items: 0, break-chance: 0.0, cooldown-seconds: 0}
+    # Seconds to answer after a sequence disappears; 0 for no limit.
+    answer-seconds: 15
+    # Never offered, since one of these can hold a whole chest. * matches the end of a name.
+    never: ["*SHULKER_BOX", "*BUNDLE"]
     # A LOUD sound plays at the start and end of lockpicking — the theft is meant to be risky.
     sound: "minecraft:block.chain.break"
     sound-volume: 4.0
-    cooldown-seconds: 0
   # Level 1 fall control and level 2 backstab.
   fall:
     min-level: 1
@@ -423,7 +428,7 @@ runes:
   minigame:
     # Registered minigame id run on every carve (the sequence-memory game).
     id: sequence
-    # Optional per-carve override, same idea as thief.lockpick.difficulty; blank to use the
+    # Optional per-carve override of the game's difficulty; blank to use the
     # minigame's own minigames.sequence-memory settings.
     difficulty:
       start-length: 3

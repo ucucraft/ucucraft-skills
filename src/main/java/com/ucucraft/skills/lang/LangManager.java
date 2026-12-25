@@ -119,6 +119,11 @@ public final class LangManager {
         to.sendMessage(msg(key, placeholders));
     }
 
+    /** Sends another plugin's text under this plugin's prefix. */
+    public void send(CommandSender to, Component text) {
+        to.sendMessage(parse(string("prefix"), Map.of()).append(text));
+    }
+
     public void send(CommandSender to, String key) {
         to.sendMessage(msg(key));
     }

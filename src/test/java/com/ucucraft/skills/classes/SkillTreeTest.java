@@ -55,6 +55,7 @@ class SkillTreeTest {
         assertNull(thief.blocker(thief.node("ghost"), learned));
 
         var config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
+        config.set("thief.lockpick.enabled", false);
         config.set("thief.pickpocket.enabled", true);
         SkillTree half = SkillTree.load(config.getConfigurationSection("trees")).get("thief");
         assertEquals(List.of("shadow"), half.node("pickpocket").requires(), "the line passes over the skill in between");

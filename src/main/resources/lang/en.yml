@@ -98,12 +98,15 @@ hunter:
 
 # Thief abilities.
 thief:
-  lockpick-not-thief: "<red>You don't know how to use a lockpick."
-  lockpick-no-target: "<gray>There's no one here worth stealing from."
   lockpick-cooldown: "<red>Your hands are still shaking — wait <yellow><seconds></yellow>s."
+  lockpick-broke: "<red>The lock holds, and your lockpick snaps."
   lockpick-failed: "<red>The lock holds. Your pick slips."
   lockpick-success: "<green>The lock clicks open."
-  lockpick-unavailable: "<red>Your lockpick won't budge right now."
+  lockpick-empty: "<gray>The lock gives way, but there's nothing in there to take."
+  lockpick-too-far: "<red>You're too far from the lock."
+  lockpick-gone: "<gray>That's no longer in there."
+  lockpick-took: "<green>You take <yellow><amount></yellow>x <white><item></white>."
+  lockpick-menu-title: "Take up to <count>"
   pickpocket-cooldown: "<red>Too soon — wait <yellow><seconds></yellow>s."
   pickpocket-unavailable: "<red>You can't focus on their pockets right now."
   pickpocket-menu-title: "Pickpocketing <player>"
@@ -194,10 +197,11 @@ minigame:
   rhythm-prompt: "<aqua>Press <yellow>SPACE</yellow> when the marker is on the green zone!"
   rhythm-hit: "<green>Perfect!"
   rhythm-miss: "<red>Off-beat!"
-  sequence-prompt: "<aqua>Memorize the sequence, then repeat it by left-clicking."
+  sequence-prompt: "<aqua>Memorize the sequence, then type it in chat."
   sequence-show: "<yellow><sequence></yellow>"
-  sequence-your-turn: "<aqua>Your turn! Repeat the sequence."
+  sequence-your-turn: "<aqua>Your turn! Type the sequence in chat."
   sequence-wrong: "<red>Wrong! The sequence broke."
+  sequence-late: "<red>Too slow!"
 
 trim-table:
   anvil-hint: "You can rename an item here. A Runesmith can combine two inputs."

@@ -97,12 +97,15 @@ hunter:
 
 # Здібності злодія.
 thief:
-  lockpick-not-thief: "<red>Ви не вмієте користуватися відмичкою."
-  lockpick-no-target: "<gray>Тут немає в кого красти."
   lockpick-cooldown: "<red>Руки ще тремтять — зачекайте <yellow><seconds></yellow>с."
+  lockpick-broke: "<red>Замок не піддається, а відмичка ламається."
   lockpick-failed: "<red>Замок не піддається. Відмичка зісковзує."
   lockpick-success: "<green>Замок клацає і відчиняється."
-  lockpick-unavailable: "<red>Відмичка зараз не діє."
+  lockpick-empty: "<gray>Замок піддався, але брати там нічого."
+  lockpick-too-far: "<red>Ви задалеко від замка."
+  lockpick-gone: "<gray>Цього там уже немає."
+  lockpick-took: "<green>Ви забираєте <yellow><amount></yellow>x <white><item></white>."
+  lockpick-menu-title: "Візьміть до <count>"
   pickpocket-cooldown: "<red>Занадто рано — зачекайте <yellow><seconds></yellow>с."
   pickpocket-unavailable: "<red>Зараз не вдається зосередитись на їхніх кишенях."
   pickpocket-menu-title: "Обкрадання <player>"
@@ -192,10 +195,11 @@ minigame:
   rhythm-prompt: "<aqua>Натисніть <yellow>ПРОБІЛ</yellow>, коли позначка на зеленій зоні!"
   rhythm-hit: "<green>Точно!"
   rhythm-miss: "<red>Повз ритм!"
-  sequence-prompt: "<aqua>Запам'ятайте послідовність і повторіть лівим кліком."
+  sequence-prompt: "<aqua>Запам'ятайте послідовність і напишіть її в чат."
   sequence-show: "<yellow><sequence></yellow>"
-  sequence-your-turn: "<aqua>Ваша черга! Повторіть послідовність."
+  sequence-your-turn: "<aqua>Ваша черга! Напишіть послідовність у чат."
   sequence-wrong: "<red>Помилка! Послідовність перервано."
+  sequence-late: "<red>Запізно!"
 
 trim-table:
   anvil-hint: "Тут можна перейменувати предмет. Поєднувати два предмети може рунар."

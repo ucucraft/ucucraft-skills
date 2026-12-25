@@ -6,6 +6,7 @@ import com.ucucraft.skills.minigame.MinigameResult;
 import com.ucucraft.skills.minigame.MinigameSession;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
+import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.time.Duration;
@@ -21,6 +22,7 @@ public final class SequenceMemoryMinigame implements Minigame {
         int length;
         int maxLength;
         long showMs;
+        int answerSeconds;
         String expected;
     }
 
@@ -36,6 +38,7 @@ public final class SequenceMemoryMinigame implements Minigame {
         state.length = cfg != null ? cfg.getInt("start-length", 3) : 3;
         state.maxLength = cfg != null ? cfg.getInt("max-length", 8) : 8;
         state.showMs = cfg != null ? cfg.getLong("show-ms", 600) : 600;
+        state.answerSeconds = cfg != null ? cfg.getInt("answer-seconds", 0) : 0;
         session.state(state);
 
         ActionBars.send(session.player(), session.manager().lang().component("minigame.sequence-prompt"));
@@ -47,6 +50,15 @@ public final class SequenceMemoryMinigame implements Minigame {
         state.expected = IntStream.range(0, state.length)
                 .mapToObj(i -> String.valueOf(ThreadLocalRandom.current().nextInt(1, 5)))
                 .collect(Collectors.joining(" "));
+        if (state.answerSeconds > 0) {
+            int round = state.length;
+            session.track(Bukkit.getScheduler().runTaskLater(session.manager().plugin(), () -> {
+                if (state.length == round) {
+                    ActionBars.send(session.player(), session.manager().lang().component("minigame.sequence-late"));
+                    session.finish(MinigameResult.lose(round - 1));
+                }
+            }, state.showMs / 50 + state.answerSeconds * 20L).getTaskId());
+        }
 
         Component sequence = session.manager().lang().component("minigame.sequence-show",
                 Map.of("sequence", state.expected));
@@ -58,8 +70,7 @@ public final class SequenceMemoryMinigame implements Minigame {
     @Override
     public void onChat(MinigameSession session, String message) {
         State state = (State) session.state();
-        String normalized = message.trim().replaceAll("\\s+", " ");
-        if (!normalized.equals(state.expected)) {
+        if (!message.replaceAll("\\s+", "").equals(state.expected.replace(" ", ""))) {
             ActionBars.send(session.player(), session.manager().lang().component("minigame.sequence-wrong"));
             session.finish(MinigameResult.lose(state.length - 1));
             return;
