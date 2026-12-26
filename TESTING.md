@@ -54,7 +54,7 @@ Checked with bots on a scratch server on 2026-12-25: someone without a class and
 - [ ] Shimmer (with UcucraftItems) gives back templates as in [docs/runesmith.md](docs/runesmith.md#shimmer-reclaims-templates): one roll per template the table used up and per old carve and upgrade; none from a rune-cursed item; the thrower sees how many came back
 - [ ] A reclaimed template is refused by duplication; lapis Unbreaking I plus one table level gives one roll, not two
 
-### Stacked trims at the trim table
+### Stacked trims at the trim table · #11
 
 **Kind:** Needs testing
 
