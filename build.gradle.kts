@@ -3,11 +3,11 @@ plugins {
 }
 
 // Adjust `paperApiVersion` to the exact published Paper API build for your server.
-val paperApiVersion = "26.4.build.61-alpha"
+val paperApiVersion = "26.4.1.build.90-beta"
 val javaVersion = 25
 
 group = "com.ucucraft"
-version = "0.10.0"
+version = "0.11.0"
 
 repositories {
     mavenCentral()

@@ -132,18 +132,18 @@ public final class SkillsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(combat, this);
         getServer().getOnlinePlayers().forEach(combat::clearLegacyStance);
 
-        // Runesmith: enchant carving via armor trims, plus the six-path vanilla enchant cap.
+        // Runesmith: the trim table, template copies and curse stripping, plus the vanilla enchant cap.
         runeRegistry = new RuneRegistry(this);
         runeRegistry.load();
         RuneRoller runeRoller = new RuneRoller(configManager);
         RuneService runeService = new RuneService(this, lang);
         EnchantmentGate enchantmentGate = new EnchantmentGate(configManager, runeRegistry, runeService, classManager);
-        trimTable = new TrimTable(runeRegistry, enchantmentGate, lang, configManager);
+        trimTable = new TrimTable(runeRegistry, enchantmentGate, lang, configManager, classManager);
         getServer().getPluginManager().registerEvents(trimTable, this);
         RunesmithManager runesmithManager = new RunesmithManager(this, lang, configManager, classManager,
-                minigameManager, runeRegistry, runeRoller, runeService, modifierService, enchantmentGate);
+                runeRegistry, runeRoller, runeService, modifierService);
         ResonanceService resonanceService = new ResonanceService(configManager, lang, classManager,
-                runeService, runeRegistry);
+                runeService, runeRegistry, enchantmentGate);
 
         getServer().getPluginManager().registerEvents(new com.ucucraft.skills.smithing.DiamondTemper(classManager), this);
         getServer().getPluginManager().registerEvents(classManager, this);

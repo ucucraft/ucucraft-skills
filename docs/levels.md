@@ -39,8 +39,8 @@ All amounts are in `xp.<class>.<source>`. A class only gets XP from the sources 
 | Thief | `sneak-kill` | 3 | A hostile mob killed by hand while sneaking |
 | Blacksmith | `forge` | 25 | A modifier forged with the hammer |
 | Blacksmith | `fix` | 10 | A bad modifier cleared with the hammer |
-| Runesmith | `carve` / `carve-partial` | 30 / 15 | A rune carved fully or partly |
-| Runesmith | `duplicate`, `strip`, `transfer` | 20, 15, 20 | A rune copied, a curse stripped, a rune moved |
+| Runesmith | `trim` | 10 | Each level the trim table adds |
+| Runesmith | `duplicate`, `strip` | 20, 15 | A template copied, a curse stripped |
 
 Mobs from spawners, trial spawners, spawn eggs, commands or breeding never give XP, so mob farms
 can't level a class. Killing players gives nothing. Each gain shows on the action bar.
@@ -52,7 +52,7 @@ level 1 to 5.
 
 ## Skill trees
 
-Levels make a player better at their class: forge odds and the top modifier tier, rune tiers,
+Levels make a player better at their class: forge odds and the top modifier tier, trim points per template,
 the Warrior's strike bonus and the Thief's alert delay all grow with level. The tree decides
 **what kind** of Warrior or Thief they become.
 
@@ -72,7 +72,7 @@ the Warrior's strike bonus and the Thief's alert delay all grow with level. The 
 | Hunter | Mark Prey (2) → Fleet Foot (3) → Predator's Rush (4) → Hawk Eye (5) · Ready Crossbow (3) · Slowing Arrows (2) → Steady Aim (3) → Stacking Hits (4) |
 | Thief | Backstab (2) → Light Feet (4) · Smoke Screen (3) → Ghost (5) · Quiet Picks (2) → Pickpocket (3) → Deep Pockets (4); Ghost **or** Deep Pockets |
 | Blacksmith | Steady Hand (2) → Masterwork (4) → Grandmaster (5) · Tempered Skin (3) → Netherite Temper (5) · Anvil Born (2) → Miner's Grip (3) |
-| Runesmith | Gear Runes (2) → Resonance (4) · Copy Templates (2) → Move Runes (3) · Strip Curses (3) → Upgrade Runes (4) → Runeweaver (5) |
+| Runesmith | Gear Trims (2) → Resonance (4) · Copy Templates (2) → Thrifty Hands (3) · Strip Curses (3) → Practised Hand (4) → Runeweaver (5) |
 
 Hawk Eye needs all 4 points spent down one line. Runeweaver needs 3.
 

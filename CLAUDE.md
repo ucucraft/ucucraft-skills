@@ -6,7 +6,7 @@ minigame module that revamps regular mechanics.
 
 This file is the map for anyone (human or AI) extending the plugin. Read it before touching code.
 
-Start with `docs/architecture.md` and the guide for the profession being changed. Ordinary enchantments cap at I. Runesmith trim levels and carved levels have separate rules. Skills checks Items tags and supplies the blacksmith service.
+Start with `docs/architecture.md` and the guide for the profession being changed. Ordinary enchantments cap at I. Runesmith trim levels come from trim points per template and stop at `enchanting.trim-caps`. Skills checks Items tags and supplies the blacksmith service.
 
 [Architecture](docs/architecture.md) · [Profession guides](docs) · [Workspace map](https://github.com/ucucraft/ucucraft-map/blob/main/WORKSPACE_MAP.md)
 
@@ -49,7 +49,7 @@ methods; none reaches into another's internals.
 | `hunter` | Hunter (ranged): reuses the smithing modifier system for bows/crossbows via `HunterManager`; combat abilities in `HunterCombat`/`HunterCrossbow`; `GlowService`/`GlowPolicy` expose the highlight ability as a Bukkit service. |
 | `thief` | Thief (stealth): `ThiefManager` (lockpicking for everyone), `LockpickRules` (level table), `LockpickLoot` (menu), `ThiefCombat` (fall/backstab), `ThiefPickpocket`, `ThiefSmoke`; soft-dep hooks `Lockpick` (ucucraft-items) and `CountriesHook` (Countries API). |
 | `warrior` | WarriorCombat handles charged melee hits and shield defense against hostile mobs. Level 3 unlocks mutually exclusive Assault and Guard stances. |
-| `runes` | Runesmith (enchanting): data-driven `Rune`/`RuneRegistry` (`runes/*.yml`, one per vanilla trim pattern), `RuneRoller`, `RuneService` (PDC + trim/enchant/lore), `RunesmithManager` (carve/upgrade/duplicate/transfer/strip/read), `ResonanceService` (level-4 passive), `EnchantmentGate` (vanilla enchant cap, enabled by default). |
+| `runes` | Runesmith (enchanting): data-driven `Rune`/`RuneRegistry` (`runes/*.yml`, one per vanilla trim pattern), `TrimTable` (the trim table menu: points, caps, XP), `TrimPoints` (the maths), `RuneRoller` (material tiers and copy budgets), `RuneService` (old carved runes: PDC + trim/enchant/lore), `RunesmithManager` (duplicate/strip/read), `ResonanceService` (level-4 passive), `EnchantmentGate` (vanilla enchant cap, enabled by default). |
 | `menu` | `ClassScreen` (the class menu, drawn with Countries' `com.ucucraft.ui`) and `ClassMenu` (opens it through the `MenuHost` service). Text in `menu.*` of the language files, order and colours in `menu` of `config.yml`. `ClassScreenTest` writes previews to `build/ui-previews`. |
 | `command` | `SkillsCommand` — the single `/skills` entry point. |
 
@@ -72,7 +72,7 @@ can read to add a visual cue a non-hearing player compensates through their clas
 - Hunter class (bows/crossbows, ranged abilities, glow API) → `docs/hunter.md`
 - Thief class (lockpicking, backstab, pickpocket, smoke; Countries/items soft-deps) → `docs/thief.md`
 - Warrior melee perks → `docs/warrior.md`
-- Runesmith class (enchant carving via armor trims, the six-path enchant cap) → `docs/runesmith.md`
+- Runesmith class (stacked templates at the trim table, trim caps, the enchant gate) → `docs/runesmith.md`
 - Which template grants which enchantment, and where each drops → `docs/enchantment-sources.md`
 - Weapon/tool/armor modifiers (data-driven) → `docs/modifiers.md`
 

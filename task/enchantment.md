@@ -1,5 +1,7 @@
 # Implementation prompt — enchantment gate + rune system
 
+> Historical prompt. Carving, upgrades and transfer were replaced in 0.11 by stacked templates at the trim table: see [docs/runesmith.md](../docs/runesmith.md).
+
 Paste this into Claude Code with the `ucucraft-skills` repo open.
 
 ## Goal

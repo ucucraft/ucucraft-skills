@@ -104,7 +104,7 @@ public final class RuneService {
         item.setItemMeta(meta);
     }
 
-    /** Removes a rune entirely: PDC, trim and its enchantment. Used by transfer's source side. */
+    /** Removes a rune entirely: PDC, trim and its enchantment. Used when shimmer takes gear apart. */
     public void clearRune(ItemStack item, Enchantment enchantment) {
         ItemMeta meta = item.getItemMeta();
         PersistentDataContainer pdc = meta.getPersistentDataContainer();

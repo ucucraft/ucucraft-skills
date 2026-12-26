@@ -1,6 +1,6 @@
 # UCUCraft Skills
 
-Optional player professions with class scrolls, smithing, rune carving, and specialist trim enchanting.
+Optional player professions with class scrolls, smithing and stacked trim enchanting.
 
 Targets Paper 26.4 and Java 25. Build from this checkout with `sh gradlew build`.
 

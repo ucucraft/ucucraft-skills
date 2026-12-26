@@ -49,10 +49,22 @@ Checked with bots on a scratch server on 2026-12-25: someone without a class and
 **Kind:** Needs testing
 
 - [ ] Ordinary enchanting gives at most level I through every path (table, anvil, villagers, loot, fishing)
-- [ ] Trim table upgrades and carved runes go past the gate, as in [docs/runesmith.md](docs/runesmith.md)
+- [ ] Trim table levels go past the gate up to the trim caps, as in [docs/runesmith.md](docs/runesmith.md)
 - [ ] `enchanting.enabled` and `runes.enabled` work independently
-- [ ] Shimmer (with UcucraftItems) gives back templates as in [docs/runesmith.md](docs/runesmith.md#shimmer-reclaims-templates): one roll per carve, upgrade and table template; none from a rune-cursed item; the thrower sees how many came back
+- [ ] Shimmer (with UcucraftItems) gives back templates as in [docs/runesmith.md](docs/runesmith.md#shimmer-reclaims-templates): one roll per template the table used up and per old carve and upgrade; none from a rune-cursed item; the thrower sees how many came back
 - [ ] A reclaimed template is refused by duplication; lapis Unbreaking I plus one table level gives one roll, not two
+
+### Stacked trims at the trim table
+
+**Kind:** Needs testing
+
+- [ ] Templates stack: Sharpness III takes 3 templates from a level 1 Runesmith, 2 from level 3, 1 from level 5, and the menu preview shows the trim points before and after
+- [ ] Caps hold: Sharpness, Power and the Protections stop at III, Efficiency at IV, Fortune and Looting at II; the preview says when the item is at its maximum
+- [ ] Conflicts follow vanilla: Fire Protection on a Protection chestplate, or Smite on a Sharpness sword, is refused with the conflicting enchantment named
+- [ ] Weapons and tools need Gear Trims; Mending, Silk Touch and Infinity need a level 4 Runesmith
+- [ ] Each level added costs 2 XP levels, half with Practised Hand; Thrifty Hands keeps the template about a quarter of the time
+- [ ] Smithing tables only apply cosmetic trims, also for Runesmiths
+- [ ] Old gear: a carved Sharpness V or Protection IV is lowered to III on login; an item trimmed before 0.11 keeps its level and can take more templates
 
 ### Minigames · #6
 

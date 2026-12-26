@@ -24,7 +24,7 @@ import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Shimmer takes enchanted gear apart and gives back some of the templates spent on it: one roll
- * per carve and upgrade, per trim-table level and per cosmetic trim. What comes back is a copy
+ * per template the trim table used, per old carve and upgrade, and per cosmetic trim. What comes back is a copy
  * that can't be duplicated, so shimmer never resets a duplication budget. A rune-curse eats them all.
  */
 public final class ShimmerReclaim implements Listener {

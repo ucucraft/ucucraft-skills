@@ -45,11 +45,9 @@ xp:
     forge: 25
     fix: 10
   runesmith:
-    carve: 30
-    carve-partial: 15
+    trim: 10          # per enchantment level a template adds at the trim table
     duplicate: 20
     strip: 15
-    transfer: 20
 
 # Skill trees. Each class starts with its root node. Every level after the first gives one
 # point, so 4 points by level 5, and every tree has more nodes than that: a player picks a path.
@@ -123,17 +121,19 @@ trees:
       attributes: ["knockback_resistance 0.2", "max_health 2"]}
     miners-grip: {level: 3, row: 2, icon: "minecraft:iron_pickaxe", requires: [anvil-born],
       attributes: ["block_break_speed *0.15"]}
-  # Runes on gear, copying and moving them, or the long road of upgrades.
+  # Trims on gear, cheaper templates, or cheaper XP and the Runeweaver.
   runesmith:
-    runes: {level: 1, row: 1, icon: "minecraft:smithing_table"}
+    runes: {level: 1, row: 1, icon: "minecraft:enchanting_table"}
     gear-runes: {level: 2, row: 0, icon: "minecraft:diamond_sword", requires: [runes]}
     resonance: {level: 4, row: 0, icon: "minecraft:amethyst_shard", requires: [gear-runes]}
     copy-templates: {level: 2, row: 1, icon: "minecraft:paper", requires: [runes]}
-    move-runes: {level: 3, row: 1, icon: "minecraft:ender_pearl", requires: [copy-templates]}
+    move-runes: {level: 3, row: 1, icon: "minecraft:emerald", requires: [copy-templates],
+      bonus: {spare-template: 0.25}}            # chance a trim leaves its template unused
     strip-curses: {level: 3, row: 2, icon: "minecraft:milk_bucket", requires: [runes]}
-    upgrade-runes: {level: 4, row: 2, icon: "minecraft:experience_bottle", requires: [strip-curses]}
+    upgrade-runes: {level: 4, row: 2, icon: "minecraft:experience_bottle", requires: [strip-curses],
+      bonus: {trim-xp-discount: 0.5}}           # share of the trim table's XP cost saved
     runeweaver: {level: 5, row: 2, icon: "minecraft:enchanted_book", requires: [upgrade-runes],
-      bonus: {max-upgrades: 1}}                 # one more upgrade per item
+      bonus: {extra-copies: 1}}                 # one more copy in every new template budget
   # A full tree can be reset this often; Forget class always clears it.
   reset-cooldown-hours: 24
 
@@ -339,15 +339,14 @@ warrior:
   shield:
     damage-reduction: 0.05
 
-# Vanilla enchanting cap. Applies to everyone, everywhere vanilla can grant an enchantment;
-# recorded Runesmith trims and carvings can grant higher levels.
-# See EnchantmentGate and docs/runesmith.md.
+# Vanilla enchanting cap. Applies to everyone, everywhere vanilla can grant an enchantment; only
+# levels a Runesmith put on at the trim table go higher, up to trim-caps.
+# See EnchantmentGate, TrimTable and docs/runesmith.md.
 enchanting:
   enabled: true
-  # Glinting paper templates tagged ucucraftskills:trim_pattern, for the trim table only. They cover
-  # every enchantment whose vanilla maximum is III or lower, so the table alone reaches vanilla max.
-  # Enchantments that go to IV/V, plus the rune-only ones, use the 18 vanilla patterns in runes/.
-  # Where each one drops: docs/enchantment-sources.md.
+  # Every enchantment has one template: one of the 18 vanilla smithing templates (runes/<pattern>.yml)
+  # or one of these glinting paper patterns tagged ucucraftskills:trim_pattern. Both kinds work the
+  # same way at the trim table. Where each one drops: docs/enchantment-sources.md.
   table-patterns:
     anchor: "minecraft:unbreaking"
     bramble: "minecraft:thorns"
@@ -373,28 +372,53 @@ enchanting:
     angler: "minecraft:lure"
     mariner: "minecraft:luck_of_the_sea"
     fortune: "minecraft:luck_of_the_sea"   # old name of mariner; keeps earlier drops working
-  trim-max-level: 3   # Runesmith trim table, also limited by vanilla max and individual overrides.
-  trim-level-cost: 2  # XP levels per resulting enchantment level.
+  # Trim table: each template adds trim points to its enchantment on the item, and every whole point
+  # is one level, up to trim-caps. Points per template by the applying Runesmith's class level, so
+  # Sharpness III takes 3 templates at level 1, 2 at level 3 and 1 at level 5. Templates stack;
+  # the enchantment must suit the item and must not conflict with its other enchantments.
+  trim-points:
+    1: 1.0
+    2: 1.25
+    3: 1.5
+    4: 2.0
+    5: 3.0
+  trim-level-cost: 2  # XP levels per enchantment level a template adds.
+  # Highest level the trim table reaches. Unlisted enchantments go to their vanilla maximum, and
+  # nothing goes past it. Gear above these levels is lowered the next time it is checked.
+  trim-caps:
+    sharpness: 3
+    power: 3
+    impaling: 3
+    protection: 3
+    fire_protection: 3
+    blast_protection: 3
+    projectile_protection: 3
+    smite: 4
+    bane_of_arthropods: 4
+    efficiency: 4
+    breach: 2
+    density: 3
+    piercing: 3
+    feather_falling: 3
+    fortune: 2
+    looting: 2
   default-max-level: 1
-  # Ordinary grants have a hard ceiling of I, including on older configs. A positive override
-  # also sets the specialist trim-table maximum. Zero reserves the enchantment for carving.
+  # Ordinary grants (lapis table, anvil, villagers, loot, fishing) have a hard ceiling of I. Zero
+  # keeps an enchantment out of them entirely, so only the trim table gives it.
   overrides:
     mending: 0
     silk_touch: 0
     infinity: 0
-  # Enchant ids that are hard-banned: unobtainable by ANY means, vanilla or rune. Unlike
-  # overrides at 0 (still carveable as a rune), a banned enchant can never be carved either —
-  # RunesmithManager refuses the carve/transfer outright. Empty by default; e.g. [sharpness].
+  # Enchant ids that are hard-banned: unobtainable by ANY means. Unlike overrides at 0, the trim
+  # table refuses them too. Empty by default; e.g. [sharpness].
   banned: []
 
-# Runesmith: enchant carving via armor trims. See classes/impl/RunesmithClass.java and the `runes`
-# package. One file per vanilla trim pattern lives under runes/ — a pattern with no file there is
-# simply not a rune.
+# Runesmith extras around the trim table. One file per vanilla smithing template lives under
+# runes/: the enchantment it gives and the class level it needs (min-class-level).
 runes:
   enabled: true
-  # Vanilla only allows one trim per item, and that's the balance lever: one rune per item.
-  one-per-item: true
-  # The 10 vanilla trim materials, mapped to 5 tiers. Freely remappable.
+  # The 10 vanilla trim materials, mapped to 5 tiers. They only set a template's duplication
+  # budget now (see duplication below). Freely remappable.
   materials:
     copper: 1
     iron: 1
@@ -406,18 +430,8 @@ runes:
     quartz: 4
     diamond: 5
     netherite: 5
-  # Material tier -> how many levels below the enchantment's vanilla maximum a successful carve
-  # lands (never below I). Sharpness (max V) carves III/III/IV/IV/V, Protection (IV) II/II/III/III/IV,
-  # Lure (III) I/I/II/II/III. A carve never passes the vanilla maximum, must suit the item and must
-  # not conflict with its other enchantments, exactly like vanilla.
-  levels-below-max:
-    1: 2
-    2: 2
-    3: 1
-    4: 1
-    5: 0
-  # Patterns remapped in 0.10.0. Items carved before then keep the enchantment they were carved
-  # with; newer carvings record their enchantment on the item.
+  # Patterns remapped in 0.10.0. Gear carved before then keeps the enchantment it was carved with.
+  # Carving ended in 0.11; old carved runes still count, up to the trim caps.
   legacy-enchantments:
     tide: depth_strider
     ward: thorns
@@ -425,40 +439,17 @@ runes:
     shaper: fortune
     flow: riptide
     wayfinder: loyalty
-  minigame:
-    # Registered minigame id run on every carve (the sequence-memory game).
-    id: sequence
-    # Optional per-carve override of the game's difficulty; blank to use the
-    # minigame's own minigames.sequence-memory settings.
-    difficulty:
-      start-length: 3
-      max-length: 6
-  # Per-level carve odds, same shape as smithing.levels. max-tier is the highest MATERIAL tier that
-  # level may carve with (this is the ability table itself: 2/3/4/5). Losing the carve minigame
-  # always fails the carve (curse). Winning it still rolls base-chance + hit-bonus * hitRatio (hits
-  # vs the minigame's max score, exactly like smithing) for a WIN (full material level); missing
-  # that roll on an otherwise-won minigame gives a PARTIAL (one level lower) instead.
-  levels:
-    1: { max-tier: 2, base-chance: 0.50, hit-bonus: 0.30 }
-    2: { max-tier: 3, base-chance: 0.60, hit-bonus: 0.30 }
-    3: { max-tier: 4, base-chance: 0.70, hit-bonus: 0.30 }
-    4: { max-tier: 5, base-chance: 0.80, hit-bonus: 0.30 }
-  # A failed carve consumes the material and slaps one of these on instead (picked at random).
-  curse:
-    enchantments: [binding_curse, vanishing_curse]
-  # Level 2: weapons/tools/bows too (rendered as lore only — vanilla trims are armour-only).
-  non-armor:
-  # Level 2: duplicate a smithing template. "TYPE:amount" or "MATERIAL:amount".
+  # Copy Templates: sneak + right-click a single template. "TYPE:amount" or "MATERIAL:amount".
   duplication:
     cost:
       - "EMERALD:3"
       - "DIAMOND:1"
-    # Duplicating also spends a trim material (copper..netherite) from anywhere in the inventory,
-    # same as a non-armor carve. Its tier (runes.materials) picks the ONE-TIME copy budget stamped
-    # onto that exact template the first time it's duplicated (higher tier = more copies); every
-    # later duplication of that same template just spends the budget down by one, regardless of
-    # what material tier is used then. A resulting copy is flagged and can never be duplicated
-    # itself (no chains), and the source is refused once its budget hits 0.
+    # Duplicating also spends a trim material (copper..netherite) from anywhere in the inventory.
+    # Its tier (runes.materials) picks the ONE-TIME copy budget stamped onto that exact template
+    # the first time it's duplicated (higher tier = fewer copies); every later duplication of that
+    # same template spends the budget down by one, whatever material is used then. A resulting
+    # copy is flagged and can never be duplicated itself (no chains), and the source is refused
+    # once its budget hits 0. Runeweaver adds one copy to every new budget.
     max-copies:
       1: 5
       2: 4
@@ -466,8 +457,8 @@ runes:
       4: 2
       5: 1
   # Shimmer (UcucraftItems) takes enchanted gear apart and gives some templates back: one roll per
-  # carve and upgrade, per trim-table level and per cosmetic trim. Materials, XP and lapis levels
-  # never come back, a rune-curse eats every template, and each template returned is a copy that
+  # template the trim table used on it (and per old carve, upgrade or cosmetic trim). Materials and
+  # XP never come back, a rune-curse eats every template, and each template returned is a copy that
   # can't be duplicated. Chance = (template-chance + runesmith-bonus-per-level x the thrower's
   # Runesmith level) x (1 - durability-weight + durability-weight x remaining durability), capped
   # at max-chance. Defaults: 40% for anyone, 60% for a level-4 Runesmith; a worn-out item halves it.
@@ -478,16 +469,9 @@ runes:
     runesmith-bonus-per-level: 0.05
     durability-weight: 0.5
     max-chance: 0.60
-  # Level 3: re-carve the same pattern with a better material, keeping the rune.
-  max-upgrades: 3
-  upgrade:
-  # Level 3: move a rune from one item to another.
-  transfer:
-  # Level 3: strip a rune-curse. Vanilla grindstone can never do this on its own (EnchantmentGate).
-  strip-curse:
-  # Level 4 passive: a held runed item has a chance to act one level higher. Scoped to what Bukkit's
-  # public API can pre-compute (Fortune drops, melee/armor damage families, Mending's repair amount);
-  # every other rune still procs the sound + particle even without a numeric effect. See docs/runesmith.md.
+  # Resonance (level 4): held or worn trimmed gear has a chance to act one level higher. Scoped to
+  # what Bukkit's public API can pre-compute (Fortune drops, melee/armour damage families, Mending's
+  # repair amount); everything else still plays the sound and particle. See docs/runesmith.md.
   resonance:
     chance: 0.15
     mend-bonus: 0.5

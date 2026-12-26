@@ -1,20 +1,19 @@
 # Enchantments as templates
 
-Every vanilla enchantment except the two curses has one Runesmith template. A template is either a vanilla armor trim template, which works at the trim table and for carving, or a glinting paper pattern tagged `ucucraftskills:trim_pattern`, which works at the trim table only. The map has no vanilla structures, so the sources below are the only way to get templates. Shimmer gives some spent templates back as copies that can't be duplicated ([reclaim rules](runesmith.md#shimmer-reclaims-templates)), but it never creates one.
+Every vanilla enchantment except the two curses has one Runesmith template. A template is either a vanilla armor trim template or a glinting paper pattern tagged `ucucraftskills:trim_pattern`. Both work the same way at the trim table. The map has no vanilla structures, so the sources below are the only way to get templates. Shimmer gives some spent templates back as copies that can't be duplicated ([reclaim rules](runesmith.md#shimmer-reclaims-templates)), but it never creates one.
 
 ## Levels and compatibility
 
-All enchanting follows vanilla's compatibility rules and never goes past an enchantment's vanilla maximum.
+All enchanting follows vanilla's compatibility rules. The trim table stops at each enchantment's trim cap, which for the strongest families is below vanilla.
 
 | Path | Who | Level reached | Rules |
 |---|---|---|---|
 | Lapis table, anvil, villagers, loot | everyone | I | vanilla offers, capped at I |
-| Trim table (sneak + right-click an enchanting table) | Runesmith | +1 per template, up to III or the vanilla maximum if lower | must suit the item and must not conflict with its enchantments |
-| Carving (vanilla templates only) | Runesmith | 2 levels below vanilla max with tier 1–2 materials, 1 below with tier 3–4, the max with tier 5 | same vanilla rules; one rune per item; a partial result is one level lower |
+| Trim table (sneak + right-click an enchanting table) | Runesmith | 1 to 3 trim points per template by Runesmith level, one level per whole point, up to the trim cap | must suit the item and must not conflict with its enchantments |
 
-The split decides which template kind each enchantment gets. An enchantment whose vanilla maximum is III or lower reaches its maximum at the trim table, so a paper pattern is enough. An enchantment that goes to IV or V needs carving for its last levels, so it gets one of the 18 vanilla patterns. Mending, Silk Touch and Infinity have no table cap (`enchanting.overrides: 0`), so they use vanilla patterns and are carved by a level-4 Runesmith.
+Trim caps: III for Sharpness, Power, Impaling, the four Protections, Density, Piercing and Feather Falling; IV for Smite, Bane of Arthropods and Efficiency; II for Breach, Fortune and Looting; the vanilla maximum for the rest. Sharpness III takes 3 templates from a level 1 Runesmith, 2 from level 3 and 1 from level 5. Mending, Silk Touch and Infinity never come from ordinary enchanting (`enchanting.overrides: 0`) and their templates need a level 4 Runesmith. [Points, costs and the skill tree](runesmith.md#the-trim-table)
 
-Carving examples: Sharpness gives III/III/IV/IV/V by material tier, Protection II/II/III/III/IV and Fire Aspect I/I/I/I/II. A carve that would not raise the item's current level leaves the higher level in place.
+The 18 vanilla patterns went to the enchantments that used to go past III, when carving still existed (removed in 0.11). The split stays so that existing templates keep their meaning.
 
 ## Where each template comes from
 
@@ -37,7 +36,7 @@ Pool chances are per player kill of a themed mob from that pool and double at di
 | Frost Walker ★ | II | rime | Glacier finds · ice caves 1% · cold snap 1% · winter 0.5% |
 | Soul Speed ★ | III | wisp | the deep 1% · dungeon chests |
 | Swift Sneak ★ | III | shade | the deep 1% · solar eclipse 0.5% · dungeon chests |
-| Mending ★ | I | Raiser (carve, level 4) | pirate galleon 8% · brig 5% · swarm 0.4% · solar eclipse 0.3% · aurora 0.3% · the deep 0.2% · loot chest treasure |
+| Mending ★ | I | Raiser (level 4) | pirate galleon 8% · brig 5% · swarm 0.4% · solar eclipse 0.3% · aurora 0.3% · the deep 0.2% · loot chest treasure |
 
 ### Melee
 
@@ -61,7 +60,7 @@ Pool chances are per player kill of a themed mob from that pool and double at di
 |---|---|---|---|
 | Efficiency | V | Snout | Dunesea finds · caves 1% · dripstone caves 0.6% · loot chest treasure |
 | Fortune | III | prospector | Geodehaven finds · dripstone caves 1.2% |
-| Silk Touch | I | Silence (carve, level 4) | the deep 0.4% · ice caves 0.2% |
+| Silk Touch | I | Silence (level 4) | the deep 0.4% · ice caves 0.2% |
 
 ### Bows and crossbows
 
@@ -70,7 +69,7 @@ Pool chances are per player kill of a themed mob from that pool and double at di
 | Power | V | Bolt | Snowpine finds · swarm 2% |
 | Punch | II | recoil | sandstorm 0.8% · Snowpine mobs 0.4% |
 | Flame | I | ember | volcanic eruption 1% · heat wave 0.6% · sulfur caves 0.6% · summer 0.4% |
-| Infinity | I | Host (carve, level 4) | blood moon 0.3% · swarm 0.4% |
+| Infinity | I | Host (level 4) | blood moon 0.3% · swarm 0.4% |
 | Multishot | I | volley | sandstorm 0.5% · Black Sails crews 0.8% · pirate lugger 15% · galleon 25% |
 | Piercing | IV | Rib | sandstorm 1.2% · Dunesea mobs 0.4% |
 | Quick Charge | III | latch | Black Sails crews 1% · pirate ketch 20% · sloop 10% |
@@ -101,8 +100,9 @@ Pool chances are per player kill of a themed mob from that pool and double at di
 |---|---|
 | Vanilla pattern → enchantment | `ucucraft-skills/src/main/resources/runes/<pattern>.yml` |
 | Paper pattern → enchantment | Skills `enchanting.table-patterns` |
-| Carve level by material tier | Skills `runes.levels-below-max` |
-| Trim table ceiling | Skills `enchanting.trim-max-level` (3) |
+| Points per template by Runesmith level | Skills `enchanting.trim-points` |
+| Trim caps | Skills `enchanting.trim-caps` |
+| XP per level added | Skills `enchanting.trim-level-cost` (2) |
 | Regional finds | Mobs `variants.yml` (`trim:` or `custom-pattern:`) |
 | Pool, swarm and pirate drops | Mobs `config.yml`: `item-drops.drops` (`"template:<pattern>"`) and `rewards` |
 | Fishing | Fishing `treasure.yml` `templates` |
@@ -112,6 +112,6 @@ Pool chances are per player kill of a themed mob from that pool and double at di
 
 Six vanilla patterns changed meaning: Tide (Depth Strider → Impaling), Ward (Thorns → Blast Protection), Coast (Respiration → Projectile Protection), Shaper (Fortune → Fire Protection), Flow (Riptide → Density) and Wayfinder (Loyalty → Breach). The Fortune paper pattern is now Mariner, and `fortune` stays mapped to Luck of the Sea, so drops made before the change still work.
 
-Gear carved before 0.10 keeps its enchantment through `runes.legacy-enchantments`. Its rune can still be read and transferred, but it can't be upgraded under the new meaning. New carvings record their enchantment on the item. Carved levels above the vanilla maximum, such as Protection V, are lowered to the maximum the next time the item is checked.
+Gear carved before 0.10 keeps its enchantment through `runes.legacy-enchantments`. Since 0.11 every carved level is lowered to the trim cap the next time the item is checked.
 
-Stock rune files and an untouched `config.yml` are replaced automatically. A customized `config.yml` keeps its own `enchanting.table-patterns`, so add the new paper patterns there by hand. Carve levels and the legacy map fall back to the bundled defaults.
+Stock rune files and an untouched `config.yml` are replaced automatically. A customized `config.yml` keeps its own `enchanting.table-patterns`, so add the new paper patterns there by hand. The legacy map falls back to the bundled defaults.

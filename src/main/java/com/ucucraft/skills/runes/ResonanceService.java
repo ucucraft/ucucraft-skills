@@ -22,11 +22,11 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Level-4 passive: a held/worn runed item has a chance to act one level higher. Scoped to what
- * Bukkit's public API can pre-compute — Fortune drops, melee Sharpness/Smite/Bane damage,
- * Protection reduction, and Mending's repair amount (which has no vanilla levels, so it's scaled
- * instead). Every proc still fires its sound + trim-coloured particle even outside that curated
- * set, so the passive is never silently inert; see docs/runesmith.md for the scoping rationale.
+ * Level-4 passive: held or worn gear with trim-table levels (or a rune carved before 0.11) has a
+ * chance to act one level higher. Scoped to what Bukkit's public API can pre-compute — Fortune
+ * drops, melee Sharpness/Smite/Bane damage, Protection reduction, and Mending's repair amount
+ * (which has no vanilla levels, so it's scaled instead). Every proc still fires its sound and
+ * particle, so the passive is never silently inert; see docs/runesmith.md.
  */
 public final class ResonanceService implements Listener {
 
@@ -35,9 +35,11 @@ public final class ResonanceService implements Listener {
     private final ClassManager classManager;
     private final RuneService runes;
     private final RuneRegistry registry;
+    private final EnchantmentGate gate;
 
     public ResonanceService(ConfigManager config, LangManager lang, ClassManager classManager,
-                            RuneService runes, RuneRegistry registry) {
+                            RuneService runes, RuneRegistry registry, EnchantmentGate gate) {
+        this.gate = gate;
         this.config = config;
         this.lang = lang;
         this.classManager = classManager;
@@ -52,18 +54,17 @@ public final class ResonanceService implements Listener {
             return;
         }
         ItemStack tool = player.getInventory().getItemInMainHand();
-        Enchantment rune = runeOf(tool);
-        if (rune == null || !roll()) {
+        if (!trimmed(tool) || !roll()) {
             return;
         }
         proc(player, tool);
-        if (rune != Enchantment.FORTUNE) {
+        if (!trimmed(tool, Enchantment.FORTUNE)) {
             return;
         }
         Block block = event.getBlock();
         ItemStack bumped = tool.clone();
         ItemMeta meta = bumped.getItemMeta();
-        meta.addEnchant(Enchantment.FORTUNE, runes.level(tool) + 1, true);
+        meta.addEnchant(Enchantment.FORTUNE, tool.getEnchantmentLevel(Enchantment.FORTUNE) + 1, true);
         bumped.setItemMeta(meta);
         event.setDropItems(false);
         for (ItemStack drop : block.getDrops(bumped, player)) {
@@ -75,22 +76,21 @@ public final class ResonanceService implements Listener {
     public void onDamage(EntityDamageByEntityEvent event) {
         if (event.getDamager() instanceof Player attacker && eligible(attacker)) {
             ItemStack weapon = attacker.getInventory().getItemInMainHand();
-            Enchantment rune = runeOf(weapon);
-            if (rune != null && roll()) {
+            if (trimmed(weapon) && roll()) {
                 proc(attacker, weapon);
-                if (isSharpnessFamily(rune)) {
+                if (trimmed(weapon, Enchantment.SHARPNESS) || trimmed(weapon, Enchantment.SMITE)
+                        || trimmed(weapon, Enchantment.BANE_OF_ARTHROPODS)) {
                     event.setDamage(event.getDamage() + 0.5);
                 }
             }
         }
         if (event.getEntity() instanceof Player victim && eligible(victim)) {
             for (ItemStack piece : victim.getInventory().getArmorContents()) {
-                Enchantment rune = runeOf(piece);
-                if (rune == null || !roll()) {
+                if (!trimmed(piece) || !roll()) {
                     continue;
                 }
                 proc(victim, piece);
-                if (rune == Enchantment.PROTECTION) {
+                if (trimmed(piece, Enchantment.PROTECTION)) {
                     event.setDamage(Math.max(0, event.getDamage() * 0.96));
                 }
             }
@@ -103,8 +103,7 @@ public final class ResonanceService implements Listener {
         if (!eligible(player)) {
             return;
         }
-        Enchantment rune = runeOf(event.getItem());
-        if (rune != Enchantment.MENDING || !roll()) {
+        if (!trimmed(event.getItem(), Enchantment.MENDING) || !roll()) {
             return;
         }
         proc(player, event.getItem());
@@ -127,16 +126,31 @@ public final class ResonanceService implements Listener {
         return ThreadLocalRandom.current().nextDouble() < chance;
     }
 
-    private Enchantment runeOf(ItemStack item) {
-        if (item == null || !runes.hasRune(item)) {
-            return null;
+    /** Whether the trim table (or an old carve) gave this item this enchantment. */
+    private boolean trimmed(ItemStack item, Enchantment enchantment) {
+        if (item == null || item.isEmpty()) {
+            return false;
         }
-        return registry.enchantmentOf(item, runes);
+        if (gate.earned(item, enchantment) > 0) {
+            return true;
+        }
+        return runes.hasRune(item) && enchantment.equals(registry.enchantmentOf(item, runes));
     }
 
-    private boolean isSharpnessFamily(Enchantment enchantment) {
-        return enchantment == Enchantment.SHARPNESS || enchantment == Enchantment.SMITE
-                || enchantment == Enchantment.BANE_OF_ARTHROPODS;
+    /** Whether the item has any trim-table level or an old carved rune. */
+    private boolean trimmed(ItemStack item) {
+        if (item == null || item.isEmpty()) {
+            return false;
+        }
+        if (runes.hasRune(item)) {
+            return true;
+        }
+        for (Enchantment enchantment : item.getEnchantments().keySet()) {
+            if (gate.earned(item, enchantment) > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void proc(Player player, ItemStack item) {
@@ -145,7 +159,8 @@ public final class ResonanceService implements Listener {
         if (!soundId.isBlank()) {
             player.getWorld().playSound(loc, soundId, 1.0f, 1.2f);
         }
-        var color = runes.colorOf(runes.material(item));
+        var material = runes.material(item);
+        var color = material == null ? org.bukkit.Color.fromRGB(0x9A5CC6) : runes.colorOf(material);
         player.getWorld().spawnParticle(Particle.DUST, loc, 12, 0.4, 0.4, 0.4,
                 new Particle.DustOptions(color, 1.2f));
         ActionBars.send(player, lang.component("runes.resonance-proc"));

@@ -38,8 +38,9 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Enforces the ordinary level-I ceiling for each enchantment. A carved rune or table trim
- * can preserve its recorded level when its owner repairs or trades the item.
+ * Enforces the ordinary level-I ceiling for each enchantment. Levels a Runesmith put on at the
+ * trim table (and runes carved before 0.11) are recorded on the item and survive repairs and
+ * trades, up to the enchantment's trim cap ({@code enchanting.trim-caps}).
  */
 public final class EnchantmentGate implements Listener {
 
@@ -249,10 +250,25 @@ public final class EnchantmentGate implements Listener {
 
     // --- Helpers --------------------------------------------------------------------------------
 
+    /** The highest level the trim table may reach: {@code enchanting.trim-caps}, never above vanilla. */
     int trimCap(Enchantment enchant) {
-        String key = "enchanting.overrides." + enchant.getKey().getKey();
-        int configured = config.raw().getInt(key, config.raw().getInt("enchanting.trim-max-level", 3));
-        return isBanned(enchant) ? 0 : Math.min(configured, enchant.getMaxLevel());
+        if (isBanned(enchant)) return 0;
+        int configured = config.raw().getInt("enchanting.trim-caps." + enchant.getKey().getKey(), enchant.getMaxLevel());
+        return Math.clamp(configured, 0, enchant.getMaxLevel());
+    }
+
+    private NamespacedKey pointsKey(Enchantment enchant) {
+        return new NamespacedKey("ucucraftskills", "table_points/" + enchant.getKey().getNamespace()
+                + "/" + enchant.getKey().getKey());
+    }
+
+    /**
+     * Trim points this enchantment has on the item. Never less than its current level, so gear
+     * trimmed before points existed, carved runes and an ordinary level I all count.
+     */
+    double trimPoints(ItemStack item, Enchantment enchant) {
+        Double stored = item.getPersistentDataContainer().get(pointsKey(enchant), PersistentDataType.DOUBLE);
+        return Math.max(stored == null ? 0 : stored, item.getEnchantmentLevel(enchant));
     }
 
     private NamespacedKey trimKey(Enchantment enchant) {
@@ -265,12 +281,16 @@ public final class EnchantmentGate implements Listener {
                 + "/" + enchant.getKey().getKey());
     }
 
-    /** Records a trim-table level and counts the template it consumed. */
-    void recordTrim(ItemStack item, Enchantment enchant, int level) {
+    /**
+     * Records a trim-table level and its points, and counts the template when the table used it
+     * up, so shimmer never gives back one that Thrifty Hands kept.
+     */
+    void recordTrim(ItemStack item, Enchantment enchant, int level, double points, boolean consumed) {
         item.editMeta(meta -> {
             var pdc = meta.getPersistentDataContainer();
             pdc.set(trimKey(enchant), PersistentDataType.INTEGER, level);
-            pdc.set(spentKey(enchant), PersistentDataType.INTEGER,
+            pdc.set(pointsKey(enchant), PersistentDataType.DOUBLE, points);
+            if (consumed) pdc.set(spentKey(enchant), PersistentDataType.INTEGER,
                     pdc.getOrDefault(spentKey(enchant), PersistentDataType.INTEGER, 0) + 1);
         });
     }
@@ -286,7 +306,8 @@ public final class EnchantmentGate implements Listener {
         return counted == null ? Math.max(0, earned - 1) : Math.min(counted, earned);
     }
 
-    private int earned(ItemStack input, Enchantment enchant) {
+    /** The level of this enchantment the trim table gave the item (0 if none), within its cap. */
+    int earned(ItemStack input, Enchantment enchant) {
         if (input == null) return 0;
         int stamp = input.getPersistentDataContainer().getOrDefault(trimKey(enchant),
                 PersistentDataType.INTEGER, 0);
@@ -296,7 +317,8 @@ public final class EnchantmentGate implements Listener {
     void clearTrims(ItemStack item) {
         item.editMeta(meta -> meta.getPersistentDataContainer().getKeys().stream()
                 .filter(key -> key.getNamespace().equals("ucucraftskills")
-                        && (key.getKey().startsWith("table_trim/") || key.getKey().startsWith("table_spent/")))
+                        && (key.getKey().startsWith("table_trim/") || key.getKey().startsWith("table_spent/")
+                                || key.getKey().startsWith("table_points/")))
                 .toList().forEach(meta.getPersistentDataContainer()::remove));
     }
 
@@ -313,9 +335,8 @@ public final class EnchantmentGate implements Listener {
 
     /**
      * Whether this enchantment is hard-banned ({@code enchanting.banned}): unobtainable by any
-     * means, vanilla or rune. Unlike an {@code overrides} entry of 0 — which a rune can still
-     * exceed — a banned enchant is refused by {@link com.ucucraft.skills.runes.RunesmithManager}
-     * at carve time too, so no path ever grants it.
+     * means. Unlike an {@code overrides} entry of 0, which only closes the ordinary paths, the
+     * trim table refuses it too.
      */
     public boolean isBanned(Enchantment enchantment) {
         if (enchantment == null) {
@@ -333,7 +354,7 @@ public final class EnchantmentGate implements Listener {
         if (!enchantment.equals(registry.enchantmentOf(item, runes))) {
             return null;
         }
-        return Math.min(runes.level(item), enchantment.getMaxLevel());
+        return Math.min(runes.level(item), trimCap(enchantment));
     }
 
     /** Keeps specialist levels recorded on the item when it passes between players or inventories. */

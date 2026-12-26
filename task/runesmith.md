@@ -1,5 +1,7 @@
 # Runesmith (РУНАР)
 
+> Historical prompt. Carving, upgrades and transfer were replaced in 0.11 by stacked templates at the trim table: see [docs/runesmith.md](../docs/runesmith.md).
+
 The second crafting class, and the one that owns **enchanting**. Ordinary enchanting gives at most level I per enchantment. Runesmiths can improve compatible gear with trim templates or carve a specialist rune. Grant it like any class: `/skills set runesmith [player]` or a
 `runesmith` scroll.
 

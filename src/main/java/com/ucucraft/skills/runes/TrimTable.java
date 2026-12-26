@@ -1,14 +1,15 @@
 package com.ucucraft.skills.runes;
 
-import com.ucucraft.skills.util.ActionBars;
-import org.bukkit.event.inventory.InventoryType;
-import org.bukkit.event.inventory.InventoryOpenEvent;
+import com.ucucraft.skills.classes.ClassManager;
+import com.ucucraft.skills.classes.impl.RunesmithClass;
 import com.ucucraft.skills.config.ConfigManager;
 import com.ucucraft.skills.lang.LangManager;
-import org.bukkit.enchantments.Enchantment;
+import com.ucucraft.skills.util.ActionBars;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
@@ -18,16 +19,26 @@ import org.bukkit.event.block.Action;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.event.inventory.InventoryDragEvent;
+import org.bukkit.event.inventory.InventoryOpenEvent;
+import org.bukkit.event.inventory.InventoryType;
 import org.bukkit.event.player.PlayerInteractEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemStack;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ThreadLocalRandom;
 
-/** A preview of two player inventory slots. Originals stay in player storage through disconnects and reloads. */
+/**
+ * The trim table: the only way to put Runesmith templates on gear. Each template adds trim points
+ * to its enchantment ({@link TrimPoints}); every whole point is one level, up to the trim cap.
+ * Templates stack, and vanilla's item and conflict rules apply. The menu previews two player
+ * inventory slots, so the originals stay in the player's inventory through disconnects and reloads.
+ */
 public final class TrimTable implements Listener {
     private static final int LEFT = 10;
     private static final int RESULT = 13;
@@ -36,12 +47,22 @@ public final class TrimTable implements Listener {
     private final EnchantmentGate gate;
     private final LangManager lang;
     private final ConfigManager config;
+    private final ClassManager classes;
 
-    public TrimTable(RuneRegistry registry, EnchantmentGate gate, LangManager lang, ConfigManager config) {
+    public TrimTable(RuneRegistry registry, EnchantmentGate gate, LangManager lang, ConfigManager config,
+                     ClassManager classes) {
         this.registry = registry;
         this.gate = gate;
         this.lang = lang;
         this.config = config;
+        this.classes = classes;
+    }
+
+    /** What one more template would do, or why it can't. */
+    private record Quote(Enchantment enchant, int from, int to, double points, int cost, Component refusal) {
+        boolean ok() {
+            return refusal == null;
+        }
     }
 
     private final class Session implements InventoryHolder {
@@ -51,9 +72,7 @@ public final class TrimTable implements Listener {
         int trimSlot = -1;
         ItemStack quotedGear;
         ItemStack quotedTrim;
-        Enchantment quotedEnchant;
-        int quotedCost;
-        int quotedLevel;
+        Quote quote;
 
         Session(Location table) {
             this.table = table;
@@ -69,7 +88,8 @@ public final class TrimTable implements Listener {
         if (event.getAction() != Action.RIGHT_CLICK_BLOCK || event.getHand() != EquipmentSlot.HAND
                 || event.useInteractedBlock() == Event.Result.DENY || event.getClickedBlock() == null
                 || event.getClickedBlock().getType() != Material.ENCHANTING_TABLE
-                || !gate.enchanter(event.getPlayer()) || !event.getPlayer().isSneaking() || !event.getPlayer().getInventory().getItemInMainHand().getType().isAir()) return;
+                || !gate.enchanter(event.getPlayer()) || !event.getPlayer().isSneaking()
+                || !event.getPlayer().getInventory().getItemInMainHand().getType().isAir()) return;
         event.setCancelled(true);
         Session session = new Session(event.getClickedBlock().getLocation());
         render(session, event.getPlayer());
@@ -107,7 +127,7 @@ public final class TrimTable implements Listener {
         if (event.getRawSlot() >= s.view.getSize() && event.getClickedInventory() != null) {
             ItemStack selected = event.getCurrentItem();
             if (selected == null || selected.getType().isAir()) return;
-            if (registry.tableEnchantment(selected) != null || RuneRegistry.templatePatternId(selected) != null) s.trimSlot = event.getSlot();
+            if (registry.tableEnchantment(selected) != null) s.trimSlot = event.getSlot();
             else s.gearSlot = event.getSlot();
         } else if (event.getRawSlot() == LEFT) s.gearSlot = -1;
         else if (event.getRawSlot() == RIGHT) s.trimSlot = -1;
@@ -122,68 +142,125 @@ public final class TrimTable implements Listener {
     private void render(Session s, Player player) {
         ItemStack gear = selected(player, s.gearSlot);
         ItemStack trim = selected(player, s.trimSlot);
-        s.view.setItem(LEFT, gear == null ? button(Material.IRON_SWORD, "trim-table.gear") : gear.clone());
-        s.view.setItem(RIGHT, trim == null ? button(Material.PAPER, "trim-table.trim") : trim.clone());
+        s.view.setItem(LEFT, gear == null ? button(Material.IRON_SWORD, lang.component("trim-table.gear")) : gear.clone());
+        s.view.setItem(RIGHT, trim == null ? button(Material.PAPER, lang.component("trim-table.trim")) : trim.clone());
         s.quotedGear = null;
-        ItemStack preview = button(Material.BOOK, "trim-table.choose");
+        s.quote = null;
+        ItemStack preview = button(Material.BOOK, lang.component("trim-table.choose"));
         if (gear != null && trim != null) {
-            var enchant = registry.tableEnchantment(trim);
-            int level = nextLevel(gear, enchant);
-            if (level > 0) {
-                s.quotedEnchant = enchant;
+            Quote quote = quote(player, gear, registry.tableEnchantment(trim));
+            if (quote.ok()) {
+                s.quote = quote;
                 s.quotedGear = gear.clone();
                 s.quotedTrim = trim.clone();
-                s.quotedLevel = level;
-                s.quotedCost = cost(level);
                 preview = gear.clone();
-                preview.addUnsafeEnchantment(enchant, level);
-                var price = lang.component("trim-table.confirm", Map.of("cost", Integer.toString(s.quotedCost)));
-                preview.editMeta(meta -> meta.lore(List.of(price)));
-            } else preview = button(Material.BARRIER, "trim-table.unavailable");
+                preview.addUnsafeEnchantment(quote.enchant(), quote.to());
+                List<Component> lore = List.of(
+                        lang.component("trim-table.confirm", Map.of("cost", Integer.toString(quote.cost()))),
+                        lang.component("trim-table.points", Map.of(
+                                "before", points(gate.trimPoints(gear, quote.enchant())),
+                                "after", points(quote.points()),
+                                "per", points(perTemplate(player)))));
+                preview.editMeta(meta -> meta.lore(lore));
+            } else preview = button(Material.BARRIER, quote.refusal());
         }
         s.view.setItem(RESULT, preview);
     }
 
-    private ItemStack button(Material material, String key) {
+    private static ItemStack button(Material material, Component name) {
         ItemStack icon = new ItemStack(material);
-        icon.editMeta(meta -> meta.displayName(lang.component(key)));
+        icon.editMeta(meta -> meta.displayName(name));
         return icon;
     }
 
-    private int nextLevel(ItemStack gear, Enchantment enchant) {
-        if (enchant == null || gear.getAmount() != 1 || gear.getMaxStackSize() != 1) return 0;
-        if (!enchant.canEnchantItem(gear) || gate.isBanned(enchant)) return 0;
-        for (var existing : gear.getEnchantments().keySet()) {
-            if (!existing.equals(enchant) && enchant.conflictsWith(existing)) return 0;
-        }
-        int level = gear.getEnchantmentLevel(enchant) + 1;
-        return level <= gate.trimCap(enchant) ? level : 0;
+    private Quote refuse(String key, Map<String, String> args) {
+        return new Quote(null, 0, 0, 0, 0, lang.component(key, args));
     }
 
-    private int cost(int level) {
-        return Math.max(1, config.raw().getInt("enchanting.trim-level-cost", 2)) * level;
+    private Quote quote(Player player, ItemStack gear, Enchantment enchant) {
+        if (enchant == null || gear.getAmount() != 1 || gear.getMaxStackSize() != 1
+                || !enchant.canEnchantItem(gear) || gate.isBanned(enchant)) {
+            return refuse("trim-table.unavailable", Map.of());
+        }
+        for (var existing : gear.getEnchantments().keySet()) {
+            if (!existing.equals(enchant) && enchant.conflictsWith(existing)) {
+                return refuse("trim-table.conflict", Map.of("existing", enchantName(existing)));
+            }
+        }
+        Rune rune = registry.byEnchantment(enchant);
+        int minLevel = rune == null ? 1 : rune.minClassLevel();
+        if (classLevel(player) < minLevel) {
+            return refuse("trim-table.needs-level", Map.of("level", Integer.toString(minLevel)));
+        }
+        if (!gear.getType().getEquipmentSlot().isArmor() && !classes.has(player, RunesmithClass.ID, "gear-runes")) {
+            return refuse("trim-table.needs-gear-runes", Map.of(
+                    "node", lang.plain("tree." + RunesmithClass.ID + ".gear-runes.name")));
+        }
+        int cap = gate.trimCap(enchant);
+        int from = gear.getEnchantmentLevel(enchant);
+        double points = gate.trimPoints(gear, enchant) + perTemplate(player);
+        int to = TrimPoints.level(points, cap);
+        if (from >= cap || to <= from) {
+            return refuse("trim-table.at-max", Map.of("max", RuneService.roman(cap)));
+        }
+        int cost = TrimPoints.cost(config.raw().getInt("enchanting.trim-level-cost", 2), to - from,
+                classes.bonus(player, "trim-xp-discount"));
+        return new Quote(enchant, from, to, points, cost, null);
     }
 
     private void apply(Session s, Player player) {
-        if (!gate.enchanter(player)) return;
+        if (!gate.enchanter(player) || s.quote == null) return;
         ItemStack gear = selected(player, s.gearSlot);
         ItemStack trim = selected(player, s.trimSlot);
-        if (s.quotedGear == null || !s.quotedGear.equals(gear) || !s.quotedTrim.equals(trim)) return;
-        var enchant = registry.tableEnchantment(trim);
-        int level = nextLevel(gear, enchant);
-        if (level == 0 || !enchant.equals(s.quotedEnchant) || level != s.quotedLevel || cost(level) != s.quotedCost) return;
-        if (player.getLevel() < s.quotedCost) {
+        if (gear == null || trim == null || !s.quotedGear.equals(gear) || !s.quotedTrim.equals(trim)) return;
+        Quote quote = quote(player, gear, registry.tableEnchantment(trim));
+        if (!quote.ok() || !quote.enchant().equals(s.quote.enchant()) || quote.to() != s.quote.to()
+                || quote.cost() != s.quote.cost()) return;
+        if (player.getLevel() < quote.cost()) {
             lang.send(player, "trim-table.low-xp");
             return;
         }
         var result = gear.clone();
-        result.addUnsafeEnchantment(enchant, level);
-        gate.recordTrim(result, enchant, level);
+        result.addUnsafeEnchantment(quote.enchant(), quote.to());
+        boolean spared = ThreadLocalRandom.current().nextDouble() < classes.bonus(player, "spare-template");
+        gate.recordTrim(result, quote.enchant(), quote.to(), quote.points(), !spared);
         var bag = player.getInventory();
         bag.setItem(s.gearSlot, result);
-        bag.setItem(s.trimSlot, trim.getAmount() == 1 ? null : trim.asQuantity(trim.getAmount() - 1));
-        player.giveExpLevels(-s.quotedCost);
-        lang.send(player, "trim-table.applied");
+        if (!spared) bag.setItem(s.trimSlot, trim.getAmount() == 1 ? null : trim.asQuantity(trim.getAmount() - 1));
+        player.giveExpLevels(-quote.cost());
+        lang.send(player, spared ? "trim-table.spared" : "trim-table.applied", Map.of(
+                "enchantment", enchantName(quote.enchant()), "roman", RuneService.roman(quote.to())));
+        for (int i = quote.from(); i < quote.to(); i++) classes.award(player, "trim");
+    }
+
+    private int classLevel(Player player) {
+        var profile = classes.profile(player);
+        return RunesmithClass.ID.equalsIgnoreCase(profile.classId()) ? profile.level() : 0;
+    }
+
+    private double perTemplate(Player player) {
+        Map<Integer, Double> table = new LinkedHashMap<>();
+        var section = config.raw().getConfigurationSection("enchanting.trim-points");
+        if (section != null) {
+            for (String key : section.getKeys(false)) {
+                try {
+                    table.put(Integer.parseInt(key), section.getDouble(key));
+                } catch (NumberFormatException ignored) {
+                    // not a level
+                }
+            }
+        }
+        return TrimPoints.perTemplate(table, classLevel(player));
+    }
+
+    private static String points(double value) {
+        String text = String.format(Locale.ROOT, "%.2f", value);
+        return text.contains(".") ? text.replaceAll("0+$", "").replaceAll("\\.$", "") : text;
+    }
+
+    static String enchantName(Enchantment enchantment) {
+        String id = enchantment.getKey().getKey().replace('_', ' ');
+        return Character.toUpperCase(id.charAt(0)) + id.substring(1);
     }
 
     public void closeViews() {

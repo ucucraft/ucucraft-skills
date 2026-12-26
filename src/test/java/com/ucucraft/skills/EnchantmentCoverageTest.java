@@ -23,10 +23,6 @@ class EnchantmentCoverageTest {
         "bane_of_arthropods", "knockback", "fire_aspect", "looting", "sweeping_edge", "lunge", "density", "breach",
         "wind_burst", "efficiency", "fortune", "silk_touch", "power", "punch", "flame", "infinity", "multishot",
         "piercing", "quick_charge", "impaling", "riptide", "loyalty", "channeling", "lure", "luck_of_the_sea");
-    /** Vanilla maximum IV or V, or reserved for carving: these must be carveable vanilla patterns. */
-    private static final Set<String> CARVED = Set.of("protection", "fire_protection", "blast_protection",
-        "projectile_protection", "feather_falling", "sharpness", "smite", "bane_of_arthropods", "density", "breach",
-        "efficiency", "power", "piercing", "impaling", "mending", "silk_touch", "infinity");
     /** Old paper names that stay mapped so earlier drops keep working. */
     private static final Set<String> ALIASES = Set.of("fortune");
 
@@ -49,9 +45,27 @@ class EnchantmentCoverageTest {
         for (String pattern : table.getKeys(false)) {
             if (ALIASES.contains(pattern)) continue;
             String enchant = table.getString(pattern).replace("minecraft:", "");
-            assertTrue(!CARVED.contains(enchant), enchant + " needs a vanilla pattern to be carved, not " + pattern);
             assertTrue(owner.putIfAbsent(enchant, pattern) == null, enchant + " has two templates");
         }
         assertEquals(new TreeSet<>(ALL), new TreeSet<>(owner.keySet()));
+    }
+
+    /** Every trim cap names a real enchantment and stays between I and its vanilla maximum. */
+    @Test
+    void trimCapsAreSane() throws IOException {
+        Map<String, Integer> vanillaMax = Map.ofEntries(Map.entry("sharpness", 5), Map.entry("power", 5),
+            Map.entry("impaling", 5), Map.entry("protection", 4), Map.entry("fire_protection", 4),
+            Map.entry("blast_protection", 4), Map.entry("projectile_protection", 4), Map.entry("smite", 5),
+            Map.entry("bane_of_arthropods", 5), Map.entry("efficiency", 5), Map.entry("breach", 4),
+            Map.entry("density", 5), Map.entry("piercing", 4), Map.entry("feather_falling", 4),
+            Map.entry("fortune", 3), Map.entry("looting", 3));
+        var caps = load("config.yml").getConfigurationSection("enchanting.trim-caps");
+        for (String id : caps.getKeys(false)) {
+            assertTrue(ALL.contains(id), id + " is not an enchantment");
+            int cap = caps.getInt(id);
+            assertTrue(cap >= 1 && cap <= vanillaMax.getOrDefault(id, 5), id + " cap " + cap);
+        }
+        assertEquals(3, caps.getInt("sharpness"));
+        assertEquals(3, caps.getInt("protection"));
     }
 }

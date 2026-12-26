@@ -119,7 +119,7 @@ thief:
   smoke-deployed: "<dark_gray>You vanish in a cloud of smoke."
   smoke-cooldown: "<red>Your smoke bomb isn't ready — wait <yellow><seconds></yellow>s."
 
-# Runesmith carving and enchantments.
+# Runesmith templates and enchantments.
 runes:
   # Display names for the 18 vanilla trim patterns. Override the file's own comment; keep the ids
   # in sync with runes/<id>.yml.
@@ -142,41 +142,16 @@ runes:
     wild: "Wild"
     bolt: "Bolt"
     flow: "Flow"
-  carve-not-runesmith: "<red>You don't know how to carve runes."
-  carve-disabled: "<red>Runes are disabled."
-  carve-banned: "<red>The <yellow><rune></yellow> <red>rune is permanently disabled on this server."
-  carve-no-rune: "<red>No pattern here matches a registered rune."
-  carve-need-material: "<red>You need a trim material (copper through netherite) somewhere in your inventory."
-  carve-tier-locked: "<red>That material needs a level <yellow><level></yellow> runesmith."
-  carve-non-armor-locked: "<red>Runing weapons and tools needs a level <yellow><level></yellow> runesmith."
-  carve-min-level: "<red><rune> <red>needs a level <yellow><level></yellow> runesmith."
-  carve-one-per-item: "<red>This item already carries the <yellow><rune></yellow> rune."
-  carve-upgrade-locked: "<red>Upgrading a rune needs a level <yellow><level></yellow> runesmith."
-  carve-upgrade-limit: "<red>This rune has already been upgraded the maximum <yellow><max></yellow> times."
-  carve-upgrade-no-gain: "<red>That material is no better than what's already carved."
-  carve-incompatible: "<red><yellow><enchantment></yellow> <red>can't go on this item."
-  carve-conflict: "<red><yellow><enchantment></yellow> <red>conflicts with <yellow><existing></yellow> <red>on this item."
-  carve-remapped: "<red>This rune was carved before <yellow><rune></yellow> <red>changed meaning, so it can no longer be upgraded."
-  carve-win: "<green>The rune takes — <yellow><rune></yellow> <green>at level <yellow><roman></yellow>."
-  carve-partial: "<yellow>The rune holds, but weaker than hoped — <yellow><rune></yellow> <yellow>at level <yellow><roman></yellow>."
-  carve-fail: "<red>The carve slips — the item is cursed instead."
-  duplicate-need-level: "<red>Duplicating templates needs a level <yellow><level></yellow> runesmith."
   duplicate-need-materials: "<red>You need <yellow><cost></yellow> to duplicate this template."
   duplicate-need-material: "<red>You need a trim material (copper through netherite) somewhere in your inventory to duplicate this template."
   duplicate-need-single: "<red>Hold exactly one template to duplicate it — split the stack first."
   duplicate-is-copy: "<red>This template is already a copy — it can't be duplicated again."
   duplicate-exhausted: "<red>This template has already been copied as many times as it allows."
   duplicate-done: "<green>You duplicate the template. <yellow><remaining></yellow> <green>copies left in this one."
-  transfer-need-level: "<red>Transferring a rune needs a level <yellow><level></yellow> runesmith."
-  transfer-need-target: "<red>Hold the item to receive the rune in your off hand."
-  transfer-target-invalid: "<red>That item can't carry this rune."
-  transfer-done: "<green>The rune moves to the item in your off hand."
-  strip-need-level: "<red>Stripping a curse needs a level <yellow><level></yellow> runesmith."
-  strip-not-cursed: "<gray>This item carries no rune-curse to strip."
   strip-done: "<green>The curse lifts."
   read-header: "<gradient:#8e6bd6:#43c6e0>-- Rune --</gradient>"
-  read-line: "<yellow><rune></yellow> <gray>level <yellow><roman></yellow> <gray>| modifier <yellow><modifier></yellow> <gray>| upgrades <yellow><upgrades></yellow>/<max> <gray>| rerolls <yellow><rerolls></yellow>"
-  read-cursed: "<dark_red>Cursed — needs a level 3 runesmith to strip."
+  read-line: "<yellow><rune></yellow> <gray>level <yellow><roman></yellow> <gray>| modifier <yellow><modifier></yellow> <gray>| rerolls <yellow><rerolls></yellow>"
+  read-cursed: "<dark_red>Cursed — the Strip Curses skill removes it."
   shimmer-reclaimed: "<light_purple>The shimmer gives back <yellow><count></yellow> <light_purple>of <yellow><total></yellow> <light_purple>templates. They come back as copies that can't be duplicated."
   shimmer-lost: "<gray>The shimmer washes away all <yellow><total></yellow> <gray>templates."
   shimmer-template-name: "<white><pattern> Template"
@@ -210,10 +185,16 @@ trim-table:
   gear: "Left · Select gear from your inventory"
   trim: "Right · Select a trim template"
   choose: "Select gear and a template below"
-  unavailable: "Incompatible, restricted, or already at maximum"
+  unavailable: "This template doesn't fit this item"
+  conflict: "Conflicts with <existing> on this item"
+  needs-level: "Needs a level <level> Runesmith"
+  needs-gear-runes: "Weapons and tools need the <node> skill"
+  at-max: "Already at this enchantment's maximum (<max>)"
   confirm: "Apply · 1 template and <cost> XP levels"
+  points: "Trim points <before> → <after> (+<per> per template)"
   low-xp: "You need more XP levels for this enchantment."
-  applied: "Enchantment applied."
+  applied: "<enchantment> <roman> applied."
+  spared: "<enchantment> <roman> applied, and the template survived."
 
 menu:
   title: "Classes"
@@ -294,9 +275,9 @@ menu:
       find: "Heartland, Glacier and Dunesea variants, fishing treasure"
       earn: "forging and fixing gear"
     runesmith:
-      summary: "The enchanter. Carves runes into gear and works the trim table."
+      summary: "The enchanter. Stacks templates on gear at the trim table."
       find: "Silverbirch, Palehollow and Geodehaven variants, fishing treasure"
-      earn: "carving and moving runes"
+      earn: "trimming gear and copying templates"
 
 # Skill trees: messages, then each node's name and description.
 tree:
@@ -419,26 +400,26 @@ tree:
       desc: "Break blocks 15% faster"
   runesmith:
     runes:
-      name: "Runes"
-      desc: "Carve tier 1 and 2 runes on armour. Read any rune"
+      name: "Trims"
+      desc: "Stack templates on armour at the trim table"
     gear-runes:
-      name: "Gear Runes"
-      desc: "Carve runes on weapons, tools and bows"
+      name: "Gear Trims"
+      desc: "Trims on weapons, tools, bows, tridents and rods"
     resonance:
       name: "Resonance"
-      desc: "Runed gear sometimes acts one rune level higher"
+      desc: "Trimmed gear sometimes acts one level higher"
     copy-templates:
       name: "Copy Templates"
-      desc: "Copy rune templates"
+      desc: "Copy any template"
     move-runes:
-      name: "Move Runes"
-      desc: "Move a rune from one item to another"
+      name: "Thrifty Hands"
+      desc: "A trim leaves its template unused 25% of the time"
     strip-curses:
       name: "Strip Curses"
-      desc: "Remove a curse from an item"
+      desc: "Remove Binding and Vanishing curses from an item"
     upgrade-runes:
-      name: "Upgrade Runes"
-      desc: "Carve a rune again to raise its level, up to 3 times"
+      name: "Practised Hand"
+      desc: "The trim table costs half the XP"
     runeweaver:
       name: "Runeweaver"
-      desc: "One more upgrade per item"
+      desc: "Templates you copy give one more copy"
