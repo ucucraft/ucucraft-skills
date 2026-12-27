@@ -166,6 +166,8 @@ public final class SkillsPlugin extends JavaPlugin {
                 getServer().getPluginManager().registerEvents(new com.ucucraft.skills.runes.ShimmerReclaim(
                         configManager, lang, classManager, runeRegistry, runeService, enchantmentGate,
                         runesmithManager), this);
+                getServer().getPluginManager().registerEvents(new com.ucucraft.skills.item.ShimmerScrolls(
+                        configManager, classRegistry, scrollItem), this);
             } catch (NoClassDefFoundError oldItems) {
                 getLogger().warning("Shimmer template reclaim needs a UcucraftItems build with ShimmerDissolveEvent.");
             }

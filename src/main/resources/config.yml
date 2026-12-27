@@ -147,6 +147,8 @@ scroll:
   item-model: "ucucraft:class_scroll_<class>"
   # Class id granted when the scroll is used. Must match a registered class id.
   grants: example
+  # A scroll thrown into shimmer (UcucraftItems) turns into the next class's scroll in menu.order.
+  shimmer-cycle: true
 
 # The class menu (/skills class), shown on the Countries screen when Countries is installed.
 menu:
