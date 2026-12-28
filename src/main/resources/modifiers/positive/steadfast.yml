@@ -1,0 +1,24 @@
+# Harder to knock back, also by explosions.
+positive: true
+categories: [armor]
+tiers:
+  1:
+    name: "<gray>Firm</gray>"
+    attributes:
+      knockback_resistance: 0.03
+      explosion_knockback_resistance: 0.04
+  2:
+    name: "<white>Steadfast</white>"
+    attributes:
+      knockback_resistance: 0.05
+      explosion_knockback_resistance: 0.08
+  3:
+    name: "<aqua>Immovable</aqua>"
+    attributes:
+      knockback_resistance: 0.075
+      explosion_knockback_resistance: 0.12
+  4:
+    name: "<gold>Mountainous</gold>"
+    attributes:
+      knockback_resistance: 0.1
+      explosion_knockback_resistance: 0.16

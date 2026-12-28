@@ -10,7 +10,7 @@ plugins/UcucraftSkills/modifiers/negative/   # legacy debuffs a smith can fix
 
 A seed set is copied there on first run
 ([`ModifierRegistry`](../src/main/java/com/ucucraft/skills/smithing/ModifierRegistry.java)). Add,
-edit or delete files freely and run `/skills reload`.
+edit or delete files freely and run `/skills reload`. A shipped file nobody edited is replaced when a new version changes its numbers. Items forged earlier take the current numbers when their owner joins, when the container they are in is opened, when they are picked up and on `/skills reload`; stars, forges and names stay.
 
 ## File schema
 
@@ -37,7 +37,7 @@ tiers:
 
 Tiers need not start at 1 or be contiguous, but rolls only ever pick tiers a modifier actually
 defines. `ModifierService` writes the modifier id/tier to the item's PDC and manages its attribute
-modifiers under the `ucucraftskills` namespace, so re-rolling or fixing never stacks.
+modifiers under the `ucucraftskills` namespace, so re-rolling or fixing never stacks. The item is signed by the last blacksmith or hunter who forged it: `smithing.maker-lore` in the lore, `maker` (UUID and name) in the PDC.
 
 ## How a tier gets chosen
 

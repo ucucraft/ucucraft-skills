@@ -53,7 +53,13 @@ class-names:
   mage: "<blue>Mage</blue>"
 ```
 
-## 5. Grant it
+## 5. The rest of a full class
+- `trees.<id>`, `xp.<id>`, `menu.order` and `menu.colours.<id>` in `config.yml`; `tree.<id>.*` and `menu.classes.<id>` in the language files.
+- A scroll sprite: add a seal colour to `art/scrolls.py` in ucucraft-mobs and run it on the Items pack.
+- Scroll drops: `drops.yml` in ucucraft-mobs, `treasure.yml` in Fishing.
+- An installed `config.yml` without `trees.<id>` gets all of the class from the shipped file in memory (`ConfigManager.addNewClasses`), so nothing has to be merged by hand.
+
+## 6. Grant it
 - Give a scroll: `/skills scroll mage`
 - Assign directly: `/skills set mage [player]`
 - Or set `scroll.grants: mage` in config to change what the default scroll grants.

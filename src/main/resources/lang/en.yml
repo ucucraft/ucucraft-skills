@@ -39,6 +39,10 @@ class-names:
   thief: "<gradient:#5a4b81:#9b8cc4>Thief</gradient>"
   warrior: "<gradient:#c1121f:#f08a5d>Warrior</gradient>"
   runesmith: "<gradient:#8e6bd6:#43c6e0>Runesmith</gradient>"
+  fisher: "<gradient:#1f8f86:#4cc4b4>Fisher</gradient>"
+  traveller: "<gradient:#9c8a2e:#e6d878>Traveller</gradient>"
+  cook: "<gradient:#c9506e:#ffb0c0>Cook</gradient>"
+  harpooner: "<gradient:#3a5cc8:#8fb0ff>Harpooner</gradient>"
 
 stance:
   locked: "<gray>Learn Battle Stance in your skill tree first (/skills class)."
@@ -76,11 +80,14 @@ smithing:
   debuff-applied: "<red>Shoddy work — it came out <name><red>."
   reroll-need-level: "<red>Rerolling needs a level <yellow><level></yellow> blacksmith."
   reroll-limit: "<red>This item has been reforged the maximum <yellow><max></yellow> times."
+  game-score: "<gray>Your hammering: <yellow><score></yellow> of 100."
+  game-dropped: "<red>You put the work down before it was finished."
   reroll-done: "<green>Reforged into <name> <green>quality!"
   fix-need-level: "<red>Fixing debuffs needs a level <yellow><level></yellow> blacksmith."
   fix-done: "<green>You hammer out the flaws — the debuff is gone."
   # Lore line shown on modified gear. <name> = proxy name, <tier> = star rating.
   modifier-lore: "<gray><name> <dark_gray><tier>"
+  maker-lore: "<dark_gray>Forged by <white><player>"
 
 # Hunter bow/crossbow crafting and reforging.
 hunter:
@@ -172,6 +179,10 @@ minigame:
   rhythm-prompt: "<aqua>Press <yellow>SPACE</yellow> when the marker is on the green zone!"
   rhythm-hit: "<green>Perfect!"
   rhythm-miss: "<red>Off-beat!"
+  forge-prompt: "<aqua>Left-click when the marker is on the hot zone. The <yellow>middle</yellow> is a perfect strike!"
+  forge-miss: "<red>Miss"
+  forge-good: "<#e8762c>Good"
+  forge-perfect: "<yellow>Perfect!"
   sequence-prompt: "<aqua>Memorize the sequence, then type it in chat."
   sequence-show: "<yellow><sequence></yellow>"
   sequence-your-turn: "<aqua>Your turn! Type the sequence in chat."
@@ -278,6 +289,22 @@ menu:
       summary: "The enchanter. Stacks templates on gear at the trim table."
       find: "Silverbirch, Palehollow and Geodehaven variants, fishing treasure"
       earn: "trimming gear and copying templates"
+    harpooner:
+      summary: "Fights with tridents and harpoons, fast as a sword. Throws them, too."
+      find: "Stormcrown and Wreckers variants, tsunami mobs, fishing treasure"
+      earn: "kills with a trident or harpoon"
+    fisher:
+      summary: "Fish bite sooner, grow bigger and come in pairs."
+      find: "Blackmere, Glacier and Shiverfjord variants, fishing treasure"
+      earn: "fish and treasure on the hook"
+    cook:
+      summary: "Fields and kitchens. Meals feed and warm everyone nearby."
+      find: "Heartland, Aurum, Verdhollow and Palehollow variants, fishing treasure"
+      earn: "ripe crops and food from the oven"
+    traveller:
+      summary: "Goes far and tires little. Good on foot and in the saddle."
+      find: "Westwood, Silverbirch, Snowpine, Dunesea and Geodehaven variants, fishing treasure"
+      earn: "seeing new land"
 
 # Skill trees: messages, then each node's name and description.
 tree:
@@ -379,13 +406,13 @@ tree:
       desc: "Craft a hammer. Sneak and right-click an anvil to forge"
     steady-hand:
       name: "Steady Hand"
-      desc: "Every strike is 10% likelier to forge a modifier"
+      desc: "A 10% chance of one more star on what you forge"
     masterwork:
       name: "Masterwork"
       desc: "Two more forges allowed on one item"
     grandmaster:
       name: "Grandmaster"
-      desc: "Another 10% on every strike and one more forge per item"
+      desc: "Another 10% chance of one more star and one more forge per item"
     tempered-skin:
       name: "Tempered Skin"
       desc: "Armour toughness +2"
@@ -423,3 +450,113 @@ tree:
     runeweaver:
       name: "Runeweaver"
       desc: "Templates you copy give one more copy"
+  fisher:
+    patience:
+      name: "Patience"
+      desc: "Fish bite 4% sooner per level"
+    strong-line:
+      name: "Strong Line"
+      desc: "Your line holds stronger fish"
+    wide-hook:
+      name: "Wide Hook"
+      desc: "The hook zone in a fight is 20% wider"
+    trophy-fish:
+      name: "Trophy Fish"
+      desc: "Fish are bigger, and your line holds stronger ones"
+    lucky-cast:
+      name: "Lucky Cast"
+      desc: "More treasure and rare fish"
+    double-catch:
+      name: "Double Catch"
+      desc: "A 20% chance of a second fish"
+    thrifty-bait:
+      name: "Thrifty Bait"
+      desc: "Half the time the bait stays on the hook"
+    sea-legs:
+      name: "Sea Legs"
+      desc: "Swim faster and hold your breath longer"
+  traveller:
+    wayfarer:
+      name: "Wayfarer"
+      desc: "Moving costs 10% less hunger per level"
+    long-stride:
+      name: "Long Stride"
+      desc: "Move 6% faster"
+    sure-step:
+      name: "Sure Step"
+      desc: "Walk up full blocks without jumping"
+    trailblazer:
+      name: "Trailblazer"
+      desc: "After 10 seconds of sprinting you run 15% faster"
+    rider:
+      name: "Rider"
+      desc: "Animals you ride go 15% faster"
+    soft-landing:
+      name: "Soft Landing"
+      desc: "Fall three more blocks safely and take 30% less from the rest"
+    any-road:
+      name: "Any Road"
+      desc: "Soul sand and honey hardly slow you"
+    field-rest:
+      name: "Field Rest"
+      desc: "Out of a fight, standing still heals you"
+  cook:
+    hearty-meals:
+      name: "Hearty Meals"
+      desc: "Food fills you 10% more per level"
+    shared-table:
+      name: "Shared Table"
+      desc: "Your meal also feeds people near you"
+    warming-meal:
+      name: "Warming Meal"
+      desc: "A meal gives you regeneration"
+    feast:
+      name: "Feast"
+      desc: "A meal gives you and people near you two extra hearts and regeneration"
+    green-thumb:
+      name: "Green Thumb"
+      desc: "A 25% chance of one more from a ripe crop"
+    reaper:
+      name: "Reaper"
+      desc: "Right-click a ripe crop to gather and replant it"
+    rich-harvest:
+      name: "Rich Harvest"
+      desc: "Another 25% chance of one more"
+    good-oven:
+      name: "Good Oven"
+      desc: "15% more food out of a furnace"
+    iron-stomach:
+      name: "Iron Stomach"
+      desc: "No food makes you sick. One extra heart"
+  harpooner:
+    quick-stab:
+      name: "Quick Stab"
+      desc: "Tridents and harpoons strike as fast as a sword"
+    wide-swing:
+      name: "Wide Swing"
+      desc: "Charged hits sweep on to enemies beside the target"
+    shield-breaker:
+      name: "Shield Breaker"
+      desc: "A charged hit puts a shield down for 5 seconds"
+    storm-call:
+      name: "Storm Call"
+      desc: "Sneak and swap hands: for 10 seconds your hits bring lightning"
+    sure-throw:
+      name: "Sure Throw"
+      desc: "Throws deal 15% more"
+    returning:
+      name: "Returning"
+      desc: "A thrown trident comes back to you"
+    drag:
+      name: "Drag"
+      desc: "A thrown trident pulls its target to you"
+    diver:
+      name: "Diver"
+      desc: "Swim faster and hold your breath longer"
+    tide-born:
+      name: "Tide-born"
+      desc: "In water or rain you deal 15% more"
+
+harpooner:
+  storm: "<blue>Storm Call: for <seconds>s your trident brings lightning."
+  storm-wait: "<gray>The storm answers again in <seconds>s."

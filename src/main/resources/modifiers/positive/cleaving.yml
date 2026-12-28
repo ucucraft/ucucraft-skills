@@ -1,0 +1,20 @@
+# Stronger sweeps.
+positive: true
+categories: [weapon]
+tiers:
+  1:
+    name: "<gray>Broad</gray>"
+    attributes:
+      sweeping_damage_ratio: 0.12
+  2:
+    name: "<white>Cleaving</white>"
+    attributes:
+      sweeping_damage_ratio: 0.25
+  3:
+    name: "<aqua>Reaping</aqua>"
+    attributes:
+      sweeping_damage_ratio: 0.4
+  4:
+    name: "<gold>Harvesting</gold>"
+    attributes:
+      sweeping_damage_ratio: 0.55

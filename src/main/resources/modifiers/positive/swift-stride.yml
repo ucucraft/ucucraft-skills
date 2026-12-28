@@ -1,0 +1,20 @@
+# Faster on foot. Counts for every worn piece.
+positive: true
+categories: [armor]
+tiers:
+  1:
+    name: "<gray>Loose</gray>"
+    attributes:
+      movement_speed: 0.0015
+  2:
+    name: "<white>Striding</white>"
+    attributes:
+      movement_speed: 0.003
+  3:
+    name: "<aqua>Rushing</aqua>"
+    attributes:
+      movement_speed: 0.0045
+  4:
+    name: "<gold>Galeborn</gold>"
+    attributes:
+      movement_speed: 0.006

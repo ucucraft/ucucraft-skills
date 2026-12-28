@@ -23,7 +23,7 @@ import java.util.Set;
 public final class ModifierRegistry {
 
     /** Bundled seed files, copied to the data folder on first run. */
-    private static final String[] DEFAULTS = {
+    static final String[] DEFAULTS = {
             "modifiers/positive/keen.yml",
             "modifiers/positive/brutal.yml",
             "modifiers/positive/reinforced.yml",
@@ -31,11 +31,37 @@ public final class ModifierRegistry {
             "modifiers/positive/precise.yml",
             "modifiers/positive/rapid.yml",
             "modifiers/positive/hawkeye.yml",
+            "modifiers/positive/swift-digging.yml",
+            "modifiers/positive/far-reach.yml",
+            "modifiers/positive/tidal.yml",
+            "modifiers/positive/light-haft.yml",
+            "modifiers/positive/frenzied.yml",
+            "modifiers/positive/lunging.yml",
+            "modifiers/positive/cleaving.yml",
+            "modifiers/positive/crushing.yml",
+            "modifiers/positive/swift-stride.yml",
+            "modifiers/positive/feathered.yml",
+            "modifiers/positive/steadfast.yml",
+            "modifiers/positive/seaworthy.yml",
+            "modifiers/positive/heatproof.yml",
+            "modifiers/positive/silent.yml",
+            "modifiers/positive/stalking.yml",
+            "modifiers/positive/braced.yml",
             "modifiers/negative/dull.yml",
             "modifiers/negative/brittle.yml",
             "modifiers/negative/heavy.yml",
             "modifiers/negative/frayed.yml",
     };
+
+    /** SHA-256 of files as earlier versions shipped them: an untouched copy is replaced by the current one. */
+    private static final Set<String> OUTDATED = Set.of(
+            "dbe65a52fb13b4c4b5a625eca43e9df808b21b458d2d3fcdf48aea3b5d1c6c44" /* keen */,
+            "a0af369576a06afa02c6de67a4c1d84f9d6f388819981a9e77ea941b9a0a4fdf" /* brutal */,
+            "e42693c8b330c1dbdfece973543484779d6540d1fe52a97ee6a0c97f48f0df81" /* precise */,
+            "88d3a06e08cd4603f87c2bea4f5fdfc8e9dae8d3703a492d324dcbac99b91746" /* reinforced */,
+            "4a70d025f731f8784215d06737b00c94baece3b2afdc188ee2e1d560e3704bc6" /* warding */,
+            "bdb41e211d4b93bb297d33e1e4a915616366b5e3d898144c52fb345c74798808" /* hawkeye */,
+            "d497dd8d30ebc85765d14326403f8ace8ae771ddcc31721d0520aa545d7b5cd9" /* rapid */);
 
     private final Plugin plugin;
     private final Map<String, Modifier> byId = new LinkedHashMap<>();
@@ -59,9 +85,23 @@ public final class ModifierRegistry {
 
     private void seedDefaults() {
         for (String path : DEFAULTS) {
-            if (plugin.getResource(path) != null && !new File(plugin.getDataFolder(), path).exists()) {
+            if (plugin.getResource(path) == null) continue;
+            File file = new File(plugin.getDataFolder(), path);
+            if (!file.exists()) {
                 plugin.saveResource(path, false);
+            } else if (OUTDATED.contains(sha256(file))) {
+                plugin.saveResource(path, true);
+                plugin.getLogger().info("Updated " + path + " to this version's numbers.");
             }
+        }
+    }
+
+    private static String sha256(File file) {
+        try {
+            byte[] digest = java.security.MessageDigest.getInstance("SHA-256").digest(java.nio.file.Files.readAllBytes(file.toPath()));
+            return java.util.HexFormat.of().formatHex(digest);
+        } catch (java.io.IOException | java.security.NoSuchAlgorithmException e) {
+            return "";
         }
     }
 
@@ -147,6 +187,13 @@ public final class ModifierRegistry {
 
     public List<Modifier> positivesFor(GearType type) {
         return positives.stream().filter(m -> m.appliesTo(type)).toList();
+    }
+
+    /** What a forge can turn this item into: anything for its type but the modifier it has now. */
+    public List<Modifier> forgeable(GearType type, String current) {
+        List<Modifier> all = positivesFor(type);
+        List<Modifier> others = all.stream().filter(m -> !m.id().equals(current)).toList();
+        return others.isEmpty() ? all : others;
     }
 
     public List<Modifier> negativesFor(GearType type) {

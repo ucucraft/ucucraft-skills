@@ -4,18 +4,20 @@ tiers:
   1:
     name: "<gray>Nimble</gray>"
     attributes:
-      attack_speed: 0.02
+      attack_speed: 0.1
+      block_break_speed: 0.03
   2:
     name: "<white>Precise</white>"
     attributes:
-      attack_speed: 0.04
+      attack_speed: 0.2
+      block_break_speed: 0.06
   3:
     name: "<aqua>Masterful</aqua>"
     attributes:
-      attack_speed: 0.06
-      attack_damage: 0.2
+      attack_speed: 0.3
+      block_break_speed: 0.1
   4:
     name: "<gold>Legendary</gold>"
     attributes:
-      attack_speed: 0.08
-      attack_damage: 0.4
+      attack_speed: 0.4
+      block_break_speed: 0.14

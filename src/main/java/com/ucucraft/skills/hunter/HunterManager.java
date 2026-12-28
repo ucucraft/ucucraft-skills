@@ -84,7 +84,7 @@ public final class HunterManager implements Listener {
             clearNonce(item);
             Optional<ModifierRoller.Roll> roll = roller.rollPositive("hunter", level, GearType.BOW);
             if (roll.isPresent()) {
-                modifiers.apply(item, roll.get().modifier(), roll.get().tier());
+                modifiers.apply(item, roll.get().modifier(), roll.get().tier(), player);
                 lang.send(player, "hunter.modifier-applied", Map.of("name", modName(roll.get())));
             } else {
                 lang.send(player, "hunter.no-modifier");
@@ -136,7 +136,7 @@ public final class HunterManager implements Listener {
             lang.send(player, "hunter.no-modifier");
             return;
         }
-        modifiers.apply(item, roll.modifier(), roll.tier());
+        modifiers.apply(item, roll.modifier(), roll.tier(), player);
         modifiers.incrementReroll(item);
         player.getInventory().setItemInMainHand(item);
         lang.send(player, "hunter.reroll-done", Map.of(

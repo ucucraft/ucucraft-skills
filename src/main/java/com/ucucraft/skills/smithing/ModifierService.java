@@ -8,6 +8,7 @@ import io.papermc.paper.datacomponent.DataComponentTypes;
 import org.bukkit.NamespacedKey;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeModifier;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
@@ -15,7 +16,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -28,6 +29,7 @@ public final class ModifierService {
     private final NamespacedKey tierKey;
     private final NamespacedKey debuffKey;
     private final NamespacedKey rerollKey;
+    private final NamespacedKey makerKey;
 
     public ModifierService(Plugin plugin, LangManager lang) {
         this.plugin = plugin;
@@ -36,10 +38,11 @@ public final class ModifierService {
         this.tierKey = new NamespacedKey(plugin, "modifier_tier");
         this.debuffKey = new NamespacedKey(plugin, "modifier_debuff");
         this.rerollKey = new NamespacedKey(plugin, "reroll_count");
+        this.makerKey = new NamespacedKey(plugin, "maker");
     }
 
-    /** Applies (or replaces) a modifier on the item, updating attributes, name and lore. */
-    public void apply(ItemStack item, Modifier modifier, int tier) {
+    /** Applies (or replaces) a modifier on the item, updating attributes, name and lore, signed by its maker. */
+    public void apply(ItemStack item, Modifier modifier, int tier, Player maker) {
         ModifierTier data = modifier.tier(tier);
         if (data == null) {
             return;
@@ -55,23 +58,56 @@ public final class ModifierService {
         pdc.set(tierKey, PersistentDataType.INTEGER, tier);
         pdc.set(debuffKey, PersistentDataType.BOOLEAN, !modifier.positive());
 
-        EquipmentSlotGroup slot = slotGroup(item);
-        for (Map.Entry<Attribute, Double> e : data.attributes().entrySet()) {
-            NamespacedKey modKey = new NamespacedKey(plugin, "mod_" + e.getKey().getKey().getKey());
-            meta.addAttributeModifier(e.getKey(), new AttributeModifier(
-                    modKey, e.getValue(), AttributeModifier.Operation.ADD_NUMBER, slot));
-        }
+        addAttributes(meta, data, slotGroup(item));
 
         Component proxy = lang.parse(data.name(), Map.of()).decoration(TextDecoration.ITALIC, false);
         meta.displayName(proxy.append(Component.text(" "))
                 .append(Component.translatable(item.getType()))
                 .decoration(TextDecoration.ITALIC, false));
+        pdc.set(makerKey, PersistentDataType.STRING, maker.getUniqueId() + " " + maker.getName());
         meta.lore(List.of(lang.component("smithing.modifier-lore", Map.of(
                 "name", data.name(),
                 "tier", stars(tier, modifier.maxTier())))
-                .decoration(TextDecoration.ITALIC, false)));
+                .decoration(TextDecoration.ITALIC, false),
+                lang.component("smithing.maker-lore", Map.of("player", maker.getName()))
+                        .decoration(TextDecoration.ITALIC, false)));
 
         item.setItemMeta(meta);
+    }
+
+    /**
+     * Gives an item the current numbers of the modifier it carries. Its stars, forges, name and lore
+     * stay as they are. Returns whether anything changed; a modifier that no longer exists is left alone.
+     */
+    public boolean refresh(ItemStack item, ModifierRegistry registry) {
+        Modifier modifier = registry.get(modifierId(item));
+        ModifierTier data = modifier == null ? null : modifier.tier(modifierTier(item));
+        if (data == null) {
+            return false;
+        }
+        ItemMeta meta = item.getItemMeta();
+        Map<Attribute, Double> now = new HashMap<>();
+        for (Map.Entry<Attribute, AttributeModifier> e : ourAttributes(meta)) {
+            now.put(e.getKey(), e.getValue().getAmount());
+        }
+        if (now.equals(data.attributes())) {
+            return false;
+        }
+        if (!item.isDataOverridden(DataComponentTypes.ATTRIBUTE_MODIFIERS)) {
+            meta.setAttributeModifiers(item.getType().getDefaultAttributeModifiers());
+        }
+        removeOurAttributes(meta);
+        addAttributes(meta, data, slotGroup(item));
+        item.setItemMeta(meta);
+        return true;
+    }
+
+    private void addAttributes(ItemMeta meta, ModifierTier data, EquipmentSlotGroup slot) {
+        for (Map.Entry<Attribute, Double> e : data.attributes().entrySet()) {
+            NamespacedKey modKey = new NamespacedKey(plugin, "mod_" + e.getKey().getKey().getKey());
+            meta.addAttributeModifier(e.getKey(), new AttributeModifier(
+                    modKey, e.getValue(), AttributeModifier.Operation.ADD_NUMBER, slot));
+        }
     }
 
     /** Strips any modifier from the item, reverting attributes, name and lore. */
@@ -82,6 +118,7 @@ public final class ModifierService {
         pdc.remove(idKey);
         pdc.remove(tierKey);
         pdc.remove(debuffKey);
+        pdc.remove(makerKey);
         meta.displayName(null);
         meta.lore(null);
         item.setItemMeta(meta);
@@ -125,18 +162,20 @@ public final class ModifierService {
         return item.getItemMeta().getPersistentDataContainer().get(key, type);
     }
 
-    private void removeOurAttributes(ItemMeta meta) {
+    private List<Map.Entry<Attribute, AttributeModifier>> ourAttributes(ItemMeta meta) {
         Multimap<Attribute, AttributeModifier> modifiers = meta.getAttributeModifiers();
         if (modifiers == null) {
-            return;
+            return List.of();
         }
-        List<Map.Entry<Attribute, AttributeModifier>> ours = new ArrayList<>();
-        for (Map.Entry<Attribute, AttributeModifier> e : modifiers.entries()) {
-            if (e.getValue().getKey().getNamespace().equals(plugin.getName().toLowerCase(java.util.Locale.ROOT))) {
-                ours.add(e);
-            }
-        }
-        for (Map.Entry<Attribute, AttributeModifier> e : ours) {
+        String namespace = plugin.getName().toLowerCase(java.util.Locale.ROOT);
+        return modifiers.entries().stream()
+                .filter(e -> e.getValue().getKey().getNamespace().equals(namespace)
+                        && e.getValue().getKey().getKey().startsWith("mod_"))
+                .map(e -> Map.entry(e.getKey(), e.getValue())).toList();
+    }
+
+    private void removeOurAttributes(ItemMeta meta) {
+        for (Map.Entry<Attribute, AttributeModifier> e : ourAttributes(meta)) {
             meta.removeAttributeModifier(e.getKey(), e.getValue());
         }
     }

@@ -38,6 +38,10 @@ class-names:
   thief: "<gradient:#5a4b81:#9b8cc4>Злодій</gradient>"
   warrior: "<gradient:#c1121f:#f08a5d>Воїн</gradient>"
   runesmith: "<gradient:#8e6bd6:#43c6e0>Рунар</gradient>"
+  fisher: "<gradient:#1f8f86:#4cc4b4>Рибалка</gradient>"
+  traveller: "<gradient:#9c8a2e:#e6d878>Мандрівник</gradient>"
+  cook: "<gradient:#c9506e:#ffb0c0>Кухар</gradient>"
+  harpooner: "<gradient:#3a5cc8:#8fb0ff>Гарпунник</gradient>"
 
 stance:
   locked: "<gray>Спершу вивчіть Бойову стійку в дереві вмінь (/skills class)."
@@ -75,11 +79,14 @@ smithing:
   debuff-applied: "<red>Недбала робота — вийшло <name><red>."
   reroll-need-level: "<red>Перековка потребує ремісника <yellow><level></yellow> рівня."
   reroll-limit: "<red>Цей предмет перековано максимальну кількість разів (<yellow><max></yellow>)."
+  game-score: "<gray>Ваше кування: <yellow><score></yellow> зі 100."
+  game-dropped: "<red>Ви відклали роботу, не закінчивши її."
   reroll-done: "<green>Перековано в якість <name><green>!"
   fix-need-level: "<red>Виправлення дефектів потребує ремісника <yellow><level></yellow> рівня."
   fix-done: "<green>Ви вибиваєте вади — дебаф зникає."
   # Рядок опису на модифікованому спорядженні. <name> = назва, <tier> = зірки.
   modifier-lore: "<gray><name> <dark_gray><tier>"
+  maker-lore: "<dark_gray>Майстер: <white><player>"
 
 # Крафт і перековка луків/арбалетів мисливцем.
 hunter:
@@ -170,6 +177,10 @@ minigame:
   rhythm-prompt: "<aqua>Натисніть <yellow>ПРОБІЛ</yellow>, коли позначка на зеленій зоні!"
   rhythm-hit: "<green>Точно!"
   rhythm-miss: "<red>Повз ритм!"
+  forge-prompt: "<aqua>Тисніть ліву кнопку, коли маркер у гарячій зоні. <yellow>Середина</yellow> — ідеальний удар!"
+  forge-miss: "<red>Повз"
+  forge-good: "<#e8762c>Добре"
+  forge-perfect: "<yellow>Ідеально!"
   sequence-prompt: "<aqua>Запам'ятайте послідовність і напишіть її в чат."
   sequence-show: "<yellow><sequence></yellow>"
   sequence-your-turn: "<aqua>Ваша черга! Напишіть послідовність у чат."
@@ -276,6 +287,22 @@ menu:
       summary: "Зачаровувач. Накладає шаблони на спорядження за столом зачарування."
       find: "Варіанти Silverbirch, Palehollow і Geodehaven, рибальські скарби"
       earn: "зачарування шаблонами й копіювання шаблонів"
+    harpooner:
+      summary: "Б'ється тризубами й гарпунами швидко, як мечем. І кидає їх."
+      find: "Варіанти Stormcrown і Wreckers, моби цунамі, рибальські скарби"
+      earn: "вбивства тризубом чи гарпуном"
+    fisher:
+      summary: "Риба клює швидше, більша і буває по дві."
+      find: "Варіанти Blackmere, Glacier і Shiverfjord, рибальські скарби"
+      earn: "рибу й скарби на гачку"
+    cook:
+      summary: "Поля й кухня. Страви годують і гріють усіх поруч."
+      find: "Варіанти Heartland, Aurum, Verdhollow і Palehollow, рибальські скарби"
+      earn: "стиглі врожаї та їжу з печі"
+    traveller:
+      summary: "Іде далеко й мало втомлюється. Добрий пішки і в сідлі."
+      find: "Варіанти Westwood, Silverbirch, Snowpine, Dunesea і Geodehaven, рибальські скарби"
+      earn: "нові землі"
 
 # Skill trees: messages, then each node's name and description.
 tree:
@@ -377,13 +404,13 @@ tree:
       desc: "Скуйте молот. Присядьте й клацніть по ковадлу, щоб кувати"
     steady-hand:
       name: "Тверда рука"
-      desc: "Кожен удар на 10% імовірніше кує модифікатор"
+      desc: "10% шанс на ще одну зірку для викуваного"
     masterwork:
       name: "Шедевр"
       desc: "На два перековування одного предмета більше"
     grandmaster:
       name: "Великий майстер"
-      desc: "Ще 10% на кожен удар і ще одне перековування"
+      desc: "Ще 10% шансу на зірку і ще одне перековування предмета"
     tempered-skin:
       name: "Загартована шкіра"
       desc: "Міцність броні +2"
@@ -421,3 +448,113 @@ tree:
     runeweaver:
       name: "Рунний ткач"
       desc: "Скопійовані шаблони дають ще одну копію"
+  fisher:
+    patience:
+      name: "Терпіння"
+      desc: "Риба клює на 4% швидше за рівень"
+    strong-line:
+      name: "Міцна волосінь"
+      desc: "Волосінь тримає сильнішу рибу"
+    wide-hook:
+      name: "Широкий гачок"
+      desc: "Зона гачка в боротьбі на 20% ширша"
+    trophy-fish:
+      name: "Трофейна риба"
+      desc: "Риба більша, а волосінь тримає сильнішу"
+    lucky-cast:
+      name: "Вдалий закид"
+      desc: "Більше скарбів і рідкісної риби"
+    double-catch:
+      name: "Подвійний улов"
+      desc: "Шанс 20% на другу рибу"
+    thrifty-bait:
+      name: "Ощадна наживка"
+      desc: "У половині випадків наживка лишається"
+    sea-legs:
+      name: "Морська вдача"
+      desc: "Швидше пливеш і довше не дихаєш"
+  traveller:
+    wayfarer:
+      name: "Подорожній"
+      desc: "Рух забирає на 10% менше голоду за рівень"
+    long-stride:
+      name: "Широкий крок"
+      desc: "Рух на 6% швидший"
+    sure-step:
+      name: "Певний крок"
+      desc: "Сходиш на цілий блок без стрибка"
+    trailblazer:
+      name: "Першопроходець"
+      desc: "Після 10 секунд бігу біжиш на 15% швидше"
+    rider:
+      name: "Вершник"
+      desc: "Тварини під тобою швидші на 15%"
+    soft-landing:
+      name: "М'яке приземлення"
+      desc: "Безпечно падаєш на 3 блоки далі, решта шкоди менша на 30%"
+    any-road:
+      name: "Будь-яка дорога"
+      desc: "Пісок душ і мед майже не сповільнюють"
+    field-rest:
+      name: "Привал"
+      desc: "Поза боєм стоїш на місці — і лікуєшся"
+  cook:
+    hearty-meals:
+      name: "Ситні страви"
+      desc: "Їжа насичує на 10% більше за рівень"
+    shared-table:
+      name: "Спільний стіл"
+      desc: "Твоя страва годує й людей поруч"
+    warming-meal:
+      name: "Гаряча страва"
+      desc: "Страва дає тобі регенерацію"
+    feast:
+      name: "Бенкет"
+      desc: "Страва дає тобі й людям поруч два серця та регенерацію"
+    green-thumb:
+      name: "Легка рука"
+      desc: "Шанс 25% на ще одну штуку зі стиглого врожаю"
+    reaper:
+      name: "Жнець"
+      desc: "ПКМ по стиглому врожаю збирає його й садить знову"
+    rich-harvest:
+      name: "Щедрий урожай"
+      desc: "Ще 25% шансу на додаткову штуку"
+    good-oven:
+      name: "Добра піч"
+      desc: "На 15% більше їжі з печі"
+    iron-stomach:
+      name: "Залізний шлунок"
+      desc: "Від їжі не нудить. Ще одне серце"
+  harpooner:
+    quick-stab:
+      name: "Швидкий удар"
+      desc: "Тризуби й гарпуни б'ють швидко, як меч"
+    wide-swing:
+      name: "Широкий змах"
+      desc: "Заряджений удар зачіпає ворогів поруч"
+    shield-breaker:
+      name: "Щитолом"
+      desc: "Заряджений удар опускає щит на 5 секунд"
+    storm-call:
+      name: "Поклик бурі"
+      desc: "Присядь і зміни руку: 10 секунд удари кличуть блискавку"
+    sure-throw:
+      name: "Влучний кидок"
+      desc: "Кидок завдає на 15% більше"
+    returning:
+      name: "Повернення"
+      desc: "Кинутий тризуб повертається"
+    drag:
+      name: "На гаку"
+      desc: "Кинутий тризуб тягне ціль до тебе"
+    diver:
+      name: "Нирець"
+      desc: "Швидше пливеш і довше не дихаєш"
+    tide-born:
+      name: "Дитя припливу"
+      desc: "У воді чи під дощем шкода більша на 15%"
+
+harpooner:
+  storm: "<blue>Поклик бурі: <seconds> с твій тризуб кличе блискавку."
+  storm-wait: "<gray>Буря відгукнеться знову через <seconds> с."

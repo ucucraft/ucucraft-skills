@@ -14,6 +14,7 @@ under `minigame:` in `lang/*.yml`.
 | `typing` | chat | Type the shown word before the timer ends. | `minigames.speed-typing` |
 | `clicking` | left-click | Reach the click target before time runs out. | `minigames.speed-clicking` |
 | `rhythm` | space | Stop the sweeping marker on the target zone. Fully **visual**. | `minigames.rhythm` |
+| `forge` | left-click | Strike when the marker is on the hot zone. Used by the Blacksmith's anvil. | `minigames.forge` |
 | `sequence` | chat | Repeat a growing number sequence (shown as a title). | `minigames.sequence-memory` |
 
 ### typing
@@ -29,6 +30,9 @@ An on-screen bar (`track-width` cells) with a green target zone; a marker sweeps
 every `marker-speed-ticks` ticks, shown on the action bar. Press **space** while the marker is on the
 target to score a hit; each pass is one round and there are `beats` rounds. Win needs ≥60% hits. Fully
 visual — the optional `sound` only adds hit/miss feedback.
+
+### forge
+A marker runs along a bar and back while a hot zone glows somewhere on it. Left-click strikes: the zone is worth 60, its middle cell 100, anything else or no click 0. `zones` lists the zone width of each strike and `speeds` the cells per tick. The score is the average. The player's ping (up to 6 ticks) is taken off the marker's position.
 
 ### sequence
 Shows a sequence of `start-length` numbers (1–4) as an on-screen **title** for `show-ms`; type it back

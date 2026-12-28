@@ -1,0 +1,20 @@
+# Harder to knock back with the bow in hand.
+positive: true
+categories: [bow]
+tiers:
+  1:
+    name: "<gray>Balanced</gray>"
+    attributes:
+      knockback_resistance: 0.08
+  2:
+    name: "<white>Braced</white>"
+    attributes:
+      knockback_resistance: 0.15
+  3:
+    name: "<aqua>Anchored</aqua>"
+    attributes:
+      knockback_resistance: 0.23
+  4:
+    name: "<gold>Unshakable</gold>"
+    attributes:
+      knockback_resistance: 0.3

@@ -20,7 +20,7 @@ class ShimmerScrollsTest {
         }
         assertEquals("warrior", id);
         assertEquals(new HashSet<>(order), seen);
-        assertEquals(5, seen.size());
+        assertEquals(9, seen.size());
     }
 
     @Test void unlistedClassesAndShortLists() {

@@ -1,0 +1,20 @@
+# Swings faster.
+positive: true
+categories: [weapon]
+tiers:
+  1:
+    name: "<gray>Quick</gray>"
+    attributes:
+      attack_speed: 0.08
+  2:
+    name: "<white>Agile</white>"
+    attributes:
+      attack_speed: 0.16
+  3:
+    name: "<aqua>Furious</aqua>"
+    attributes:
+      attack_speed: 0.26
+  4:
+    name: "<gold>Tempestuous</gold>"
+    attributes:
+      attack_speed: 0.4

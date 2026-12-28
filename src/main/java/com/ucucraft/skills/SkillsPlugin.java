@@ -58,6 +58,7 @@ public final class SkillsPlugin extends JavaPlugin {
     private ClassManager classManager;
     private MinigameManager minigameManager;
     private ModifierRegistry modifierRegistry;
+    private com.ucucraft.skills.smithing.ModifierRefresh modifierRefresh;
     private RuneRegistry runeRegistry;
     private TrimTable trimTable;
     private com.ucucraft.skills.menu.ClassMenu classMenu;
@@ -80,6 +81,10 @@ public final class SkillsPlugin extends JavaPlugin {
         WarriorClass warriorClass = new WarriorClass(configManager);
         classRegistry.register(warriorClass);
         classRegistry.register(new RunesmithClass(configManager));
+        classRegistry.register(new com.ucucraft.skills.classes.impl.FisherClass(configManager));
+        classRegistry.register(new com.ucucraft.skills.classes.impl.TravellerClass(configManager));
+        classRegistry.register(new com.ucucraft.skills.classes.impl.CookClass(configManager));
+        classRegistry.register(new com.ucucraft.skills.classes.impl.HarpoonerClass(configManager));
 
         classManager = new ClassManager(dataStore, classRegistry, lang, configManager);
 
@@ -90,15 +95,18 @@ public final class SkillsPlugin extends JavaPlugin {
         minigameManager.register(new SpeedClickingMinigame());
         minigameManager.register(new RhythmMinigame());
         minigameManager.register(new SequenceMemoryMinigame());
+        minigameManager.register(new com.ucucraft.skills.minigame.games.ForgeMinigame());
 
         modifierRegistry = new ModifierRegistry(this);
         modifierRegistry.load();
         ModifierService modifierService = new ModifierService(this, lang);
+        modifierRefresh = new com.ucucraft.skills.smithing.ModifierRefresh(modifierService, modifierRegistry);
+        getServer().getPluginManager().registerEvents(modifierRefresh, this);
         ModifierRoller modifierRoller = new ModifierRoller(configManager, modifierRegistry);
         if (getServer().getPluginManager().isPluginEnabled("UcucraftItems")) {
             try {
-                new SmithingManager(classManager, configManager, lang, modifierService, modifierRegistry, modifierRoller)
-                        .register(this);
+                new SmithingManager(classManager, configManager, lang, modifierService, modifierRegistry, modifierRoller,
+                        minigameManager).register(this);
             } catch (NoClassDefFoundError missingHammerApi) {
                 getLogger().warning("Blacksmith hammer requires UcucraftItems 1.1.0 or later.");
             }
@@ -131,6 +139,25 @@ public final class SkillsPlugin extends JavaPlugin {
         WarriorCombat combat = new WarriorCombat(this, configManager, classManager);
         getServer().getPluginManager().registerEvents(combat, this);
         getServer().getOnlinePlayers().forEach(combat::clearLegacyStance);
+
+        var harpooner = new com.ucucraft.skills.harpooner.HarpoonerCombat(this, configManager, classManager, lang);
+        getServer().getPluginManager().registerEvents(harpooner, this);
+        getServer().getScheduler().runTaskTimer(this, harpooner, 2, 2);
+        var traveller = new com.ucucraft.skills.traveller.TravellerPerks(this, configManager, classManager);
+        getServer().getPluginManager().registerEvents(traveller, this);
+        getServer().getScheduler().runTaskTimer(this, traveller, 20, 20);
+        var cook = new com.ucucraft.skills.cook.CookPerks(configManager, classManager);
+        getServer().getPluginManager().registerEvents(cook, this);
+        if (getServer().getPluginManager().isPluginEnabled("UcucraftItems")) {
+            try {
+                getServer().getPluginManager().registerEvents(
+                        new com.ucucraft.skills.fisher.FisherPerks(this, configManager, classManager), this);
+                getServer().getPluginManager().registerEvents(
+                        new com.ucucraft.skills.cook.FarmHarvest(classManager, cook), this);
+            } catch (NoClassDefFoundError oldItems) {
+                getLogger().warning("Fisher perks need a UcucraftItems build with the fishing events.");
+            }
+        }
 
         // Runesmith: the trim table, template copies and curse stripping, plus the vanilla enchant cap.
         runeRegistry = new RuneRegistry(this);
@@ -201,6 +228,7 @@ public final class SkillsPlugin extends JavaPlugin {
         lang.reload();
         classManager.reloadTrees();
         modifierRegistry.load();
+        getServer().getOnlinePlayers().forEach(modifierRefresh::refresh);
         runeRegistry.load();
     }
 }

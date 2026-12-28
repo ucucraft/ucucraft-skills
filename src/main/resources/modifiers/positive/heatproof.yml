@@ -1,0 +1,20 @@
+# Burns for a shorter time.
+positive: true
+categories: [armor]
+tiers:
+  1:
+    name: "<gray>Tempered</gray>"
+    attributes:
+      burning_time: -0.06
+  2:
+    name: "<white>Heatproof</white>"
+    attributes:
+      burning_time: -0.12
+  3:
+    name: "<aqua>Fireproof</aqua>"
+    attributes:
+      burning_time: -0.18
+  4:
+    name: "<gold>Dragonhide</gold>"
+    attributes:
+      burning_time: -0.24

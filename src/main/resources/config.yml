@@ -48,6 +48,21 @@ xp:
     trim: 10          # per enchantment level a template adds at the trim table
     duplicate: 20
     strip: 15
+  fisher:             # by the rarity of the fish
+    common: 3
+    uncommon: 5
+    rare: 9
+    epic: 16
+    legendary: 30
+    treasure: 8
+  traveller:
+    new-land: 5       # a square of land (traveller.land-size) never visited before
+    known-land: 1     # one visited long ago; the last 16 squares give nothing
+  cook:
+    harvest: 1        # a ripe crop
+    cook: 0.5         # each piece of food taken out of a furnace or smoker
+  harpooner:
+    trident-kill: 4
 
 # Skill trees. Each class starts with its root node. Every level after the first gives one
 # point, so 4 points by level 5, and every tree has more nodes than that: a player picks a path.
@@ -106,7 +121,7 @@ trees:
   blacksmith:
     hammer: {level: 1, row: 1, icon: "minecraft:anvil"}
     steady-hand: {level: 2, row: 0, icon: "minecraft:iron_ingot", requires: [hammer],
-      bonus: {forge-chance: 0.10}}              # added to the chance a strike forges a modifier
+      bonus: {forge-chance: 0.10}}              # chance of one more star on a forged item
     masterwork: {level: 4, row: 0, icon: "minecraft:smithing_table", requires: [steady-hand],
       bonus: {rerolls: 2}}                      # more forges allowed on one item
     grandmaster: {level: 5, row: 0, icon: "minecraft:netherite_ingot", requires: [masterwork],
@@ -134,6 +149,74 @@ trees:
       bonus: {trim-xp-discount: 0.5}}           # share of the trim table's XP cost saved
     runeweaver: {level: 5, row: 2, icon: "minecraft:enchanted_book", requires: [upgrade-runes],
       bonus: {extra-copies: 1}}                 # one more copy in every new template budget
+  # Stronger tackle, luck and spare fish, or a home on the water.
+  fisher:
+    patience: {level: 1, row: 1, icon: "minecraft:fishing_rod"}
+    strong-line: {level: 2, row: 0, icon: "minecraft:string", requires: [patience],
+      bonus: {fish-line: 1}}                    # holds fish this much stronger than the rod's line
+    wide-hook: {level: 3, row: 0, icon: "minecraft:tripwire_hook", requires: [strong-line],
+      bonus: {fish-zone: 0.20}}                 # the hook zone in the fight is this much wider
+    trophy-fish: {level: 5, row: 0, icon: "minecraft:tropical_fish", requires: [wide-hook],
+      bonus: {fish-size: 0.30, fish-line: 1}}   # pushes sizes toward the top of the range
+    lucky-cast: {level: 2, row: 1, icon: "minecraft:nautilus_shell", requires: [patience],
+      bonus: {fish-luck: 1.5}}                  # as much luck as a good rod
+    double-catch: {level: 4, row: 1, icon: "minecraft:cod_bucket", requires: [lucky-cast],
+      bonus: {double-catch: 0.20}}
+    thrifty-bait: {level: 3, row: 2, icon: "minecraft:wheat_seeds", requires: [patience],
+      bonus: {keep-bait: 0.5}}
+    sea-legs: {level: 4, row: 2, icon: "minecraft:turtle_helmet", requires: [thrifty-bait],
+      attributes: ["oxygen_bonus 3", "water_movement_efficiency 0.33"]}
+  # On foot, in the saddle, or by the campfire.
+  traveller:
+    wayfarer: {level: 1, row: 1, icon: "minecraft:map"}
+    long-stride: {level: 2, row: 0, icon: "minecraft:leather_boots", requires: [wayfarer],
+      attributes: ["movement_speed *0.06"]}
+    sure-step: {level: 3, row: 0, icon: "minecraft:stone_stairs", requires: [long-stride],
+      attributes: ["step_height 0.4"]}
+    trailblazer: {level: 5, row: 0, icon: "minecraft:sugar", requires: [sure-step],
+      bonus: {run-speed: 0.15}}                 # after traveller.run-after-seconds of sprinting
+    rider: {level: 2, row: 1, icon: "minecraft:saddle", requires: [wayfarer],
+      bonus: {mount-speed: 0.15}}
+    soft-landing: {level: 4, row: 1, icon: "minecraft:feather", requires: [rider],
+      attributes: ["safe_fall_distance 3", "fall_damage_multiplier *-0.3"]}
+    any-road: {level: 3, row: 2, icon: "minecraft:soul_sand", requires: [wayfarer],
+      attributes: ["movement_efficiency 0.8"]}
+    field-rest: {level: 4, row: 2, icon: "minecraft:campfire", requires: [any-road],
+      bonus: {rest-heal: 0.5}}                  # health a second while standing still
+  # The table, the field, or the oven.
+  cook:
+    hearty-meals: {level: 1, row: 1, icon: "minecraft:bowl"}
+    shared-table: {level: 2, row: 0, icon: "minecraft:cake", requires: [hearty-meals],
+      bonus: {share-food: 3}}                   # hunger points a meal gives everyone near
+    warming-meal: {level: 3, row: 0, icon: "minecraft:rabbit_stew", requires: [shared-table],
+      bonus: {meal-regeneration: 10}}           # seconds
+    feast: {level: 5, row: 0, icon: "minecraft:cooked_beef", requires: [warming-meal],
+      bonus: {meal-absorption: 60}}             # seconds; also shares the warmth
+    green-thumb: {level: 2, row: 1, icon: "minecraft:wheat", requires: [hearty-meals],
+      bonus: {extra-harvest: 0.25}}
+    reaper: {level: 3, row: 1, icon: "minecraft:iron_hoe", requires: [green-thumb]}
+    rich-harvest: {level: 4, row: 1, icon: "minecraft:hay_block", requires: [reaper],
+      bonus: {extra-harvest: 0.25}}
+    good-oven: {level: 2, row: 2, icon: "minecraft:smoker", requires: [hearty-meals],
+      bonus: {extra-cooked: 0.15}}
+    iron-stomach: {level: 4, row: 2, icon: "minecraft:rotten_flesh", requires: [good-oven],
+      attributes: ["max_health 2"]}
+  # Trident as a sword, as a spear on a line, or at sea.
+  harpooner:
+    quick-stab: {level: 1, row: 1, icon: "minecraft:trident"}
+    wide-swing: {level: 2, row: 0, icon: "minecraft:iron_sword", requires: [quick-stab],
+      bonus: {sweep: 0.35}}                     # share of the hit that sweeps on to mobs beside it
+    shield-breaker: {level: 3, row: 0, icon: "minecraft:shield", requires: [wide-swing]}
+    storm-call: {level: 5, row: 0, icon: "minecraft:lightning_rod", requires: [shield-breaker]}
+    sure-throw: {level: 2, row: 1, icon: "minecraft:arrow", requires: [quick-stab],
+      bonus: {throw-damage: 0.15}}
+    returning: {level: 3, row: 1, icon: "minecraft:lead", requires: [sure-throw],
+      bonus: {return: 2}}                       # comes back as with this level of Loyalty
+    drag: {level: 4, row: 1, icon: "minecraft:iron_chain", requires: [returning]}
+    diver: {level: 3, row: 2, icon: "minecraft:heart_of_the_sea", requires: [quick-stab],
+      attributes: ["oxygen_bonus 3", "water_movement_efficiency 0.33"]}
+    tide-born: {level: 4, row: 2, icon: "minecraft:water_bucket", requires: [diver],
+      bonus: {wet-damage: 0.15}}                # in water or rain
   # A full tree can be reset this often; Forget class always clears it.
   reset-cooldown-hours: 24
 
@@ -153,7 +236,7 @@ scroll:
 # The class menu (/skills class), shown on the Countries screen when Countries is installed.
 menu:
   # Classes listed, in this order. Their text is under menu.classes in the language file.
-  order: [warrior, hunter, thief, blacksmith, runesmith]
+  order: [warrior, harpooner, hunter, thief, blacksmith, runesmith, fisher, cook, traveller]
   # Name colour of each class, matching the seal on its scroll.
   colours:
     warrior: "#ef5330"
@@ -161,6 +244,10 @@ menu:
     thief: "#a98ad8"
     blacksmith: "#ef9a3a"
     runesmith: "#6cc6ef"
+    fisher: "#4cc4b4"
+    traveller: "#cdbb52"
+    cook: "#ee8aa0"
+    harpooner: "#6f94f0"
 
 # Per-class tuning. Classes are registered in code but read their numbers here.
 classes:
@@ -190,13 +277,57 @@ classes:
     # above 0 (see CLAUDE.md).
     visual-cue-level: 1
 
+  # No sound-only cues in these four.
+  fisher: {visual-cue-level: 1}
+  traveller: {visual-cue-level: 1}
+  cook: {visual-cue-level: 1}
+  harpooner: {visual-cue-level: 1}
+
+fisher:
+  # Bites come this much sooner per level.
+  faster-bites-per-level: 0.04
+
+traveller:
+  # Walking, sprinting, swimming and jumping cost this much less hunger per level.
+  less-hunger-per-level: 0.10
+  # Side in blocks of the squares of land that give XP.
+  land-size: 256
+  # Trailblazer starts after this long at a sprint.
+  run-after-seconds: 10
+  # Field Rest: how long to stand still, and since the last damage.
+  rest: {still-seconds: 4, unhurt-seconds: 10}
+
+cook:
+  # What the Cook eats fills this much more per level.
+  more-food-per-level: 0.10
+  # Shared Table and Feast reach this far, once per cooldown.
+  table-radius: 6
+  meal-cooldown-seconds: 45
+
+harpooner:
+  # Added to a trident's 1.1 swings a second: 0.5 makes it a sword's 1.6.
+  attack-speed: 0.5
+  # How long Shield Breaker keeps a shield down; an axe does 5.
+  shield-seconds: 5
+  drag: {max-speed: 1.3}
+  # Storm Call: sneak and swap hands with a trident.
+  storm: {seconds: 10, damage: 3, cooldown-seconds: 90}
+
 # Blacksmith crafting / Terraria-style modifier system.
 smithing:
   enabled: true
   # Forge with a hammer at an anvil, starting at blacksmith level 1.
   reroll:
     max-rerolls: 5
-  # Per-level luck. Level is the blacksmith's class level, clamped to 1..4.
+  # Forging is a game of hammer strikes (minigames.forge) scored 0 to 100: the better the strikes,
+  # the more stars. Off: base-chance and tier-weights below decide instead.
+  game:
+    enabled: true
+    # The score each further star needs, up to the level's max-tier.
+    stars: [40, 70, 90]
+    # From this score on the item gets one star more than max-tier.
+    masterpiece: 90
+  # Per-level limits: max-tier is the most stars. The rest is luck without the game. Level is the blacksmith's class level, clamped to 1..4.
   # base-chance rolls on the tier table. Other hammer strikes give a tier-one modifier.
   levels:
     1: { max-tier: 2, base-chance: 0.20, tier-weights: [72, 25, 3, 0] }
@@ -493,6 +624,12 @@ minigames:
     track-width: 21        # width of the bar in cells
     # Optional feedback sound on hit/miss (leave blank to disable). Purely visual otherwise.
     sound: "minecraft:block.note_block.pling"
+  forge:
+    # One hammer strike per entry: how many cells the hot zone is wide (odd; its middle is perfect)
+    # and how many cells the marker moves each tick.
+    zones: [7, 5, 5, 3]
+    speeds: [0.4, 0.45, 0.5, 0.55]
+    track-width: 25
   sequence-memory:
     start-length: 3
     max-length: 8

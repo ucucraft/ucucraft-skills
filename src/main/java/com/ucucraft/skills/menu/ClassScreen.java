@@ -126,7 +126,11 @@ final class ClassScreen extends Screen {
             card.add(kit.primary("open-tree", text(t("menu.tree")), text(t("menu.tree-tip")), () -> ui.push(page(mine))));
         }
         var list = kit.sunken().id("all").grow(1).padding(6).gap(4).add(kit.muted(t("menu.all-classes")));
-        for (Info info : model.classes()) list.add(row(ui, info, me));
+        var infos = model.classes();
+        // Past six classes, one line each, as tall as the page allows.
+        float line = infos.size() <= 6 ? 27 : Math.clamp((height - 24) / infos.size() - 2, 14, 22);
+        if (infos.size() > 6) list.gap(2);
+        for (Info info : infos) list.add(row(ui, info, me, line));
         return Box.row(card, list).id("classes").gap(6).height(height);
     }
 
@@ -147,13 +151,16 @@ final class ClassScreen extends Screen {
         return row;
     }
 
-    private Box row(UiSession ui, Info info, Me me) {
+    private Box row(UiSession ui, Info info, Me me, float line) {
         Kit kit = ui.kit();
         boolean mine = info.id().equals(me.classId());
         String sub = mine ? t("menu.yours", "level", me.level()) : t("menu.skill-count", "count", info.skills().size());
-        var row = Box.row(scroll(info, 18),
-                Box.column(kit.text(info.name()).color(info.color()), kit.muted(sub).minScale(.8f)).gap(2).grow(1))
-            .id("class-" + info.id()).height(27).padding(0, 5).gap(6).cross(Box.Align.CENTER)
+        boolean tall = line >= 27;
+        var name = kit.text(info.name()).color(info.color());
+        var row = (tall
+                ? Box.row(scroll(info, 18), Box.column(name, kit.muted(sub).minScale(.8f)).gap(2).grow(1))
+                : Box.row(scroll(info, line - 4), name.grow(1), kit.muted(sub).minScale(.7f)))
+            .id("class-" + info.id()).height(line).padding(0, 5).gap(6).cross(Box.Align.CENTER)
             .background(kit.c("surface")).hover(kit.c("surface-hover")).hoverAccent(kit.c("accent"))
             .tooltip(text(t("menu.open-tip", "class", info.name())))
             .onClick(() -> ui.push(page(info)));

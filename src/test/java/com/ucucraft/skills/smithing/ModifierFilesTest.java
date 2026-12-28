@@ -1,0 +1,31 @@
+package com.ucucraft.skills.smithing;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import java.io.File;
+import java.util.Arrays;
+import java.util.EnumMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+/** Every shipped modifier is seeded, has four named stars and no gear type is left with only a couple. */
+class ModifierFilesTest {
+
+    @Test void everyFileIsSeededAndComplete() {
+        Set<String> seeded = new HashSet<>(Arrays.asList(ModifierRegistry.DEFAULTS));
+        Map<GearType, Integer> choices = new EnumMap<>(GearType.class);
+        for (File file : new File("src/main/resources/modifiers/positive").listFiles()) {
+            assertTrue(seeded.contains("modifiers/positive/" + file.getName()), file.getName());
+            var yaml = YamlConfiguration.loadConfiguration(file);
+            for (int star = 1; star <= 4; star++) {
+                assertTrue(yaml.isString("tiers." + star + ".name"), file + " " + star);
+                assertFalse(yaml.getConfigurationSection("tiers." + star + ".attributes").getKeys(false).isEmpty(), file + " " + star);
+            }
+            for (String type : yaml.getStringList("categories")) choices.merge(GearType.fromId(type), 1, Integer::sum);
+        }
+        assertEquals(Map.of(GearType.WEAPON, 6, GearType.TOOL, 5, GearType.ARMOR, 8, GearType.BOW, 4), choices);
+    }
+}

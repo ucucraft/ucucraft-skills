@@ -1,0 +1,42 @@
+package com.ucucraft.skills.smithing;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.ucucraft.skills.smithing.ForgeRules.Strike;
+import java.io.File;
+import java.util.List;
+import org.bukkit.configuration.file.YamlConfiguration;
+import org.junit.jupiter.api.Test;
+
+class ForgeRulesTest {
+
+    private final YamlConfiguration shipped = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
+
+    @Test void theMarkerGoesThereAndBack() {
+        assertEquals(0, ForgeRules.cell(0, 1, 9));
+        assertEquals(8, ForgeRules.cell(8, 1, 9));
+        assertEquals(7, ForgeRules.cell(9, 1, 9));
+        assertEquals(0, ForgeRules.cell(-3, 1, 9));
+        assertFalse(ForgeRules.over(15, 1, 9));
+        assertTrue(ForgeRules.over(16, 1, 9));
+    }
+
+    @Test void theMiddleIsPerfect() {
+        assertEquals(Strike.PERFECT, ForgeRules.judge(12, 10, 5));
+        assertEquals(Strike.GOOD, ForgeRules.judge(10, 10, 5));
+        assertEquals(Strike.GOOD, ForgeRules.judge(14, 10, 5));
+        assertEquals(Strike.MISS, ForgeRules.judge(9, 10, 5));
+        assertEquals(Strike.MISS, ForgeRules.judge(15, 10, 5));
+    }
+
+    @Test void betterPlayGivesMoreStars() {
+        List<Integer> needed = shipped.getIntegerList("smithing.game.stars");
+        int masterpiece = shipped.getInt("smithing.game.masterpiece");
+        int[] scores = {0, 45, 75, 90}, first = {1, 2, 2, 3}, third = {1, 2, 3, 4};
+        for (int i = 0; i < scores.length; i++) {
+            assertEquals(first[i], ForgeRules.stars(scores[i], needed, shipped.getInt("smithing.levels.1.max-tier"), masterpiece));
+            assertEquals(third[i], ForgeRules.stars(scores[i], needed, shipped.getInt("smithing.levels.3.max-tier"), masterpiece));
+        }
+        assertEquals(shipped.getIntegerList("minigames.forge.zones").size(), shipped.getDoubleList("minigames.forge.speeds").size());
+    }
+}

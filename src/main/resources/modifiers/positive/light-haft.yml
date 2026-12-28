@@ -1,0 +1,20 @@
+# Light in the hand: the holder walks faster.
+positive: true
+categories: [tool]
+tiers:
+  1:
+    name: "<gray>Light</gray>"
+    attributes:
+      movement_speed: 0.004
+  2:
+    name: "<white>Fleet</white>"
+    attributes:
+      movement_speed: 0.008
+  3:
+    name: "<aqua>Windborne</aqua>"
+    attributes:
+      movement_speed: 0.013
+  4:
+    name: "<gold>Zephyr</gold>"
+    attributes:
+      movement_speed: 0.018

@@ -69,6 +69,10 @@ public final class ClassManager implements Listener {
         return n != null && tree.learned(n, profile.learned());
     }
 
+    public boolean is(Player player, String classId) {
+        return classId.equals(profile(player).classId());
+    }
+
     /** The sum of a bonus over the nodes the player has learned, 0 without any. */
     public double bonus(Player player, String key) {
         PlayerProfile profile = profile(player);
@@ -308,9 +312,14 @@ public final class ClassManager implements Listener {
      * nothing when the player has no class or the source gives their class nothing.
      */
     public void award(Player player, String source) {
+        award(player, source, 1);
+    }
+
+    /** The same for work done several times at once, such as a furnace emptied of eight steaks. */
+    public void award(Player player, String source, int times) {
         PlayerProfile profile = profile(player);
         SkillClass skillClass = registry.get(profile.classId());
-        double amount = skillClass == null ? 0 : config.raw().getDouble("xp." + skillClass.id() + "." + source, 0);
+        double amount = skillClass == null ? 0 : config.raw().getDouble("xp." + skillClass.id() + "." + source, 0) * times;
         if (amount <= 0) {
             return;
         }

@@ -1,0 +1,20 @@
+# Faster while sneaking with the bow in hand.
+positive: true
+categories: [bow]
+tiers:
+  1:
+    name: "<gray>Hushed</gray>"
+    attributes:
+      sneaking_speed: 0.08
+  2:
+    name: "<white>Stalking</white>"
+    attributes:
+      sneaking_speed: 0.15
+  3:
+    name: "<aqua>Unseen</aqua>"
+    attributes:
+      sneaking_speed: 0.23
+  4:
+    name: "<gold>Ghostly</gold>"
+    attributes:
+      sneaking_speed: 0.3

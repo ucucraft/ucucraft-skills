@@ -6,19 +6,19 @@ tiers:
   1:
     name: "<gray>Quick</gray>"
     attributes:
-      movement_speed: 0.002
+      movement_speed: 0.004
   2:
     name: "<white>Rapid</white>"
     attributes:
-      movement_speed: 0.004
-      attack_damage: 0.2
+      movement_speed: 0.008
+      attack_damage: 0.3
   3:
     name: "<aqua>Swift</aqua>"
     attributes:
-      movement_speed: 0.006
-      attack_damage: 0.4
+      movement_speed: 0.012
+      attack_damage: 0.6
   4:
     name: "<gold>Unreal</gold>"
     attributes:
-      movement_speed: 0.008
-      attack_damage: 0.6
+      movement_speed: 0.016
+      attack_damage: 1.0
