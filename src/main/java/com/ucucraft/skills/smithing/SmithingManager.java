@@ -102,7 +102,7 @@ public final class SmithingManager implements Listener, BlacksmithAccess {
         }
         if (!config.raw().getBoolean("smithing.game.enabled", true)) {
             var roll = roller.rollPositive("smithing", classes.profile(player).level(), type, classes.bonus(player, "forge-chance"))
-                    .orElseGet(() -> new ModifierRoller.Roll(pool.get(ThreadLocalRandom.current().nextInt(pool.size())), 1));
+                    .orElseGet(() -> new ModifierRoller.Roll(roller.pick(pool), 1));
             forge(player, gear, roll.modifier(), roll.tier());
             modifiers.incrementReroll(gear);
             inv.setItemInMainHand(gear);
@@ -120,7 +120,7 @@ public final class SmithingManager implements Listener, BlacksmithAccess {
                 return;
             }
             int stars = stars(player, result.score());
-            Modifier modifier = pool.get(ThreadLocalRandom.current().nextInt(pool.size()));
+            Modifier modifier = roller.pick(pool);
             lang.send(player, "smithing.game-score", Map.of("score", String.valueOf(result.score())));
             forge(player, now, modifier, Math.min(stars, modifier.maxTier()));
             player.getInventory().setItemInMainHand(now);

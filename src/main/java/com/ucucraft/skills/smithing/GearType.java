@@ -7,10 +7,10 @@ import java.util.Locale;
 
 /** What a piece of gear is, and which equipment slots its modifiers apply in. */
 public enum GearType {
-    WEAPON(EquipmentSlotGroup.HAND),
-    TOOL(EquipmentSlotGroup.HAND),
+    WEAPON(EquipmentSlotGroup.MAINHAND),
+    TOOL(EquipmentSlotGroup.MAINHAND),
     ARMOR(EquipmentSlotGroup.ARMOR),
-    BOW(EquipmentSlotGroup.HAND);
+    BOW(EquipmentSlotGroup.MAINHAND);
 
     private final EquipmentSlotGroup slotGroup;
 
@@ -43,6 +43,17 @@ public enum GearType {
             return ARMOR;
         }
         return null;
+    }
+
+    /** The one slot this item's modifiers count in: its own armor slot, or the main hand. */
+    public static EquipmentSlotGroup slotOf(Material material) {
+        String name = material.name();
+        if (name.endsWith("_HELMET")) return EquipmentSlotGroup.HEAD;
+        if (name.endsWith("_CHESTPLATE")) return EquipmentSlotGroup.CHEST;
+        if (name.endsWith("_LEGGINGS")) return EquipmentSlotGroup.LEGS;
+        if (name.endsWith("_BOOTS")) return EquipmentSlotGroup.FEET;
+        GearType type = of(material);
+        return type == null ? EquipmentSlotGroup.ANY : type.slotGroup();
     }
 
     public static GearType fromId(String id) {

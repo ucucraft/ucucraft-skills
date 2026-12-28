@@ -58,7 +58,7 @@ public final class ModifierService {
         pdc.set(tierKey, PersistentDataType.INTEGER, tier);
         pdc.set(debuffKey, PersistentDataType.BOOLEAN, !modifier.positive());
 
-        addAttributes(meta, data, slotGroup(item));
+        attributes(data, GearType.slotOf(item.getType())).forEach(meta::addAttributeModifier);
 
         Component proxy = lang.parse(data.name(), Map.of()).decoration(TextDecoration.ITALIC, false);
         meta.displayName(proxy.append(Component.text(" "))
@@ -86,28 +86,36 @@ public final class ModifierService {
             return false;
         }
         ItemMeta meta = item.getItemMeta();
-        Map<Attribute, Double> now = new HashMap<>();
+        Map<Attribute, AttributeModifier> now = new HashMap<>();
         for (Map.Entry<Attribute, AttributeModifier> e : ourAttributes(meta)) {
-            now.put(e.getKey(), e.getValue().getAmount());
+            now.put(e.getKey(), e.getValue());
         }
-        if (now.equals(data.attributes())) {
+        if (now.equals(attributes(data, GearType.slotOf(item.getType())))) {
             return false;
         }
         if (!item.isDataOverridden(DataComponentTypes.ATTRIBUTE_MODIFIERS)) {
             meta.setAttributeModifiers(item.getType().getDefaultAttributeModifiers());
         }
         removeOurAttributes(meta);
-        addAttributes(meta, data, slotGroup(item));
+        attributes(data, GearType.slotOf(item.getType())).forEach(meta::addAttributeModifier);
         item.setItemMeta(meta);
         return true;
     }
 
-    private void addAttributes(ItemMeta meta, ModifierTier data, EquipmentSlotGroup slot) {
-        for (Map.Entry<Attribute, Double> e : data.attributes().entrySet()) {
-            NamespacedKey modKey = new NamespacedKey(plugin, "mod_" + e.getKey().getKey().getKey());
-            meta.addAttributeModifier(e.getKey(), new AttributeModifier(
-                    modKey, e.getValue(), AttributeModifier.Operation.ADD_NUMBER, slot));
-        }
+    /**
+     * The tier's modifiers for an item worn or held in that slot. The slot is part of the key: a player
+     * has one modifier per key and attribute, so pieces sharing a key would replace each other's bonus.
+     */
+    private Map<Attribute, AttributeModifier> attributes(ModifierTier data, EquipmentSlotGroup slot) {
+        Map<Attribute, AttributeModifier> modifiers = new HashMap<>();
+        data.attributes().forEach((attribute, amount) -> modifiers.put(attribute, new AttributeModifier(
+                new NamespacedKey(plugin, modifierKey(attribute.getKey().getKey(), slot)),
+                amount, AttributeModifier.Operation.ADD_NUMBER, slot)));
+        return modifiers;
+    }
+
+    static String modifierKey(String attribute, EquipmentSlotGroup slot) {
+        return "mod_" + attribute + "_" + slot;
     }
 
     /** Strips any modifier from the item, reverting attributes, name and lore. */
@@ -178,11 +186,6 @@ public final class ModifierService {
         for (Map.Entry<Attribute, AttributeModifier> e : ourAttributes(meta)) {
             meta.removeAttributeModifier(e.getKey(), e.getValue());
         }
-    }
-
-    private EquipmentSlotGroup slotGroup(ItemStack item) {
-        GearType type = GearType.of(item.getType());
-        return type == null ? EquipmentSlotGroup.ANY : type.slotGroup();
     }
 
     private static String stars(int tier, int maxTier) {

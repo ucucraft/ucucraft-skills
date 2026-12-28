@@ -148,7 +148,7 @@ public final class HunterManager implements Listener {
     private ModifierRoller.Roll guaranteed() {
         List<com.ucucraft.skills.smithing.Modifier> pool = registry.positivesFor(GearType.BOW);
         return pool.isEmpty() ? null
-                : new ModifierRoller.Roll(pool.get((int) (Math.random() * pool.size())), 1);
+                : new ModifierRoller.Roll(roller.pick(pool), 1);
     }
 
     // --- Material cost --------------------------------------------------------------------------

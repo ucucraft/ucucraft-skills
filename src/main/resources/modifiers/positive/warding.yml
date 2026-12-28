@@ -1,18 +1,19 @@
 positive: true
 categories: [armor]
+rarity: rare
 tiers:
   1:
     name: "<gray>Guarded</gray>"
     attributes:
-      max_health: 0.5
+      max_health: 1.0
   2:
     name: "<white>Warding</white>"
     attributes:
-      max_health: 1.0
+      max_health: 1.3
   3:
     name: "<aqua>Shielding</aqua>"
     attributes:
-      max_health: 1.5
+      max_health: 1.6
       knockback_resistance: 0.02
   4:
     name: "<gold>Aegis</gold>"

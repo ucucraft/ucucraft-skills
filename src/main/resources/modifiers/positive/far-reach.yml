@@ -1,6 +1,7 @@
 # Reaches blocks further away.
 positive: true
 categories: [tool]
+rarity: rare
 tiers:
   1:
     name: "<gray>Long</gray>"

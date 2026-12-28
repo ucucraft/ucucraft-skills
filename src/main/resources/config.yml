@@ -319,6 +319,9 @@ smithing:
   # Forge with a hammer at an anvil, starting at blacksmith level 1.
   reroll:
     max-rerolls: 5
+  # How often a modifier comes up against the others for the same gear, by the rarity in its file.
+  # Hunters' bows use these too.
+  rarity-weights: {common: 10, uncommon: 6, rare: 3}
   # Forging is a game of hammer strikes (minigames.forge) scored 0 to 100: the better the strikes,
   # the more stars. Off: base-chance and tier-weights below decide instead.
   game:

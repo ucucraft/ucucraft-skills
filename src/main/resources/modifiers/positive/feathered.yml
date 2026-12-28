@@ -1,23 +1,25 @@
 # Softer falls.
 positive: true
 categories: [armor]
+rarity: common
 tiers:
   1:
     name: "<gray>Padded</gray>"
     attributes:
-      safe_fall_distance: 0.5
+      safe_fall_distance: 1.0
+      fall_damage_multiplier: -0.05
   2:
     name: "<white>Feathered</white>"
     attributes:
-      safe_fall_distance: 1.0
-      fall_damage_multiplier: -0.03
+      safe_fall_distance: 1.5
+      fall_damage_multiplier: -0.08
   3:
     name: "<aqua>Soaring</aqua>"
     attributes:
-      safe_fall_distance: 1.75
-      fall_damage_multiplier: -0.06
+      safe_fall_distance: 2.0
+      fall_damage_multiplier: -0.11
   4:
     name: "<gold>Weightless</gold>"
     attributes:
       safe_fall_distance: 2.5
-      fall_damage_multiplier: -0.1
+      fall_damage_multiplier: -0.14

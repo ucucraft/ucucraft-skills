@@ -20,6 +20,8 @@ class ModifierFilesTest {
         for (File file : new File("src/main/resources/modifiers/positive").listFiles()) {
             assertTrue(seeded.contains("modifiers/positive/" + file.getName()), file.getName());
             var yaml = YamlConfiguration.loadConfiguration(file);
+            assertTrue(yaml.isString("rarity"), file.getName());
+            assertEquals(yaml.getString("rarity"), Rarity.fromId(yaml.getString("rarity")).id());
             for (int star = 1; star <= 4; star++) {
                 assertTrue(yaml.isString("tiers." + star + ".name"), file + " " + star);
                 assertFalse(yaml.getConfigurationSection("tiers." + star + ".attributes").getKeys(false).isEmpty(), file + " " + star);

@@ -1,22 +1,23 @@
 positive: true
 categories: [weapon]
+rarity: rare
 tiers:
   1:
     name: "<gray>Forceful</gray>"
     attributes:
-      attack_damage: 0.5
+      attack_damage: 0.8
   2:
     name: "<white>Brutal</white>"
     attributes:
-      attack_damage: 1.0
-      knockback_resistance: 0.02
+      attack_damage: 1.4
+      knockback_resistance: 0.03
   3:
     name: "<aqua>Merciless</aqua>"
     attributes:
-      attack_damage: 1.6
-      knockback_resistance: 0.04
+      attack_damage: 2.1
+      knockback_resistance: 0.06
   4:
     name: "<light_purple>Mythic</light_purple>"
     attributes:
-      attack_damage: 2.3
-      knockback_resistance: 0.06
+      attack_damage: 2.8
+      knockback_resistance: 0.1

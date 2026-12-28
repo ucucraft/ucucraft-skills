@@ -1,20 +1,21 @@
 # Knocks back harder.
 positive: true
 categories: [weapon]
+rarity: common
 tiers:
   1:
     name: "<gray>Weighty</gray>"
     attributes:
-      attack_knockback: 0.2
+      attack_knockback: 0.4
   2:
     name: "<white>Pounding</white>"
     attributes:
-      attack_knockback: 0.4
+      attack_knockback: 0.7
   3:
     name: "<aqua>Crushing</aqua>"
     attributes:
-      attack_knockback: 0.7
+      attack_knockback: 1.0
   4:
     name: "<gold>Colossal</gold>"
     attributes:
-      attack_knockback: 1.0
+      attack_knockback: 1.4

@@ -1,24 +1,25 @@
 # Better under water.
 positive: true
 categories: [armor]
+rarity: common
 tiers:
   1:
     name: "<gray>Oiled</gray>"
     attributes:
-      oxygen_bonus: 0.5
-      water_movement_efficiency: 0.03
+      oxygen_bonus: 1.0
+      water_movement_efficiency: 0.05
   2:
     name: "<white>Seaworthy</white>"
     attributes:
-      oxygen_bonus: 1.0
-      water_movement_efficiency: 0.06
+      oxygen_bonus: 1.5
+      water_movement_efficiency: 0.08
   3:
     name: "<aqua>Deepwater</aqua>"
     attributes:
-      oxygen_bonus: 1.5
-      water_movement_efficiency: 0.1
+      oxygen_bonus: 2.0
+      water_movement_efficiency: 0.12
   4:
     name: "<gold>Abyssborn</gold>"
     attributes:
-      oxygen_bonus: 2.0
-      water_movement_efficiency: 0.15
+      oxygen_bonus: 3.0
+      water_movement_efficiency: 0.16

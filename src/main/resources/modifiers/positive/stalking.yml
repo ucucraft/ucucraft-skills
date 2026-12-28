@@ -1,6 +1,7 @@
 # Faster while sneaking with the bow in hand.
 positive: true
 categories: [bow]
+rarity: common
 tiers:
   1:
     name: "<gray>Hushed</gray>"

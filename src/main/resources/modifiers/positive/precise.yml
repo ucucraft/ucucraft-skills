@@ -1,23 +1,24 @@
 positive: true
 categories: [tool]
+rarity: uncommon
 tiers:
   1:
     name: "<gray>Nimble</gray>"
     attributes:
-      attack_speed: 0.1
-      block_break_speed: 0.03
+      attack_speed: 0.15
+      block_break_speed: 0.06
   2:
     name: "<white>Precise</white>"
     attributes:
-      attack_speed: 0.2
-      block_break_speed: 0.06
+      attack_speed: 0.25
+      block_break_speed: 0.1
   3:
     name: "<aqua>Masterful</aqua>"
     attributes:
-      attack_speed: 0.3
-      block_break_speed: 0.1
+      attack_speed: 0.35
+      block_break_speed: 0.14
   4:
     name: "<gold>Legendary</gold>"
     attributes:
-      attack_speed: 0.4
-      block_break_speed: 0.14
+      attack_speed: 0.45
+      block_break_speed: 0.18

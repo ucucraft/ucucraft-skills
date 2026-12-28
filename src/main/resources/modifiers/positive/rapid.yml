@@ -2,23 +2,24 @@
 # movement_speed applies while the bow is held. The 4 tiers are the "legendary levels".
 positive: true
 categories: [bow]
+rarity: rare
 tiers:
   1:
     name: "<gray>Quick</gray>"
     attributes:
-      movement_speed: 0.004
+      movement_speed: 0.005
   2:
     name: "<white>Rapid</white>"
     attributes:
-      movement_speed: 0.008
-      attack_damage: 0.3
+      movement_speed: 0.009
+      attack_damage: 0.4
   3:
     name: "<aqua>Swift</aqua>"
     attributes:
-      movement_speed: 0.012
-      attack_damage: 0.6
+      movement_speed: 0.013
+      attack_damage: 0.8
   4:
     name: "<gold>Unreal</gold>"
     attributes:
-      movement_speed: 0.016
-      attack_damage: 1.0
+      movement_speed: 0.017
+      attack_damage: 1.2

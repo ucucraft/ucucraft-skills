@@ -1,20 +1,21 @@
 # Hits from a little further away.
 positive: true
 categories: [weapon]
+rarity: rare
 tiers:
   1:
     name: "<gray>Lengthy</gray>"
     attributes:
-      entity_interaction_range: 0.12
+      entity_interaction_range: 0.2
   2:
     name: "<white>Extended</white>"
     attributes:
-      entity_interaction_range: 0.25
+      entity_interaction_range: 0.35
   3:
     name: "<aqua>Lunging</aqua>"
     attributes:
-      entity_interaction_range: 0.4
+      entity_interaction_range: 0.5
   4:
     name: "<gold>Titanic</gold>"
     attributes:
-      entity_interaction_range: 0.55
+      entity_interaction_range: 0.65

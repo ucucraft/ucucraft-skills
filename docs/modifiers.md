@@ -21,23 +21,36 @@ with a **proxy name** (the prefix shown on the item) and attribute deltas.
 # modifiers/positive/keen.yml
 positive: true                 # optional; defaults to the directory (positive/ vs negative/)
 categories: [weapon]           # weapon | tool | armor | bow (one or more)
+rarity: uncommon               # common | uncommon | rare; common when missing
 tiers:
-  1: { name: "<gray>Sharp</gray>",     attributes: { attack_damage: 1.0 } }
-  2: { name: "<white>Keen</white>",    attributes: { attack_damage: 2.0 } }
-  3: { name: "<aqua>Deadly</aqua>",    attributes: { attack_damage: 3.0, attack_speed: 0.2 } }
-  4: { name: "<gold>Legendary</gold>", attributes: { attack_damage: 5.0, attack_speed: 0.4 } }
+  1: { name: "<gray>Sharp</gray>",     attributes: { attack_damage: 0.6 } }
+  2: { name: "<white>Keen</white>",    attributes: { attack_damage: 1.1 } }
+  3: { name: "<aqua>Deadly</aqua>",    attributes: { attack_damage: 1.6, attack_speed: 0.1 } }
+  4: { name: "<gold>Legendary</gold>", attributes: { attack_damage: 2.1, attack_speed: 0.15 } }
 ```
 
 - **name** — MiniMessage. Rendered as the item's name prefix (`Keen Iron Sword`) and in its lore.
 - **attributes** — keys are vanilla attribute ids (the part after `minecraft:`), e.g.
   `attack_damage`, `attack_speed`, `armor`, `armor_toughness`, `max_health`, `knockback_resistance`,
   `movement_speed`. Values are added (`ADD_NUMBER`) and applied in the slot implied by the category
-  (hand for weapon/tool, armor slots for armor). Unknown keys are logged and skipped.
+  (main hand for weapon/tool/bow, the piece's own slot for armor). The slot is part of the modifier's key, so
+  the bonuses of four armor pieces add up: balance armor numbers for a full set. Unknown keys are logged and skipped.
 - Negative modifiers use the same schema with negative amounts (place them in `negative/`).
 
 Tiers need not start at 1 or be contiguous, but rolls only ever pick tiers a modifier actually
 defines. `ModifierService` writes the modifier id/tier to the item's PDC and manages its attribute
 modifiers under the `ucucraftskills` namespace, so re-rolling or fixing never stacks. The item is signed by the last blacksmith or hunter who forged it: `smithing.maker-lore` in the lore, `maker` (UUID and name) in the PDC.
+
+## Rarity
+
+A forge picks among the modifiers for the gear by weight: `smithing.rarity-weights` in `config.yml`, by default common 10, uncommon 6, rare 3. Hunters' bows use the same weights. Stars don't depend on rarity.
+
+| Gear | Common | Uncommon | Rare |
+|---|---|---|---|
+| Weapon | cleaving, crushing | keen, frenzied | brutal, lunging |
+| Tool | swift-digging, tidal | precise, light-haft | far-reach |
+| Armor | feathered, heatproof, seaworthy, silent | reinforced, steadfast | warding, swift-stride |
+| Bow | braced, stalking | hawkeye | rapid |
 
 ## How a tier gets chosen
 

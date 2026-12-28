@@ -1,20 +1,21 @@
 # Breaks blocks faster.
 positive: true
 categories: [tool]
+rarity: common
 tiers:
   1:
     name: "<gray>Brisk</gray>"
     attributes:
-      block_break_speed: 0.08
+      block_break_speed: 0.12
   2:
     name: "<white>Tireless</white>"
     attributes:
-      block_break_speed: 0.16
+      block_break_speed: 0.2
   3:
     name: "<aqua>Relentless</aqua>"
     attributes:
-      block_break_speed: 0.25
+      block_break_speed: 0.3
   4:
     name: "<gold>Earthshaking</gold>"
     attributes:
-      block_break_speed: 0.35
+      block_break_speed: 0.4

@@ -6,6 +6,7 @@ import org.bukkit.configuration.ConfigurationSection;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.ThreadLocalRandom;
+import java.util.function.ToIntFunction;
 
 /**
  * Decides which modifier (if any) a craft/reroll produces. Positive rolls use the configured
@@ -49,9 +50,34 @@ public final class ModifierRoller {
 
         int maxTier = cfg.getInt("max-tier", 2);
         int tier = weightedTier(cfg.getIntegerList("tier-weights"), maxTier);
-        Modifier modifier = pool.get(rnd.nextInt(pool.size()));
+        Modifier modifier = pick(pool);
         tier = Math.min(tier, modifier.maxTier());
         return tier < 1 ? Optional.empty() : Optional.of(new Roll(modifier, tier));
+    }
+
+    /** One modifier of a non-empty pool, the rarer ones less often ({@code smithing.rarity-weights}). */
+    public Modifier pick(List<Modifier> pool) {
+        return pick(pool, rarity -> config.raw().getInt("smithing.rarity-weights." + rarity.id(), rarity.weight),
+                ThreadLocalRandom.current().nextDouble());
+    }
+
+    /** The modifier at roll, in [0, 1), of the pool laid out by weight. */
+    static Modifier pick(List<Modifier> pool, ToIntFunction<Rarity> weights, double roll) {
+        int total = 0;
+        for (Modifier modifier : pool) {
+            total += Math.max(0, weights.applyAsInt(modifier.rarity()));
+        }
+        if (total <= 0) {
+            return pool.get((int) (roll * pool.size()));
+        }
+        double left = roll * total;
+        for (Modifier modifier : pool) {
+            left -= Math.max(0, weights.applyAsInt(modifier.rarity()));
+            if (left < 0) {
+                return modifier;
+            }
+        }
+        return pool.getLast();
     }
 
     private static int weightedTier(List<Integer> weights, int maxTier) {

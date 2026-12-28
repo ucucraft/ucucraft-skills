@@ -1,20 +1,21 @@
 # Faster while sneaking.
 positive: true
 categories: [armor]
+rarity: common
 tiers:
   1:
     name: "<gray>Quiet</gray>"
     attributes:
-      sneaking_speed: 0.03
+      sneaking_speed: 0.04
   2:
     name: "<white>Silent</white>"
     attributes:
-      sneaking_speed: 0.05
+      sneaking_speed: 0.06
   3:
     name: "<aqua>Shadowed</aqua>"
     attributes:
-      sneaking_speed: 0.08
+      sneaking_speed: 0.09
   4:
     name: "<gold>Phantom</gold>"
     attributes:
-      sneaking_speed: 0.11
+      sneaking_speed: 0.12

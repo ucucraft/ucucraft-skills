@@ -61,7 +61,31 @@ public final class ModifierRegistry {
             "88d3a06e08cd4603f87c2bea4f5fdfc8e9dae8d3703a492d324dcbac99b91746" /* reinforced */,
             "4a70d025f731f8784215d06737b00c94baece3b2afdc188ee2e1d560e3704bc6" /* warding */,
             "bdb41e211d4b93bb297d33e1e4a915616366b5e3d898144c52fb345c74798808" /* hawkeye */,
-            "d497dd8d30ebc85765d14326403f8ace8ae771ddcc31721d0520aa545d7b5cd9" /* rapid */);
+            "d497dd8d30ebc85765d14326403f8ace8ae771ddcc31721d0520aa545d7b5cd9" /* rapid */,
+            // 0.12.0, before rarities
+            "7f6365b7bb4f17a34163e635f00a01685e5c35a29027c0a550188737471ce65c" /* cleaving */,
+            "9433c10001b24674554f7568f9add5db883e01f5335d0cb5fe17e9990a37a32b" /* crushing */,
+            "08741c4a0ebbce6a8ac7722de87555b012c45bd549ca4aa59693b02c56a30e37" /* keen */,
+            "ab3b7d59a0b807de3442677e94cc15dff0a27ef0cf5dfd8bc3158c289418edcb" /* frenzied */,
+            "d7d1f3ea6cb1685356090a3eefe18d535cf1d0c02883b48abe62007a3f756cbb" /* lunging */,
+            "dc7f1377fee702b576b4c536fa9afa2d33147613f1fcd8bb9db8ca19d33231d8" /* brutal */,
+            "64791c10fa7a156b86bf528c21ee63e8d48d0f5d2fd72928f58ca9b005e40d8e" /* swift-digging */,
+            "1f3aa9eab254d5ff62eb3e0d4b1d2739ccbf5546a009f609b4a52faf530ad0ee" /* tidal */,
+            "89cf350f2ade27eaf24151cacb15581fbea99fffeb2f91d39c3c472a6d67437b" /* precise */,
+            "7d244814c60af4547b1368be79f7e123d04c6dc535e59e560d03e1a95bc412a0" /* light-haft */,
+            "b7dcb9ffec007803b8b390a8df4f0ddb9a6fdacc67835e82f9d1100b326f11a4" /* far-reach */,
+            "6b20882f1e9b03b6a5510bcad7d887f0fa4dc033ad5254f41f3badf467991175" /* feathered */,
+            "13bbe7507c57fd9753909e067ced5e68b7f7a4f07e9728a96c5ed775d4c488aa" /* heatproof */,
+            "7fd3a5696d621c8e058827a2e87e92690d068342e4fa0861ab2f30e99935af69" /* seaworthy */,
+            "7bfa1e01bfc9fda1aa91a8f427e3e684ca1567c36c8c36b71e48e76f799845af" /* silent */,
+            "010b1767c2d3aa66de024856ca6db1d6715ec70227941850eb409974bd85da6c" /* steadfast */,
+            "f14e7de21721dd3b57fc322afa677323268f4a8c2f684b0cbf041bbccba29418" /* reinforced */,
+            "9395d9a23014adad09327e1fa59d0aff7fa1009b4d47ec55b2f49c0d07567426" /* swift-stride */,
+            "ae9ef9e052ddf540af7525c7c784bd89fca5d132ae547a87ef129b38a4c8164e" /* warding */,
+            "1dfe30a24b9d06fd1a20a87f06921d00543fc88f10b675b824e68f7ff584ecd3" /* braced */,
+            "5cb61740c569753ffadc0a3352b7d69573331698034ff35c98df318fa4defe4b" /* stalking */,
+            "2d51349d9a0f3e43fdb54995150bb276d4bf2d6e2a42b45c0476685b94645b23" /* hawkeye */,
+            "a8b45d0a57af172d5d9e8bca265583b9b3c9f7219739f7d4d8681ed9d959bd12" /* rapid */);
 
     private final Plugin plugin;
     private final Map<String, Modifier> byId = new LinkedHashMap<>();
@@ -157,7 +181,7 @@ public final class ModifierRegistry {
             plugin.getLogger().warning("Modifier '" + id + "' defines no valid tiers, skipping.");
             return null;
         }
-        return new Modifier(id, positive, categories, tiers);
+        return new Modifier(id, positive, categories, Rarity.fromId(yaml.getString("rarity")), tiers);
     }
 
     private Map<Attribute, Double> parseAttributes(String id, ConfigurationSection section) {

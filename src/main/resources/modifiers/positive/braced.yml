@@ -1,6 +1,7 @@
 # Harder to knock back with the bow in hand.
 positive: true
 categories: [bow]
+rarity: common
 tiers:
   1:
     name: "<gray>Balanced</gray>"

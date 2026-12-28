@@ -1,15 +1,16 @@
 # Light in the hand: the holder walks faster.
 positive: true
 categories: [tool]
+rarity: uncommon
 tiers:
   1:
     name: "<gray>Light</gray>"
     attributes:
-      movement_speed: 0.004
+      movement_speed: 0.005
   2:
     name: "<white>Fleet</white>"
     attributes:
-      movement_speed: 0.008
+      movement_speed: 0.009
   3:
     name: "<aqua>Windborne</aqua>"
     attributes:
