@@ -1,0 +1,21 @@
+# Stands its ground.
+positive: true
+categories: [spear]
+rarity: common
+tiers:
+  1:
+    name: "<gray>Planted</gray>"
+    attributes:
+      knockback_resistance: 0.08
+  2:
+    name: "<white>Bulwark</white>"
+    attributes:
+      knockback_resistance: 0.15
+  3:
+    name: "<aqua>Phalanx</aqua>"
+    attributes:
+      knockback_resistance: 0.23
+  4:
+    name: "<gold>Immovable</gold>"
+    attributes:
+      knockback_resistance: 0.3

@@ -1,6 +1,6 @@
 # Modifiers
 
-Weapon/tool/armor/bow modifiers are data, not code. They live as one YAML file per modifier under
+Weapon/spear/tool/armor/bow modifiers are data, not code. They live as one YAML file per modifier under
 two directories in the plugin data folder:
 
 ```
@@ -20,7 +20,7 @@ with a **proxy name** (the prefix shown on the item) and attribute deltas.
 ```yaml
 # modifiers/positive/keen.yml
 positive: true                 # optional; defaults to the directory (positive/ vs negative/)
-categories: [weapon]           # weapon | tool | armor | bow (one or more)
+categories: [weapon]           # weapon | spear | tool | armor | bow (one or more)
 rarity: uncommon               # common | uncommon | rare; common when missing
 tiers:
   1: { name: "<gray>Sharp</gray>",     attributes: { attack_damage: 0.6 } }
@@ -33,8 +33,12 @@ tiers:
 - **attributes** — keys are vanilla attribute ids (the part after `minecraft:`), e.g.
   `attack_damage`, `attack_speed`, `armor`, `armor_toughness`, `max_health`, `knockback_resistance`,
   `movement_speed`. Values are added (`ADD_NUMBER`) and applied in the slot implied by the category
-  (main hand for weapon/tool/bow, the piece's own slot for armor). The slot is part of the modifier's key, so
+  (main hand for weapon/spear/tool/bow, the piece's own slot for armor). The slot is part of the modifier's key, so
   the bonuses of four armor pieces add up: balance armor numbers for a full set. Unknown keys are logged and skipped.
+- **spear** — for `categories: [spear]` only. The game reads a spear's reach and charge from the item, so attributes don't
+  change them: `reach` adds blocks to jabs and charges, `charge` is the share of extra charge damage (0.1 is 10%), `ready` is
+  how many ticks sooner a lowered spear can hit. The item's lore names these. The spear's own numbers are kept in its PDC
+  (`spear_base`), so another forge starts from them ([`SpearWork`](../src/main/java/com/ucucraft/skills/smithing/SpearWork.java)).
 - Negative modifiers use the same schema with negative amounts (place them in `negative/`).
 
 Tiers need not start at 1 or be contiguous, but rolls only ever pick tiers a modifier actually
@@ -48,6 +52,7 @@ A forge picks among the modifiers for the gear by weight: `smithing.rarity-weigh
 | Gear | Common | Uncommon | Rare |
 |---|---|---|---|
 | Weapon | cleaving, crushing | keen, frenzied | brutal, lunging |
+| Spear | phalanx, vanguard | pointed, darting, poised | long-shaft, jousting |
 | Tool | swift-digging, tidal | precise, light-haft | far-reach |
 | Armor | feathered, heatproof, seaworthy, silent | reinforced, steadfast | warding, swift-stride |
 | Bow | braced, stalking | hawkeye | rapid |

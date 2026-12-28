@@ -8,6 +8,7 @@ import java.util.Locale;
 /** What a piece of gear is, and which equipment slots its modifiers apply in. */
 public enum GearType {
     WEAPON(EquipmentSlotGroup.MAINHAND),
+    SPEAR(EquipmentSlotGroup.MAINHAND),
     TOOL(EquipmentSlotGroup.MAINHAND),
     ARMOR(EquipmentSlotGroup.ARMOR),
     BOW(EquipmentSlotGroup.MAINHAND);
@@ -34,6 +35,9 @@ public enum GearType {
         if (name.endsWith("_SWORD") || name.equals("TRIDENT") || name.endsWith("_AXE")) {
             // Axes double as weapons; treated as weapons so damage modifiers make sense.
             return name.endsWith("_AXE") ? TOOL : WEAPON;
+        }
+        if (name.endsWith("_SPEAR")) {
+            return SPEAR;
         }
         if (name.endsWith("_PICKAXE") || name.endsWith("_SHOVEL") || name.endsWith("_HOE")) {
             return TOOL;

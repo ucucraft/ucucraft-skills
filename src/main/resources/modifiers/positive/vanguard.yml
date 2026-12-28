@@ -1,0 +1,21 @@
+# The holder walks faster, and a charge gains from the speed.
+positive: true
+categories: [spear]
+rarity: common
+tiers:
+  1:
+    name: "<gray>Marching</gray>"
+    attributes:
+      movement_speed: 0.003
+  2:
+    name: "<white>Outrider</white>"
+    attributes:
+      movement_speed: 0.005
+  3:
+    name: "<aqua>Vanguard</aqua>"
+    attributes:
+      movement_speed: 0.007
+  4:
+    name: "<gold>Windborne</gold>"
+    attributes:
+      movement_speed: 0.01

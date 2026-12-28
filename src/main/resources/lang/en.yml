@@ -88,6 +88,10 @@ smithing:
   # Lore line shown on modified gear. <name> = proxy name, <tier> = star rating.
   modifier-lore: "<gray><name> <dark_gray><tier>"
   maker-lore: "<dark_gray>Forged by <white><player>"
+  # Forged spears: what the item's own tooltip does not list.
+  spear-reach: "<dark_green>+<value> blocks of reach"
+  spear-charge: "<dark_green>+<value>% charge damage"
+  spear-ready: "<dark_green>Charge ready <value> s sooner"
 
 # Hunter bow/crossbow crafting and reforging.
 hunter:

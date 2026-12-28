@@ -1,0 +1,21 @@
+# A lowered spear can hit sooner. ready is in ticks; an iron spear takes 12.
+positive: true
+categories: [spear]
+rarity: uncommon
+tiers:
+  1:
+    name: "<gray>Ready</gray>"
+    spear:
+      ready: 2
+  2:
+    name: "<white>Poised</white>"
+    spear:
+      ready: 3
+  3:
+    name: "<aqua>Vigilant</aqua>"
+    spear:
+      ready: 4
+  4:
+    name: "<gold>Unerring</gold>"
+    spear:
+      ready: 5

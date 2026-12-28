@@ -6,6 +6,7 @@ import java.io.File;
 import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -24,10 +25,12 @@ class ModifierFilesTest {
             assertEquals(yaml.getString("rarity"), Rarity.fromId(yaml.getString("rarity")).id());
             for (int star = 1; star <= 4; star++) {
                 assertTrue(yaml.isString("tiers." + star + ".name"), file + " " + star);
-                assertFalse(yaml.getConfigurationSection("tiers." + star + ".attributes").getKeys(false).isEmpty(), file + " " + star);
+                var tier = yaml.getConfigurationSection("tiers." + star);
+                assertTrue(tier.isConfigurationSection("attributes") || tier.isConfigurationSection("spear"), file + " " + star);
+                if (tier.isConfigurationSection("spear")) assertEquals(List.of("spear"), yaml.getStringList("categories"), file.getName());
             }
             for (String type : yaml.getStringList("categories")) choices.merge(GearType.fromId(type), 1, Integer::sum);
         }
-        assertEquals(Map.of(GearType.WEAPON, 6, GearType.TOOL, 5, GearType.ARMOR, 8, GearType.BOW, 4), choices);
+        assertEquals(Map.of(GearType.WEAPON, 6, GearType.SPEAR, 7, GearType.TOOL, 5, GearType.ARMOR, 8, GearType.BOW, 4), choices);
     }
 }

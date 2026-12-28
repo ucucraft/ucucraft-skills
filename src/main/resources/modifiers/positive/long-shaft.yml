@@ -1,0 +1,21 @@
+# Jabs and charges reach further, in blocks.
+positive: true
+categories: [spear]
+rarity: rare
+tiers:
+  1:
+    name: "<gray>Drawn-out</gray>"
+    spear:
+      reach: 0.25
+  2:
+    name: "<white>Long-shafted</white>"
+    spear:
+      reach: 0.4
+  3:
+    name: "<aqua>Towering</aqua>"
+    spear:
+      reach: 0.55
+  4:
+    name: "<gold>Skewering</gold>"
+    spear:
+      reach: 0.75

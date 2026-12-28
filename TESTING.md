@@ -8,6 +8,13 @@ No known bugs.
 
 ## To test
 
+### Forged spears
+
+**Kind:** Needs testing · **Environment:** a real client, a blacksmith, a horse
+
+- [ ] Forging a spear at an anvil gives one of its seven modifiers, with the effect in the lore
+- [ ] Long-shaft hits from further away and Jousting hits harder on foot, on a horse and gliding
+
 ### Classes: scrolls, levels and XP · #2
 
 **Kind:** Needs testing · **Environment:** scratch Paper 26.4 server, real client

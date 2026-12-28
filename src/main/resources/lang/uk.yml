@@ -87,6 +87,10 @@ smithing:
   # Рядок опису на модифікованому спорядженні. <name> = назва, <tier> = зірки.
   modifier-lore: "<gray><name> <dark_gray><tier>"
   maker-lore: "<dark_gray>Майстер: <white><player>"
+  # Ковані списи: те, чого гра сама не пише в описі предмета.
+  spear-reach: "<dark_green>+<value> блока дальності"
+  spear-charge: "<dark_green>+<value>% шкоди з розгону"
+  spear-ready: "<dark_green>Готовий до удару з розгону на <value> с раніше"
 
 # Крафт і перековка луків/арбалетів мисливцем.
 hunter:

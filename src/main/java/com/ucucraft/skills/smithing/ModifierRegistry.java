@@ -47,6 +47,13 @@ public final class ModifierRegistry {
             "modifiers/positive/silent.yml",
             "modifiers/positive/stalking.yml",
             "modifiers/positive/braced.yml",
+            "modifiers/positive/pointed.yml",
+            "modifiers/positive/darting.yml",
+            "modifiers/positive/poised.yml",
+            "modifiers/positive/long-shaft.yml",
+            "modifiers/positive/jousting.yml",
+            "modifiers/positive/phalanx.yml",
+            "modifiers/positive/vanguard.yml",
             "modifiers/negative/dull.yml",
             "modifiers/negative/brittle.yml",
             "modifiers/negative/heavy.yml",
@@ -175,7 +182,8 @@ public final class ModifierRegistry {
             }
             tiers.put(tier, new ModifierTier(tier,
                     s.getString("name", id),
-                    parseAttributes(id, s.getConfigurationSection("attributes"))));
+                    parseAttributes(id, s.getConfigurationSection("attributes")),
+                    new SpearWork(s.getDouble("spear.reach"), s.getDouble("spear.charge"), s.getInt("spear.ready"))));
         }
         if (tiers.isEmpty()) {
             plugin.getLogger().warning("Modifier '" + id + "' defines no valid tiers, skipping.");

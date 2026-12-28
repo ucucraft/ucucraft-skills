@@ -1,0 +1,21 @@
+# Jabs harder. A charge takes nothing from attack damage; see jousting.
+positive: true
+categories: [spear]
+rarity: uncommon
+tiers:
+  1:
+    name: "<gray>Honed</gray>"
+    attributes:
+      attack_damage: 0.5
+  2:
+    name: "<white>Pointed</white>"
+    attributes:
+      attack_damage: 0.9
+  3:
+    name: "<aqua>Piercing</aqua>"
+    attributes:
+      attack_damage: 1.3
+  4:
+    name: "<gold>Heartseeker</gold>"
+    attributes:
+      attack_damage: 1.7

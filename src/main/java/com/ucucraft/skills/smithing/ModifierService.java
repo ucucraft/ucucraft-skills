@@ -16,6 +16,7 @@ import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.Plugin;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,6 +31,7 @@ public final class ModifierService {
     private final NamespacedKey debuffKey;
     private final NamespacedKey rerollKey;
     private final NamespacedKey makerKey;
+    private final NamespacedKey spearKey;
 
     public ModifierService(Plugin plugin, LangManager lang) {
         this.plugin = plugin;
@@ -39,6 +41,7 @@ public final class ModifierService {
         this.debuffKey = new NamespacedKey(plugin, "modifier_debuff");
         this.rerollKey = new NamespacedKey(plugin, "reroll_count");
         this.makerKey = new NamespacedKey(plugin, "maker");
+        this.spearKey = new NamespacedKey(plugin, "spear_base");
     }
 
     /** Applies (or replaces) a modifier on the item, updating attributes, name and lore, signed by its maker. */
@@ -62,17 +65,48 @@ public final class ModifierService {
 
         Component proxy = lang.parse(data.name(), Map.of()).decoration(TextDecoration.ITALIC, false);
         meta.displayName(proxy.append(Component.text(" "))
-                .append(Component.translatable(item.getType()))
+                .append(meta.hasItemName() ? meta.itemName() : Component.translatable(item.getType()))
                 .decoration(TextDecoration.ITALIC, false));
         pdc.set(makerKey, PersistentDataType.STRING, maker.getUniqueId() + " " + maker.getName());
-        meta.lore(List.of(lang.component("smithing.modifier-lore", Map.of(
-                "name", data.name(),
-                "tier", stars(tier, modifier.maxTier())))
-                .decoration(TextDecoration.ITALIC, false),
-                lang.component("smithing.maker-lore", Map.of("player", maker.getName()))
-                        .decoration(TextDecoration.ITALIC, false)));
+        List<Component> lore = new ArrayList<>();
+        lore.add(lang.component("smithing.modifier-lore", Map.of("name", data.name(), "tier", stars(tier, modifier.maxTier()))));
+        lore.addAll(effects(data.spear()));
+        lore.add(lang.component("smithing.maker-lore", Map.of("player", maker.getName())));
+        meta.lore(lore.stream().map(line -> line.decoration(TextDecoration.ITALIC, false)).toList());
 
         item.setItemMeta(meta);
+        work(item, data.spear());
+    }
+
+    /** The changes of a spear that its tooltip doesn't list by itself, one line each. */
+    private List<Component> effects(SpearWork work) {
+        List<Component> lines = new ArrayList<>();
+        if (work.reach() != 0) lines.add(lang.component("smithing.spear-reach", Map.of("value", number(work.reach()))));
+        if (work.charge() != 0) lines.add(lang.component("smithing.spear-charge", Map.of("value", number(work.charge() * 100))));
+        if (work.ready() != 0) lines.add(lang.component("smithing.spear-ready", Map.of("value", number(work.ready() / 20.0))));
+        return lines;
+    }
+
+    private static String number(double value) {
+        return new java.math.BigDecimal(value).setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
+    }
+
+    /** Sets a spear's own numbers to its first ones plus the work. Returns whether anything changed. */
+    private boolean work(ItemStack item, SpearWork work) {
+        SpearWork.Base now = SpearWork.Base.of(item);
+        if (now == null) return false;
+        String kept = read(item, spearKey, PersistentDataType.STRING);
+        if (kept == null && work.equals(SpearWork.NONE)) return false;
+        SpearWork.Base base = kept == null ? now : SpearWork.Base.parse(kept);
+        SpearWork.Base next = base.with(work);
+        if (kept == null) {
+            ItemMeta meta = item.getItemMeta();
+            meta.getPersistentDataContainer().set(spearKey, PersistentDataType.STRING, base.text());
+            item.setItemMeta(meta);
+        }
+        if (next.equals(now)) return false;
+        next.write(item);
+        return true;
     }
 
     /**
@@ -85,13 +119,14 @@ public final class ModifierService {
         if (data == null) {
             return false;
         }
+        boolean reworked = work(item, data.spear());
         ItemMeta meta = item.getItemMeta();
         Map<Attribute, AttributeModifier> now = new HashMap<>();
         for (Map.Entry<Attribute, AttributeModifier> e : ourAttributes(meta)) {
             now.put(e.getKey(), e.getValue());
         }
         if (now.equals(attributes(data, GearType.slotOf(item.getType())))) {
-            return false;
+            return reworked;
         }
         if (!item.isDataOverridden(DataComponentTypes.ATTRIBUTE_MODIFIERS)) {
             meta.setAttributeModifiers(item.getType().getDefaultAttributeModifiers());
@@ -130,6 +165,7 @@ public final class ModifierService {
         meta.displayName(null);
         meta.lore(null);
         item.setItemMeta(meta);
+        work(item, SpearWork.NONE);
     }
 
     public boolean hasModifier(ItemStack item) {

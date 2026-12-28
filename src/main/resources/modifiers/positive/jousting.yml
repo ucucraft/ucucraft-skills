@@ -1,0 +1,21 @@
+# Charges hit harder. charge is a share of the damage the spear deals for its speed: 0.1 is 10% more.
+positive: true
+categories: [spear]
+rarity: rare
+tiers:
+  1:
+    name: "<gray>Rushing</gray>"
+    spear:
+      charge: 0.08
+  2:
+    name: "<white>Jousting</white>"
+    spear:
+      charge: 0.13
+  3:
+    name: "<aqua>Thundering</aqua>"
+    spear:
+      charge: 0.18
+  4:
+    name: "<gold>Cataclysmic</gold>"
+    spear:
+      charge: 0.24
