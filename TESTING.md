@@ -19,6 +19,7 @@ No known bugs.
 
 **Kind:** Needs testing · **Environment:** scratch Paper 26.4 server, real client
 
+- [ ] Right-clicking a bed, chest, door or crafting table with a scroll in either hand uses the block and keeps the scroll, sneaking too
 - [ ] A class scroll assigns the class; `/skills class` shows class, level and XP; `/skills class remove` forgets it
 - [ ] `/skills set`, `/skills addxp` and `/skills reload` as admin
 - [ ] The action bar shares space with the Weather season line

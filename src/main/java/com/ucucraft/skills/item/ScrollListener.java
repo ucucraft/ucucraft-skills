@@ -4,7 +4,9 @@ import com.ucucraft.skills.classes.ClassManager;
 import com.ucucraft.skills.classes.SkillClass;
 import com.ucucraft.skills.classes.SkillClassRegistry;
 import com.ucucraft.skills.lang.LangManager;
+import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
+import org.bukkit.event.Event;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
@@ -13,7 +15,7 @@ import org.bukkit.inventory.ItemStack;
 
 import java.util.Map;
 
-/** Right-clicking a scroll grants its class and consumes one item. */
+/** Right-clicking a scroll grants its class and consumes one item. Clicks on beds, chests, doors and the like leave it alone. */
 public final class ScrollListener implements Listener {
 
     private final ScrollItem scroll;
@@ -38,6 +40,11 @@ public final class ScrollListener implements Listener {
         if (classId == null) {
             return;
         }
+        if (event.getAction() == Action.RIGHT_CLICK_BLOCK && opens(event.getClickedBlock())) {
+            // The player means the block, sneaking or not: the scroll stays, so nobody loses a class by accident.
+            event.setUseItemInHand(Event.Result.DENY);
+            return;
+        }
         event.setCancelled(true);
         Player player = event.getPlayer();
 
@@ -52,5 +59,11 @@ public final class ScrollListener implements Listener {
         lang.send(player, "scroll.used", Map.of("class", name));
         lang.send(player, "class.assigned", Map.of("class", name));
         item.setAmount(item.getAmount() - 1);
+    }
+
+    /** Blocks that do something when right-clicked. */
+    @SuppressWarnings("deprecation")
+    private static boolean opens(Block block) {
+        return block != null && block.getType().isInteractable();
     }
 }
