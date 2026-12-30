@@ -10,7 +10,7 @@ Every vanilla enchantment except the curses has a template: one of the 18 vanill
 
 ## The trim table
 
-Sneak and use an enchanting table with an empty main hand. The menu shows your inventory: choose the gear on the left and a template on the right, check the preview, then click it. Each click uses one template and some XP levels.
+Sneak and use an enchanting table with an empty main hand. It opens the smithing table's screen, titled Ench Table, where only trims work: click the gear and a template in your inventory, check the preview on the right, then click it. Each click uses one template and some XP levels.
 
 **Trim points.** Each template adds points to its enchantment on that item. The amount comes from the applying Runesmith's class level (`enchanting.trim-points`):
 
@@ -46,7 +46,7 @@ Node ids are kept from the carving era so learned trees stay valid.
 | Trims (`runes`) | 1 | The trim table on armour. Plain right-click an old carved item to read its rune |
 | Gear Trims (`gear-runes`) | 2 | The trim table on weapons, tools and bows |
 | Resonance (`resonance`) | 4 | Trimmed gear sometimes acts one level higher, see below |
-| Copy Templates (`copy-templates`) | 2 | Sneak-right-click a single template to copy it, see below |
+| Copy Templates (`copy-templates`) | 2 | A template, 3 emeralds, a diamond and a trim material in a crafting table make a copy, see below |
 | Thrifty Hands (`move-runes`) | 3 | `spare-template` 0.25: a quarter of trims leave the template unused |
 | Strip Curses (`strip-curses`) | 3 | Sneak-right-click an item to remove Binding and Vanishing |
 | Practised Hand (`upgrade-runes`) | 4 | `trim-xp-discount` 0.5: the trim table costs half the XP |
@@ -56,7 +56,7 @@ Class XP (`xp.runesmith`): 10 per level the trim table adds, 20 per template cop
 
 ### Template duplication has a budget
 
-Duplication costs `runes.duplication.cost` plus one trim material from anywhere in the inventory, and only works on a single template (split the stack first). The **first** copy of a template stamps a budget on it from `runes.duplication.max-copies` by that material's tier (copper 5 … netherite 1), plus Runeweaver's extra copy. Every later copy of the same template spends that budget, whatever material is used, and the template is refused at 0. A copy is flagged and can never be copied itself, so the budget is the only lever.
+Copying is a craft: a single template (split the stack first), `runes.duplication.cost` and one trim material in any order. Each click makes one copy and the original stays in the grid. Crafters can't do it. The **first** copy of a template stamps a budget on it from `runes.duplication.max-copies` by that material's tier (copper 5 … netherite 1), plus Runeweaver's extra copy. Every later copy of the same template spends that budget, whatever material is used, and the template is refused at 0. A copy is flagged and can never be copied itself, so the budget is the only lever.
 
 ### Resonance's scope
 

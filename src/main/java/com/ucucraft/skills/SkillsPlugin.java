@@ -31,6 +31,7 @@ import com.ucucraft.skills.hunter.HunterSteadyAim;
 import com.ucucraft.skills.runes.EnchantmentGate;
 import com.ucucraft.skills.runes.ResonanceService;
 import com.ucucraft.skills.runes.RuneRegistry;
+import com.ucucraft.skills.runes.TemplateCopy;
 import com.ucucraft.skills.runes.RuneRoller;
 import com.ucucraft.skills.runes.RuneService;
 import com.ucucraft.skills.runes.RunesmithManager;
@@ -60,6 +61,7 @@ public final class SkillsPlugin extends JavaPlugin {
     private ModifierRegistry modifierRegistry;
     private com.ucucraft.skills.smithing.ModifierRefresh modifierRefresh;
     private RuneRegistry runeRegistry;
+    private TemplateCopy templateCopy;
     private TrimTable trimTable;
     private com.ucucraft.skills.menu.ClassMenu classMenu;
 
@@ -167,8 +169,11 @@ public final class SkillsPlugin extends JavaPlugin {
         EnchantmentGate enchantmentGate = new EnchantmentGate(configManager, runeRegistry, runeService, classManager);
         trimTable = new TrimTable(runeRegistry, enchantmentGate, lang, configManager, classManager);
         getServer().getPluginManager().registerEvents(trimTable, this);
-        RunesmithManager runesmithManager = new RunesmithManager(this, lang, configManager, classManager,
-                runeRegistry, runeRoller, runeService, modifierService);
+        RunesmithManager runesmithManager = new RunesmithManager(lang, configManager, classManager,
+                runeRegistry, runeService, modifierService);
+        templateCopy = new TemplateCopy(this, lang, configManager, classManager, runeRegistry, runeRoller);
+        templateCopy.register();
+        getServer().getPluginManager().registerEvents(templateCopy, this);
         ResonanceService resonanceService = new ResonanceService(configManager, lang, classManager,
                 runeService, runeRegistry, enchantmentGate);
 
@@ -192,7 +197,7 @@ public final class SkillsPlugin extends JavaPlugin {
             try {
                 getServer().getPluginManager().registerEvents(new com.ucucraft.skills.runes.ShimmerReclaim(
                         configManager, lang, classManager, runeRegistry, runeService, enchantmentGate,
-                        runesmithManager), this);
+                        templateCopy), this);
                 getServer().getPluginManager().registerEvents(new com.ucucraft.skills.item.ShimmerScrolls(
                         configManager, classRegistry, scrollItem), this);
             } catch (NoClassDefFoundError oldItems) {
@@ -202,7 +207,7 @@ public final class SkillsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(
                 new ScrollListener(scrollItem, classManager, classRegistry, lang), this);
         getServer().getPluginManager().registerEvents(
-                new com.ucucraft.skills.item.ItemLooks(scrollItem, classRegistry, runeRegistry), this);
+                new com.ucucraft.skills.item.ItemLooks(this, scrollItem, classRegistry, runeRegistry), this);
 
         DamageMeter damageMeter = new DamageMeter(this, lang);
         getServer().getPluginManager().registerEvents(damageMeter, this);
@@ -218,6 +223,7 @@ public final class SkillsPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         if (trimTable != null) trimTable.closeViews();
+        if (templateCopy != null) templateCopy.unregister();
         if (classMenu != null) classMenu.closeAll(getServer().getOnlinePlayers());
         if (classManager != null) {
             classManager.saveAll();
@@ -232,5 +238,6 @@ public final class SkillsPlugin extends JavaPlugin {
         modifierRegistry.load();
         getServer().getOnlinePlayers().forEach(modifierRefresh::refresh);
         runeRegistry.load();
+        templateCopy.register();
     }
 }

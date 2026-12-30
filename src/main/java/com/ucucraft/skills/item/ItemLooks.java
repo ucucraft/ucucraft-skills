@@ -2,8 +2,14 @@ package com.ucucraft.skills.item;
 
 import com.ucucraft.skills.classes.SkillClassRegistry;
 import com.ucucraft.skills.runes.RuneRegistry;
+import io.papermc.paper.event.player.PlayerInventorySlotChangeEvent;
+import org.bukkit.Bukkit;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Tag;
+import org.bukkit.entity.Entity;
+import org.bukkit.entity.Item;
+import org.bukkit.entity.ItemFrame;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -11,8 +17,14 @@ import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.entity.ItemSpawnEvent;
 import org.bukkit.event.inventory.InventoryOpenEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.event.world.EntitiesLoadEvent;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.BundleMeta;
+import org.bukkit.plugin.Plugin;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Class scrolls and paper templates come from mobs, war bands, pirate chests, fishing and loot chests, each making its
@@ -20,11 +32,13 @@ import org.bukkit.inventory.ItemStack;
  */
 public final class ItemLooks implements Listener {
 
+    private final Plugin plugin;
     private final ScrollItem scroll;
     private final SkillClassRegistry classes;
     private final RuneRegistry runes;
 
-    public ItemLooks(ScrollItem scroll, SkillClassRegistry classes, RuneRegistry runes) {
+    public ItemLooks(Plugin plugin, ScrollItem scroll, SkillClassRegistry classes, RuneRegistry runes) {
+        this.plugin = plugin;
         this.scroll = scroll;
         this.classes = classes;
         this.runes = runes;
@@ -55,6 +69,32 @@ public final class ItemLooks implements Listener {
         dress(event.getPlayer().getInventory());
     }
 
+    /** Whatever else puts one in a player's inventory: commands, fishing, other plugins. */
+    @EventHandler
+    public void onSlot(PlayerInventorySlotChangeEvent event) {
+        if (!dress(event.getNewItemStack().clone())) return;
+        var player = event.getPlayer();
+        int slot = event.getSlot();
+        Bukkit.getScheduler().runTask(plugin, () -> {
+            ItemStack item = player.getInventory().getItem(slot);
+            if (dress(item)) player.getInventory().setItem(slot, item);
+        });
+    }
+
+    /** Item frames, and items that lay on the ground before the sprite existed. */
+    @EventHandler
+    public void onEntities(EntitiesLoadEvent event) {
+        for (Entity entity : event.getEntities()) {
+            if (entity instanceof ItemFrame frame) {
+                ItemStack item = frame.getItem();
+                if (dress(item)) frame.setItem(item, false);
+            } else if (entity instanceof Item dropped) {
+                ItemStack item = dropped.getItemStack();
+                if (dress(item)) dropped.setItemStack(item);
+            }
+        }
+    }
+
     private void dress(Inventory inventory) {
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             ItemStack item = inventory.getItem(slot);
@@ -62,14 +102,30 @@ public final class ItemLooks implements Listener {
         }
     }
 
-    /** Sets the sprite of a scroll or paper template that has none. True if the item changed. */
+    /** Sets the sprite of a scroll or paper template that has none, also inside a bundle. True if the item changed. */
     private boolean dress(ItemStack item) {
+        if (item != null && item.hasItemMeta() && Tag.ITEMS_BUNDLES.isTagged(item.getType())) return dressBundle(item);
         if (item == null || item.getType() != Material.PAPER || !item.hasItemMeta() || item.getItemMeta().hasItemModel()) return false;
         String classId = scroll.classOf(item);
         NamespacedKey model = classId == null ? runes.templateModel(item)
                 : classes.get(classId) == null ? null : scroll.modelOf(classId);
         if (model == null) return false;
         item.editMeta(meta -> meta.setItemModel(model));
+        return true;
+    }
+
+    private boolean dressBundle(ItemStack bundle) {
+        if (!(bundle.getItemMeta() instanceof BundleMeta meta) || !meta.hasItems()) return false;
+        List<ItemStack> inside = new ArrayList<>();
+        boolean changed = false;
+        for (ItemStack item : meta.getItems()) {
+            ItemStack copy = item.clone();
+            changed |= dress(copy);
+            inside.add(copy);
+        }
+        if (!changed) return false;
+        meta.setItems(inside);
+        bundle.setItemMeta(meta);
         return true;
     }
 }

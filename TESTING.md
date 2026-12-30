@@ -69,6 +69,8 @@ Checked with bots on a scratch server on 2026-12-25: someone without a class and
 
 - [ ] Templates stack: Sharpness III takes 3 templates from a level 1 Runesmith, 2 from level 3, 1 from level 5, and the menu preview shows the trim points before and after
 - [ ] Caps hold: Sharpness, Power and the Protections stop at III, Efficiency at IV, Fortune and Looting at II; the preview says when the item is at its maximum
+- [ ] The trim table is the smithing screen titled Ench Table: clicking gear and a template in the inventory fills the slots, the armour stand shows the armour, vanilla smithing does nothing there, and a real smithing table works as before
+- [ ] Copying is a craft: with copper a template gives 5 copies and with a diamond 1; the original stays in the grid, a copy, a stack or a player without the skill gets no result and the action bar says why; shift-click works and nothing is lost with a full inventory
 - [ ] Conflicts follow vanilla: Fire Protection on a Protection chestplate, or Smite on a Sharpness sword, is refused with the conflicting enchantment named
 - [ ] Weapons and tools need Gear Trims; Mending, Silk Touch and Infinity need a level 4 Runesmith
 - [ ] Each level added costs 2 XP levels, half with Practised Hand; Thrifty Hands keeps the template about a quarter of the time

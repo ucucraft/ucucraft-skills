@@ -153,12 +153,6 @@ runes:
     wild: "Wild"
     bolt: "Bolt"
     flow: "Flow"
-  duplicate-need-materials: "<red>You need <yellow><cost></yellow> to duplicate this template."
-  duplicate-need-material: "<red>You need a trim material (copper through netherite) somewhere in your inventory to duplicate this template."
-  duplicate-need-single: "<red>Hold exactly one template to duplicate it — split the stack first."
-  duplicate-is-copy: "<red>This template is already a copy — it can't be duplicated again."
-  duplicate-exhausted: "<red>This template has already been copied as many times as it allows."
-  duplicate-done: "<green>You duplicate the template. <yellow><remaining></yellow> <green>copies left in this one."
   strip-done: "<green>The curse lifts."
   read-header: "<gradient:#8e6bd6:#43c6e0>-- Rune --</gradient>"
   read-line: "<yellow><rune></yellow> <gray>level <yellow><roman></yellow> <gray>| modifier <yellow><modifier></yellow> <gray>| rerolls <yellow><rerolls></yellow>"
@@ -196,10 +190,8 @@ minigame:
 trim-table:
   anvil-hint: "You can rename an item here. A Runesmith can combine two inputs."
   hint: "For trim enchanting, sneak and use this table with an empty main hand."
-  title: "Trim enchanting"
-  gear: "Left · Select gear from your inventory"
-  trim: "Right · Select a trim template"
-  choose: "Select gear and a template below"
+  window: "Ench Table"
+  cost: "<cost> XP levels"
   unavailable: "This template doesn't fit this item"
   conflict: "Conflicts with <existing> on this item"
   needs-level: "Needs a level <level> Runesmith"
@@ -210,6 +202,14 @@ trim-table:
   low-xp: "You need more XP levels for this enchantment."
   applied: "<enchantment> <roman> applied."
   spared: "<enchantment> <roman> applied, and the template survived."
+
+template-copy:
+  how: "Copy a template in a crafting table: the template, 3 emeralds, a diamond and a trim material."
+  left: "Copies left in this template after this one: <remaining>"
+  needs-skill: "Copying templates needs the Runesmith skill <node>."
+  need-single: "Put in a single template, not a stack."
+  is-copy: "This template is a copy and can't be copied again."
+  exhausted: "This template has no copies left."
 
 menu:
   title: "Classes"
@@ -441,7 +441,7 @@ tree:
       desc: "Trimmed gear sometimes acts one level higher"
     copy-templates:
       name: "Copy Templates"
-      desc: "Copy any template"
+      desc: "Copy any template in a crafting table"
     move-runes:
       name: "Thrifty Hands"
       desc: "A trim leaves its template unused 25% of the time"

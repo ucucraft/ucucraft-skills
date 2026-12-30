@@ -36,13 +36,15 @@ import java.util.concurrent.ThreadLocalRandom;
 /**
  * The trim table: the only way to put Runesmith templates on gear. Each template adds trim points
  * to its enchantment ({@link TrimPoints}); every whole point is one level, up to the trim cap.
- * Templates stack, and vanilla's item and conflict rules apply. The menu previews two player
- * inventory slots, so the originals stay in the player's inventory through disconnects and reloads.
+ * Templates stack, and vanilla's item and conflict rules apply. The menu is the smithing table's
+ * screen, but not a smithing table: no smithing recipe works in it. It previews two player inventory slots, so the originals stay in the player's inventory through disconnects and reloads.
  */
 public final class TrimTable implements Listener {
-    private static final int LEFT = 10;
-    private static final int RESULT = 13;
-    private static final int RIGHT = 16;
+    // The smithing screen's slots.
+    private static final int TEMPLATE = 0;
+    private static final int GEAR = 1;
+    private static final int COST = 2;
+    private static final int RESULT = 3;
     private final RuneRegistry registry;
     private final EnchantmentGate gate;
     private final LangManager lang;
@@ -76,7 +78,7 @@ public final class TrimTable implements Listener {
 
         Session(Location table) {
             this.table = table;
-            view = Bukkit.createInventory(this, 27, lang.component("trim-table.title"));
+            view = Bukkit.createInventory(this, InventoryType.SMITHING, lang.component("trim-table.window"));
         }
 
         @Override
@@ -118,7 +120,7 @@ public final class TrimTable implements Listener {
         boolean denied = event.isCancelled();
         event.setCancelled(true);
         if (denied || !(event.getWhoClicked() instanceof Player player)
-                || (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT)) return;
+                || (event.getClick() != ClickType.LEFT && event.getClick() != ClickType.RIGHT && !event.getClick().isShiftClick())) return;
         if (!gate.enchanter(player) || !player.getWorld().equals(s.table.getWorld()) || player.getLocation().distanceSquared(s.table) > 64
                 || s.table.getBlock().getType() != Material.ENCHANTING_TABLE) {
             player.closeInventory();
@@ -129,8 +131,8 @@ public final class TrimTable implements Listener {
             if (selected == null || selected.getType().isAir()) return;
             if (registry.tableEnchantment(selected) != null) s.trimSlot = event.getSlot();
             else s.gearSlot = event.getSlot();
-        } else if (event.getRawSlot() == LEFT) s.gearSlot = -1;
-        else if (event.getRawSlot() == RIGHT) s.trimSlot = -1;
+        } else if (event.getRawSlot() == GEAR) s.gearSlot = -1;
+        else if (event.getRawSlot() == TEMPLATE) s.trimSlot = -1;
         else if (event.getRawSlot() == RESULT) apply(s, player);
         render(s, player);
     }
@@ -142,11 +144,12 @@ public final class TrimTable implements Listener {
     private void render(Session s, Player player) {
         ItemStack gear = selected(player, s.gearSlot);
         ItemStack trim = selected(player, s.trimSlot);
-        s.view.setItem(LEFT, gear == null ? button(Material.IRON_SWORD, lang.component("trim-table.gear")) : gear.clone());
-        s.view.setItem(RIGHT, trim == null ? button(Material.PAPER, lang.component("trim-table.trim")) : trim.clone());
+        s.view.setItem(GEAR, gear == null ? null : gear.clone());
+        s.view.setItem(TEMPLATE, trim == null ? null : trim.clone());
         s.quotedGear = null;
         s.quote = null;
-        ItemStack preview = button(Material.BOOK, lang.component("trim-table.choose"));
+        ItemStack preview = null;
+        ItemStack cost = null;
         if (gear != null && trim != null) {
             Quote quote = quote(player, gear, registry.tableEnchantment(trim));
             if (quote.ok()) {
@@ -154,6 +157,7 @@ public final class TrimTable implements Listener {
                 s.quotedGear = gear.clone();
                 s.quotedTrim = trim.clone();
                 preview = gear.clone();
+                cost = button(Material.EXPERIENCE_BOTTLE, lang.component("trim-table.cost", Map.of("cost", Integer.toString(quote.cost()))));
                 preview.addUnsafeEnchantment(quote.enchant(), quote.to());
                 List<Component> lore = List.of(
                         lang.component("trim-table.confirm", Map.of("cost", Integer.toString(quote.cost()))),
@@ -164,6 +168,7 @@ public final class TrimTable implements Listener {
                 preview.editMeta(meta -> meta.lore(lore));
             } else preview = button(Material.BARRIER, quote.refusal());
         }
+        s.view.setItem(COST, cost);
         s.view.setItem(RESULT, preview);
     }
 

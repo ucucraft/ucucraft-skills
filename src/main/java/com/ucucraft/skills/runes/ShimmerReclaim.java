@@ -35,17 +35,17 @@ public final class ShimmerReclaim implements Listener {
     private final RuneRegistry registry;
     private final RuneService runes;
     private final EnchantmentGate gate;
-    private final RunesmithManager runesmiths;
+    private final TemplateCopy copies;
 
     public ShimmerReclaim(ConfigManager config, LangManager lang, ClassManager classes, RuneRegistry registry,
-                          RuneService runes, EnchantmentGate gate, RunesmithManager runesmiths) {
+                          RuneService runes, EnchantmentGate gate, TemplateCopy copies) {
         this.config = config;
         this.lang = lang;
         this.classes = classes;
         this.registry = registry;
         this.runes = runes;
         this.gate = gate;
-        this.runesmiths = runesmiths;
+        this.copies = copies;
     }
 
     @EventHandler
@@ -69,7 +69,7 @@ public final class ShimmerReclaim implements Listener {
             if (ThreadLocalRandom.current().nextDouble() >= chance) continue;
             ItemStack template = template(pattern);
             if (template == null) continue;
-            runesmiths.markCopy(template);
+            copies.markCopy(template);
             event.getDrops().add(template);
             returned++;
         }

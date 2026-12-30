@@ -575,17 +575,15 @@ runes:
     shaper: fortune
     flow: riptide
     wayfinder: loyalty
-  # Copy Templates: sneak + right-click a single template. "TYPE:amount" or "MATERIAL:amount".
+  # Copy Templates: a craft of one template, this cost and one trim material (at most 9 items). "MATERIAL:amount".
   duplication:
     cost:
       - "EMERALD:3"
       - "DIAMOND:1"
-    # Duplicating also spends a trim material (copper..netherite) from anywhere in the inventory.
-    # Its tier (runes.materials) picks the ONE-TIME copy budget stamped onto that exact template
-    # the first time it's duplicated (higher tier = fewer copies); every later duplication of that
-    # same template spends the budget down by one, whatever material is used then. A resulting
-    # copy is flagged and can never be duplicated itself (no chains), and the source is refused
-    # once its budget hits 0. Runeweaver adds one copy to every new budget.
+    # The trim material laid in the grid (copper..netherite) sets by its tier (runes.materials) how many
+    # copies that template allows, once, at its first copy: higher tier = fewer. Each copy after that
+    # spends one, whatever material is used. The template stays in the grid. A copy is flagged and can
+    # never be copied itself (no chains). Runeweaver adds one copy to every new budget.
     max-copies:
       1: 5
       2: 4
