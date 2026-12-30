@@ -38,8 +38,7 @@ public final class ScrollItem {
         meta.displayName(lang.parse(config.raw().getString("scroll.name", "<class>"),
                 Map.of("class", className)));
 
-        String modelId = config.raw().getString("scroll.item-model", "ucucraft:class_scroll_<class>");
-        NamespacedKey model = modelId.isBlank() ? null : NamespacedKey.fromString(modelId.replace("<class>", classId));
+        NamespacedKey model = modelOf(classId);
         if (model != null) {
             meta.setItemModel(model);
         }
@@ -49,6 +48,12 @@ public final class ScrollItem {
         meta.getPersistentDataContainer().set(classKey, PersistentDataType.STRING, classId);
         item.setItemMeta(meta);
         return item;
+    }
+
+    /** The scroll sprite of a class, or null for plain paper. */
+    public NamespacedKey modelOf(String classId) {
+        String modelId = config.raw().getString("scroll.item-model", "ucucraft:class_scroll_<class>");
+        return modelId.isBlank() ? null : NamespacedKey.fromString(modelId.replace("<class>", classId));
     }
 
     /** Returns the class id stored on the item, or null if it isn't a scroll. */

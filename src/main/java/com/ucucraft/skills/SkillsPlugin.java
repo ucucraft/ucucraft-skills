@@ -201,6 +201,8 @@ public final class SkillsPlugin extends JavaPlugin {
         }
         getServer().getPluginManager().registerEvents(
                 new ScrollListener(scrollItem, classManager, classRegistry, lang), this);
+        getServer().getPluginManager().registerEvents(
+                new com.ucucraft.skills.item.ItemLooks(scrollItem, classRegistry, runeRegistry), this);
 
         DamageMeter damageMeter = new DamageMeter(this, lang);
         getServer().getPluginManager().registerEvents(damageMeter, this);

@@ -115,6 +115,14 @@ public final class RuneRegistry {
         return rune == null ? null : rune.enchantment();
     }
 
+    /** The sprite of a paper template the trim table takes, or null for any other item. */
+    public NamespacedKey templateModel(ItemStack item) {
+        if (item == null || item.getType() != org.bukkit.Material.PAPER || tableEnchantment(item) == null) return null;
+        String id = item.getPersistentDataContainer().get(TABLE_PATTERN, org.bukkit.persistence.PersistentDataType.STRING);
+        // fortune is the old name of mariner.
+        return new NamespacedKey("ucucraft", "template_" + (id.equals("fortune") ? "mariner" : id));
+    }
+
     /** The template the trim table takes for this enchantment: its paper pattern, else its vanilla pattern. */
     String tableTemplateFor(Enchantment enchantment) {
         for (var entry : tablePatterns.entrySet()) {

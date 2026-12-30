@@ -20,6 +20,7 @@ No known bugs.
 **Kind:** Needs testing · **Environment:** scratch Paper 26.4 server, real client
 
 - [ ] Right-clicking a bed, chest, door or crafting table with a scroll in either hand uses the block and keeps the scroll, sneaking too
+- [ ] Scrolls and paper templates from mobs, war bands, pirate chests, fishing and loot chests show their sprite, also ones already in an inventory or chest (needs the UcucraftItems pack)
 - [ ] A class scroll assigns the class; `/skills class` shows class, level and XP; `/skills class remove` forgets it
 - [ ] `/skills set`, `/skills addxp` and `/skills reload` as admin
 - [ ] The action bar shares space with the Weather season line
