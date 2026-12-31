@@ -27,8 +27,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Class scrolls and paper templates come from mobs, war bands, pirate chests, fishing and loot chests, each making its
- * own tagged paper. This gives every one of them its sprite, also those made before the sprite existed.
+ * Class scrolls and enchanting papers come from mobs, war bands, pirate chests, fishing and loot chests, each making its
+ * own tagged paper. This gives every scroll its sprite and turns every enchanting paper into its enchanted book.
  */
 public final class ItemLooks implements Listener {
 
@@ -47,13 +47,14 @@ public final class ItemLooks implements Listener {
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onSpawn(ItemSpawnEvent event) {
         ItemStack item = event.getEntity().getItemStack();
-        if (dress(item)) event.getEntity().setItemStack(item);
+        ItemStack done = dressed(item);
+        if (done != null) event.getEntity().setItemStack(done);
     }
 
     @EventHandler(priority = EventPriority.LOWEST, ignoreCancelled = true)
     public void onPickup(EntityPickupItemEvent event) {
-        ItemStack item = event.getItem().getItemStack();
-        if (dress(item)) event.getItem().setItemStack(item);
+        ItemStack done = dressed(event.getItem().getItemStack());
+        if (done != null) event.getItem().setItemStack(done);
     }
 
     @EventHandler
@@ -72,13 +73,9 @@ public final class ItemLooks implements Listener {
     /** Whatever else puts one in a player's inventory: commands, fishing, other plugins. */
     @EventHandler
     public void onSlot(PlayerInventorySlotChangeEvent event) {
-        if (!dress(event.getNewItemStack().clone())) return;
+        if (dressed(event.getNewItemStack()) == null && runes.bookOf(event.getNewItemStack()) == null) return;
         var player = event.getPlayer();
-        int slot = event.getSlot();
-        Bukkit.getScheduler().runTask(plugin, () -> {
-            ItemStack item = player.getInventory().getItem(slot);
-            if (dress(item)) player.getInventory().setItem(slot, item);
-        });
+        Bukkit.getScheduler().runTask(plugin, () -> dress(player.getInventory()));
     }
 
     /** Item frames, and items that lay on the ground before the sprite existed. */
@@ -86,11 +83,11 @@ public final class ItemLooks implements Listener {
     public void onEntities(EntitiesLoadEvent event) {
         for (Entity entity : event.getEntities()) {
             if (entity instanceof ItemFrame frame) {
-                ItemStack item = frame.getItem();
-                if (dress(item)) frame.setItem(item, false);
+                ItemStack done = dressed(frame.getItem());
+                if (done != null) frame.setItem(done, false);
             } else if (entity instanceof Item dropped) {
-                ItemStack item = dropped.getItemStack();
-                if (dress(item)) dropped.setItemStack(item);
+                ItemStack done = dressed(dropped.getItemStack());
+                if (done != null) dropped.setItemStack(done);
             }
         }
     }
@@ -98,34 +95,51 @@ public final class ItemLooks implements Listener {
     private void dress(Inventory inventory) {
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             ItemStack item = inventory.getItem(slot);
-            if (dress(item)) inventory.setItem(slot, item);
+            // Books don't stack, so a stack of papers opens into the free slots, as far as they go.
+            while (item != null && item.getAmount() > 1 && runes.bookOf(item) != null) {
+                int free = inventory instanceof org.bukkit.inventory.PlayerInventory own ? own.firstEmpty() : inventory.firstEmpty();
+                if (free < 0) break;
+                inventory.setItem(free, runes.bookOf(item));
+                item.setAmount(item.getAmount() - 1);
+                inventory.setItem(slot, item);
+            }
+            ItemStack done = dressed(item);
+            if (done != null) inventory.setItem(slot, done);
         }
     }
 
-    /** Sets the sprite of a scroll or paper template that has none, also inside a bundle. True if the item changed. */
-    private boolean dress(ItemStack item) {
-        if (item != null && item.hasItemMeta() && Tag.ITEMS_BUNDLES.isTagged(item.getType())) return dressBundle(item);
-        if (item == null || item.getType() != Material.PAPER || !item.hasItemMeta() || item.getItemMeta().hasItemModel()) return false;
+    /** The item as it should look: a scroll with its sprite, a paper as its book, a bundle with both inside. Null to leave it. */
+    private ItemStack dressed(ItemStack item) {
+        if (item == null || item.isEmpty() || !item.hasItemMeta()) return null;
+        if (Tag.ITEMS_BUNDLES.isTagged(item.getType())) return dressedBundle(item);
+        if (item.getType() != Material.PAPER) return null;
+        if (item.getAmount() == 1) {
+            ItemStack book = runes.bookOf(item);
+            if (book != null) return book;
+        }
         String classId = scroll.classOf(item);
-        NamespacedKey model = classId == null ? runes.templateModel(item)
-                : classes.get(classId) == null ? null : scroll.modelOf(classId);
-        if (model == null) return false;
-        item.editMeta(meta -> meta.setItemModel(model));
-        return true;
+        if (classId == null || item.getItemMeta().hasItemModel() || classes.get(classId) == null) return null;
+        NamespacedKey model = scroll.modelOf(classId);
+        if (model == null) return null;
+        ItemStack done = item.clone();
+        done.editMeta(meta -> meta.setItemModel(model));
+        return done;
     }
 
-    private boolean dressBundle(ItemStack bundle) {
-        if (!(bundle.getItemMeta() instanceof BundleMeta meta) || !meta.hasItems()) return false;
+    /** Papers stay papers inside a bundle, where a book would take the whole room, until they are taken out. */
+    private ItemStack dressedBundle(ItemStack bundle) {
+        if (!(bundle.getItemMeta() instanceof BundleMeta meta) || !meta.hasItems()) return null;
         List<ItemStack> inside = new ArrayList<>();
         boolean changed = false;
         for (ItemStack item : meta.getItems()) {
-            ItemStack copy = item.clone();
-            changed |= dress(copy);
-            inside.add(copy);
+            ItemStack done = runes.bookOf(item) != null ? null : dressed(item);
+            changed |= done != null;
+            inside.add(done != null ? done : item);
         }
-        if (!changed) return false;
+        if (!changed) return null;
         meta.setItems(inside);
-        bundle.setItemMeta(meta);
-        return true;
+        ItemStack result = bundle.clone();
+        result.setItemMeta(meta);
+        return result;
     }
 }

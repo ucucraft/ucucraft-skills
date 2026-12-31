@@ -45,22 +45,10 @@ xp:
     forge: 25
     fix: 10
   runesmith:
-    trim: 10          # per enchantment level a template adds at the trim table
-    duplicate: 20
+    enchant: 6        # per table button: the third gives three times this
+    bind: 8           # an enchanted book put on gear at an anvil
+    unbind: 5
     strip: 15
-  fisher:             # by the rarity of the fish
-    common: 3
-    uncommon: 5
-    rare: 9
-    epic: 16
-    legendary: 30
-    treasure: 8
-  traveller:
-    new-land: 5       # a square of land (traveller.land-size) never visited before
-    known-land: 1     # one visited long ago; the last 16 squares give nothing
-  cook:
-    harvest: 1        # a ripe crop
-    cook: 0.5         # each piece of food taken out of a furnace or smoker
   harpooner:
     trident-kill: 4
 
@@ -136,71 +124,20 @@ trees:
       attributes: ["knockback_resistance 0.2", "max_health 2"]}
     miners-grip: {level: 3, row: 2, icon: "minecraft:iron_pickaxe", requires: [anvil-born],
       attributes: ["block_break_speed *0.15"]}
-  # Trims on gear, cheaper templates, or cheaper XP and the Runeweaver.
+  # The Enchanter (the id stays runesmith, so saved players and scrolls keep working). The table and
+  # the anvil without the ordinary level cap, then new ways to use them.
   runesmith:
     runes: {level: 1, row: 1, icon: "minecraft:enchanting_table"}
-    gear-runes: {level: 2, row: 0, icon: "minecraft:diamond_sword", requires: [runes]}
+    gear-runes: {level: 2, row: 0, icon: "minecraft:lapis_lazuli", requires: [runes]}   # Second Look, see enchanting.second-look
     resonance: {level: 4, row: 0, icon: "minecraft:amethyst_shard", requires: [gear-runes]}
-    copy-templates: {level: 2, row: 1, icon: "minecraft:paper", requires: [runes]}
-    move-runes: {level: 3, row: 1, icon: "minecraft:emerald", requires: [copy-templates],
-      bonus: {spare-template: 0.25}}            # chance a trim leaves its template unused
+    copy-templates: {level: 2, row: 1, icon: "minecraft:glowstone_dust", requires: [runes],
+      bonus: {extra-enchant: 0.25}}             # chance the table adds one more fitting enchantment
+    move-runes: {level: 3, row: 1, icon: "minecraft:book", requires: [copy-templates]}  # Unbind, see enchanting.unbind-levels
     strip-curses: {level: 3, row: 2, icon: "minecraft:milk_bucket", requires: [runes]}
-    upgrade-runes: {level: 4, row: 2, icon: "minecraft:experience_bottle", requires: [strip-curses],
-      bonus: {trim-xp-discount: 0.5}}           # share of the trim table's XP cost saved
+    upgrade-runes: {level: 4, row: 2, icon: "minecraft:anvil", requires: [strip-curses],
+      bonus: {anvil-discount: 0.5}}             # also: the anvil never says Too Expensive
     runeweaver: {level: 5, row: 2, icon: "minecraft:enchanted_book", requires: [upgrade-runes],
-      bonus: {extra-copies: 1}}                 # one more copy in every new template budget
-  # Stronger tackle, luck and spare fish, or a home on the water.
-  fisher:
-    patience: {level: 1, row: 1, icon: "minecraft:fishing_rod"}
-    strong-line: {level: 2, row: 0, icon: "minecraft:string", requires: [patience],
-      bonus: {fish-line: 1}}                    # holds fish this much stronger than the rod's line
-    wide-hook: {level: 3, row: 0, icon: "minecraft:tripwire_hook", requires: [strong-line],
-      bonus: {fish-zone: 0.20}}                 # the hook zone in the fight is this much wider
-    trophy-fish: {level: 5, row: 0, icon: "minecraft:tropical_fish", requires: [wide-hook],
-      bonus: {fish-size: 0.30, fish-line: 1}}   # pushes sizes toward the top of the range
-    lucky-cast: {level: 2, row: 1, icon: "minecraft:nautilus_shell", requires: [patience],
-      bonus: {fish-luck: 1.5}}                  # as much luck as a good rod
-    double-catch: {level: 4, row: 1, icon: "minecraft:cod_bucket", requires: [lucky-cast],
-      bonus: {double-catch: 0.20}}
-    thrifty-bait: {level: 3, row: 2, icon: "minecraft:wheat_seeds", requires: [patience],
-      bonus: {keep-bait: 0.5}}
-    sea-legs: {level: 4, row: 2, icon: "minecraft:turtle_helmet", requires: [thrifty-bait],
-      attributes: ["oxygen_bonus 3", "water_movement_efficiency 0.33"]}
-  # On foot, in the saddle, or by the campfire.
-  traveller:
-    wayfarer: {level: 1, row: 1, icon: "minecraft:map"}
-    long-stride: {level: 2, row: 0, icon: "minecraft:leather_boots", requires: [wayfarer],
-      attributes: ["movement_speed *0.06"]}
-    sure-step: {level: 3, row: 0, icon: "minecraft:stone_stairs", requires: [long-stride],
-      attributes: ["step_height 0.4"]}
-    trailblazer: {level: 5, row: 0, icon: "minecraft:sugar", requires: [sure-step],
-      bonus: {run-speed: 0.15}}                 # after traveller.run-after-seconds of sprinting
-    rider: {level: 2, row: 1, icon: "minecraft:saddle", requires: [wayfarer],
-      bonus: {mount-speed: 0.15}}
-    soft-landing: {level: 4, row: 1, icon: "minecraft:feather", requires: [rider],
-      attributes: ["safe_fall_distance 3", "fall_damage_multiplier *-0.3"]}
-    any-road: {level: 3, row: 2, icon: "minecraft:soul_sand", requires: [wayfarer],
-      attributes: ["movement_efficiency 0.8"]}
-    field-rest: {level: 4, row: 2, icon: "minecraft:campfire", requires: [any-road],
-      bonus: {rest-heal: 0.5}}                  # health a second while standing still
-  # The table, the field, or the oven.
-  cook:
-    hearty-meals: {level: 1, row: 1, icon: "minecraft:bowl"}
-    shared-table: {level: 2, row: 0, icon: "minecraft:cake", requires: [hearty-meals],
-      bonus: {share-food: 3}}                   # hunger points a meal gives everyone near
-    warming-meal: {level: 3, row: 0, icon: "minecraft:rabbit_stew", requires: [shared-table],
-      bonus: {meal-regeneration: 10}}           # seconds
-    feast: {level: 5, row: 0, icon: "minecraft:cooked_beef", requires: [warming-meal],
-      bonus: {meal-absorption: 60}}             # seconds; also shares the warmth
-    green-thumb: {level: 2, row: 1, icon: "minecraft:wheat", requires: [hearty-meals],
-      bonus: {extra-harvest: 0.25}}
-    reaper: {level: 3, row: 1, icon: "minecraft:iron_hoe", requires: [green-thumb]}
-    rich-harvest: {level: 4, row: 1, icon: "minecraft:hay_block", requires: [reaper],
-      bonus: {extra-harvest: 0.25}}
-    good-oven: {level: 2, row: 2, icon: "minecraft:smoker", requires: [hearty-meals],
-      bonus: {extra-cooked: 0.15}}
-    iron-stomach: {level: 4, row: 2, icon: "minecraft:rotten_flesh", requires: [good-oven],
-      attributes: ["max_health 2"]}
+      bonus: {extra-enchant: 0.35}}
   # Trident as a sword, as a spear on a line, or at sea.
   harpooner:
     quick-stab: {level: 1, row: 1, icon: "minecraft:trident"}
@@ -233,10 +170,14 @@ scroll:
   # A scroll thrown into shimmer (UcucraftItems) turns into the next class's scroll in menu.order.
   shimmer-cycle: true
 
+# Classes that are no longer in the game because country paths do their work. Their players pick
+# another class at the same level with /skills class choose, and their scrolls turn into others.
+retired-classes: [fisher, traveller, cook]
+
 # The class menu (/skills class), shown on the Countries screen when Countries is installed.
 menu:
   # Classes listed, in this order. Their text is under menu.classes in the language file.
-  order: [warrior, harpooner, hunter, thief, blacksmith, runesmith, fisher, cook, traveller]
+  order: [warrior, harpooner, hunter, thief, blacksmith, runesmith]
   # Name colour of each class, matching the seal on its scroll.
   colours:
     warrior: "#ef5330"
@@ -244,9 +185,6 @@ menu:
     thief: "#a98ad8"
     blacksmith: "#ef9a3a"
     runesmith: "#6cc6ef"
-    fisher: "#4cc4b4"
-    traveller: "#cdbb52"
-    cook: "#ee8aa0"
     harpooner: "#6f94f0"
 
 # Per-class tuning. Classes are registered in code but read their numbers here.
@@ -272,37 +210,12 @@ classes:
   warrior:
     visual-cue-level: 1
   runesmith:
-    # No flat passive either — carving and the enchant gate are the whole class (see the `runes`
+    # No flat passive either — the table and the anvil are the whole class (see the `runes`
     # package). Accessibility bonus (0 disables). Resonance procs have a sound cue, so keep this
     # above 0 (see CLAUDE.md).
     visual-cue-level: 1
 
-  # No sound-only cues in these four.
-  fisher: {visual-cue-level: 1}
-  traveller: {visual-cue-level: 1}
-  cook: {visual-cue-level: 1}
   harpooner: {visual-cue-level: 1}
-
-fisher:
-  # Bites come this much sooner per level.
-  faster-bites-per-level: 0.04
-
-traveller:
-  # Walking, sprinting, swimming and jumping cost this much less hunger per level.
-  less-hunger-per-level: 0.10
-  # Side in blocks of the squares of land that give XP.
-  land-size: 256
-  # Trailblazer starts after this long at a sprint.
-  run-after-seconds: 10
-  # Field Rest: how long to stand still, and since the last damage.
-  rest: {still-seconds: 4, unhurt-seconds: 10}
-
-cook:
-  # What the Cook eats fills this much more per level.
-  more-food-per-level: 0.10
-  # Shared Table and Feast reach this far, once per cooldown.
-  table-radius: 6
-  meal-cooldown-seconds: 45
 
 harpooner:
   # Added to a trident's 1.1 swings a second: 0.5 makes it a sword's 1.6.
@@ -475,15 +388,30 @@ warrior:
   shield:
     damage-reduction: 0.05
 
-# Vanilla enchanting cap. Applies to everyone, everywhere vanilla can grant an enchantment; only
-# levels a Runesmith put on at the trim table go higher, up to trim-caps.
-# See EnchantmentGate, TrimTable and docs/runesmith.md.
+# Enchanting is vanilla's: the enchanting table with bookshelves, the anvil and enchanted books.
+# An Enchanter gets every level vanilla has. Everyone else gets default-max-level from the table,
+# and can't combine two items in an anvil. See EnchantmentGate, EnchanterPerks and docs/enchanter.md.
 enchanting:
   enabled: true
-  # Every enchantment has one template: one of the 18 vanilla smithing templates (runes/<pattern>.yml)
-  # or one of these glinting paper patterns tagged ucucraftskills:trim_pattern. Both kinds work the
-  # same way at the trim table. Where each one drops: docs/enchantment-sources.md.
+  # For everyone but an Enchanter, and for loot, trades and fishing.
+  default-max-level: 1
+  # Exceptions to it by enchantment. Zero leaves the enchantment to Enchanters.
+  overrides:
+    silk_touch: 0
+    infinity: 0
+  # No table offers these. They drop as enchanted books from pirate ships and mobs, at any level.
+  found-only: [mending, frost_walker, soul_speed, swift_sneak, wind_burst]
+  # Enchantments nobody can have, e.g. [sharpness].
+  banned: []
+  # Second Look: sneak and right-click the table with an empty hand for new offers.
+  second-look: {levels: 1, lapis: 1}
+  # Unbind: sneak and right-click the table with enchanted gear in the main hand and a book in the
+  # other. Moves one enchantment to the book for this many XP levels per enchantment level.
+  unbind-levels: 2
+  # Papers tagged ucucraftskills:trim_pattern, which other plugins drop, turn into the enchanted book
+  # named here the moment they lie on the ground, in a chest or in an inventory.
   table-patterns:
+    mender: "minecraft:mending"
     anchor: "minecraft:unbreaking"
     bramble: "minecraft:thorns"
     gill: "minecraft:respiration"
@@ -507,67 +435,12 @@ enchanting:
     tempest: "minecraft:channeling"
     angler: "minecraft:lure"
     mariner: "minecraft:luck_of_the_sea"
-    fortune: "minecraft:luck_of_the_sea"   # old name of mariner; keeps earlier drops working
-  # Trim table: each template adds trim points to its enchantment on the item, and every whole point
-  # is one level, up to trim-caps. Points per template by the applying Runesmith's class level, so
-  # Sharpness III takes 3 templates at level 1, 2 at level 3 and 1 at level 5. Templates stack;
-  # the enchantment must suit the item and must not conflict with its other enchantments.
-  trim-points:
-    1: 1.0
-    2: 1.25
-    3: 1.5
-    4: 2.0
-    5: 3.0
-  trim-level-cost: 2  # XP levels per enchantment level a template adds.
-  # Highest level the trim table reaches. Unlisted enchantments go to their vanilla maximum, and
-  # nothing goes past it. Gear above these levels is lowered the next time it is checked.
-  trim-caps:
-    sharpness: 3
-    power: 3
-    impaling: 3
-    protection: 3
-    fire_protection: 3
-    blast_protection: 3
-    projectile_protection: 3
-    smite: 4
-    bane_of_arthropods: 4
-    efficiency: 4
-    breach: 2
-    density: 3
-    piercing: 3
-    feather_falling: 3
-    fortune: 2
-    looting: 2
-  default-max-level: 1
-  # Ordinary grants (lapis table, anvil, villagers, loot, fishing) have a hard ceiling of I. Zero
-  # keeps an enchantment out of them entirely, so only the trim table gives it.
-  overrides:
-    mending: 0
-    silk_touch: 0
-    infinity: 0
-  # Enchant ids that are hard-banned: unobtainable by ANY means. Unlike overrides at 0, the trim
-  # table refuses them too. Empty by default; e.g. [sharpness].
-  banned: []
+    fortune: "minecraft:luck_of_the_sea"   # old name of mariner
 
-# Runesmith extras around the trim table. One file per vanilla smithing template lives under
-# runes/: the enchantment it gives and the class level it needs (min-class-level).
+# Gear carved with runes before 0.11, and the Enchanter's Resonance.
 runes:
   enabled: true
-  # The 10 vanilla trim materials, mapped to 5 tiers. They only set a template's duplication
-  # budget now (see duplication below). Freely remappable.
-  materials:
-    copper: 1
-    iron: 1
-    gold: 2
-    lapis: 2
-    redstone: 3
-    amethyst: 3
-    emerald: 4
-    quartz: 4
-    diamond: 5
-    netherite: 5
   # Patterns remapped in 0.10.0. Gear carved before then keeps the enchantment it was carved with.
-  # Carving ended in 0.11; old carved runes still count, up to the trim caps.
   legacy-enchantments:
     tide: depth_strider
     ward: thorns
@@ -575,37 +448,9 @@ runes:
     shaper: fortune
     flow: riptide
     wayfinder: loyalty
-  # Copy Templates: a craft of one template, this cost and one trim material (at most 9 items). "MATERIAL:amount".
-  duplication:
-    cost:
-      - "EMERALD:3"
-      - "DIAMOND:1"
-    # The trim material laid in the grid (copper..netherite) sets by its tier (runes.materials) how many
-    # copies that template allows, once, at its first copy: higher tier = fewer. Each copy after that
-    # spends one, whatever material is used. The template stays in the grid. A copy is flagged and can
-    # never be copied itself (no chains). Runeweaver adds one copy to every new budget.
-    max-copies:
-      1: 5
-      2: 4
-      3: 3
-      4: 2
-      5: 1
-  # Shimmer (UcucraftItems) takes enchanted gear apart and gives some templates back: one roll per
-  # template the trim table used on it (and per old carve, upgrade or cosmetic trim). Materials and
-  # XP never come back, a rune-curse eats every template, and each template returned is a copy that
-  # can't be duplicated. Chance = (template-chance + runesmith-bonus-per-level x the thrower's
-  # Runesmith level) x (1 - durability-weight + durability-weight x remaining durability), capped
-  # at max-chance. Defaults: 40% for anyone, 60% for a level-4 Runesmith; a worn-out item halves it.
-  # At 40% a template lasts 1.67 uses on average, at 60% 2.5: worth recycling, never a source.
-  shimmer:
-    enabled: true
-    template-chance: 0.40
-    runesmith-bonus-per-level: 0.05
-    durability-weight: 0.5
-    max-chance: 0.60
-  # Resonance (level 4): held or worn trimmed gear has a chance to act one level higher. Scoped to
+  # Resonance (level 4): held or worn enchanted gear has a chance to act one level higher. Scoped to
   # what Bukkit's public API can pre-compute (Fortune drops, melee/armour damage families, Mending's
-  # repair amount); everything else still plays the sound and particle. See docs/runesmith.md.
+  # repair amount); everything else still plays the sound and particle.
   resonance:
     chance: 0.15
     mend-bonus: 0.5

@@ -98,16 +98,26 @@ public final class SkillsCommand implements TabExecutor {
             lang.send(player, "class.removed");
             return;
         }
+        if (args.length == 3 && args[1].equalsIgnoreCase("choose")) {
+            boolean done = classManager.choose(player, args[2].toLowerCase());
+            lang.send(player, done ? "class.assigned" : "class.choose-refused", Map.of("class",
+                    done ? lang.plain(registry.get(args[2].toLowerCase()).displayNameKey()) : args[2]));
+            return;
+        }
+        if (classManager.retired(classManager.profile(player).classId())) {
+            classManager.offerChoice(player);
+            return;
+        }
         // The menu when Countries can seat the player; riding, swimming or without Countries, a chat line.
         if (args.length == 1 && menu != null && menu.open(player)) {
             return;
         }
         PlayerProfile profile = classManager.profile(player);
-        if (!profile.hasClass()) {
+        SkillClass skillClass = registry.get(profile.classId());
+        if (skillClass == null) {
             lang.send(player, "class.none");
             return;
         }
-        SkillClass skillClass = registry.get(profile.classId());
         int next = skillClass.xpForLevel(profile.level());
         lang.send(player, "class.info", Map.of(
                 "class", lang.plain(skillClass.displayNameKey()),
@@ -268,7 +278,7 @@ public final class SkillsCommand implements TabExecutor {
         if (args.length == 2) {
             switch (sub) {
                 case "class" -> {
-                    return filter(List.of("remove"), args[1]);
+                    return filter(List.of("remove", "choose"), args[1]);
                 }
                 case "tree" -> {
                     return filter(List.of("reset"), args[1]);
@@ -293,6 +303,9 @@ public final class SkillsCommand implements TabExecutor {
                     return List.of();
                 }
             }
+        }
+        if (args.length == 3 && sub.equals("class") && args[1].equalsIgnoreCase("choose")) {
+            return filter(classManager.choices(), args[2]);
         }
         return List.of();
     }

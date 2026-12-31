@@ -127,9 +127,9 @@ final class ClassScreen extends Screen {
         }
         var list = kit.sunken().id("all").grow(1).padding(6).gap(4).add(kit.muted(t("menu.all-classes")));
         var infos = model.classes();
-        // Past six classes, one line each, as tall as the page allows.
-        float line = infos.size() <= 6 ? 27 : Math.clamp((height - 24) / infos.size() - 2, 14, 22);
-        if (infos.size() > 6) list.gap(2);
+        // Past five classes, lines shrink, as tall as the page allows.
+        float line = infos.size() <= 5 ? 27 : Math.clamp((height - 24) / infos.size() - 2, 14, 24);
+        if (infos.size() > 5) list.gap(2);
         for (Info info : infos) list.add(row(ui, info, me, line));
         return Box.row(card, list).id("classes").gap(6).height(height);
     }

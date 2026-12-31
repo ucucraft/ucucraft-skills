@@ -1,12 +1,12 @@
 # Implementation prompt — enchantment gate + rune system
 
-> Historical prompt. Carving, upgrades and transfer were replaced in 0.11 by stacked templates at the trim table: see [docs/runesmith.md](../docs/runesmith.md).
+> Historical prompt. Carving, upgrades and transfer were replaced in 0.11 by stacked templates at the trim table: see [docs/enchanter.md](../docs/runesmith.md).
 
 Paste this into Claude Code with the `ucucraft-skills` repo open.
 
 ## Goal
 
-Ordinary enchanting is available to every profession and gives at most level I per enchantment. A Runesmith can improve compatible gear at the trim table or carve a rune. The current player rules and specialist ceilings are in the [Runesmith guide](../docs/runesmith.md).
+Ordinary enchanting is available to every profession and gives at most level I per enchantment. A Runesmith can improve compatible gear at the trim table or carve a rune. The current player rules and specialist ceilings are in the [Runesmith guide](../docs/enchanter.md).
 
 Two subsystems, independently switchable:
 

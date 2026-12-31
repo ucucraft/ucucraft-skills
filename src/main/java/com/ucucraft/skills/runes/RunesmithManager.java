@@ -6,7 +6,6 @@ import com.ucucraft.skills.config.ConfigManager;
 import com.ucucraft.skills.data.PlayerProfile;
 import com.ucucraft.skills.lang.LangManager;
 import com.ucucraft.skills.smithing.ModifierService;
-import com.ucucraft.skills.util.ActionBars;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.enchantments.Enchantment;
@@ -21,7 +20,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The Runesmith's sneak-click away from the trim table: strip a curse, plus the plain right-click that reads a rune carved before 0.11. See docs/runesmith.md.
+ * The Runesmith's sneak-click away from the table: strip a curse, plus the plain right-click that reads a rune carved before 0.11. See docs/enchanter.md.
  */
 public final class RunesmithManager implements Listener {
 
@@ -63,12 +62,7 @@ public final class RunesmithManager implements Listener {
         }
         if (event.getAction() == Action.RIGHT_CLICK_BLOCK && event.getClickedBlock() != null
                 && event.getClickedBlock().getType() == Material.ENCHANTING_TABLE) {
-            return; // the trim table
-        }
-        if (registry.tableEnchantment(main) != null) {
-            event.setCancelled(true);
-            ActionBars.send(player, lang.component("template-copy.how"));
-            return;
+            return; // EnchanterPerks
         }
         if (cursed(main)) {
             event.setCancelled(true);

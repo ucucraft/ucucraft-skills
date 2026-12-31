@@ -20,7 +20,7 @@ No known bugs.
 **Kind:** Needs testing · **Environment:** scratch Paper 26.4 server, real client
 
 - [ ] Right-clicking a bed, chest, door or crafting table with a scroll in either hand uses the block and keeps the scroll, sneaking too
-- [ ] Scrolls and paper templates from mobs, war bands, pirate chests, fishing and loot chests show their sprite, also ones already in an inventory or chest (needs the UcucraftItems pack)
+- [ ] Scrolls from mobs, war bands, pirate chests, fishing and loot chests show their sprite, also ones already in an inventory or chest (needs the UcucraftItems pack)
 - [ ] A class scroll assigns the class; `/skills class` shows class, level and XP; `/skills class remove` forgets it
 - [ ] `/skills set`, `/skills addxp` and `/skills reload` as admin
 - [ ] The action bar shares space with the Weather season line
@@ -53,29 +53,25 @@ Checked with bots on a scratch server on 2026-12-25: someone without a class and
 - [ ] The same diamond armour gives nobody else the bonus
 - [ ] Modifier tiers roll as described in [docs/modifiers.md](docs/modifiers.md), names and lore show the modifier
 
-### Runesmith and the enchanting gate · #5
+### Enchanter and the enchanting gate · #5
+
+**Kind:** Needs testing · **Environment:** real client; two players, one an Enchanter
+
+Checked on a local server on 2026-12-31 with a simulated player: 20 enchants without the class never passed level I, and 40 as an Enchanter reached V.
+
+- [ ] The offers shown in the table match what each player gets
+- [ ] Second Look, Unbind, Overflow, Strip Curses and Patient Anvil, with their costs and messages
+- [ ] A Mending book goes on gear in an Enchanter's anvil, and others are refused a two-item result
+- [ ] Loot, trades and fishing stop at level I; gear made before the change keeps its levels
+- [ ] An old paper template becomes an enchanted book in an inventory, a chest and on the ground
+
+### Retired Fisher, Cook and Traveller · #11
 
 **Kind:** Needs testing
 
-- [ ] Ordinary enchanting gives at most level I through every path (table, anvil, villagers, loot, fishing)
-- [ ] Trim table levels go past the gate up to the trim caps, as in [docs/runesmith.md](docs/runesmith.md)
-- [ ] `enchanting.enabled` and `runes.enabled` work independently
-- [ ] Shimmer (with UcucraftItems) gives back templates as in [docs/runesmith.md](docs/runesmith.md#shimmer-reclaims-templates): one roll per template the table used up and per old carve and upgrade; none from a rune-cursed item; the thrower sees how many came back
-- [ ] A reclaimed template is refused by duplication; lapis Unbreaking I plus one table level gives one roll, not two
-
-### Stacked trims at the trim table · #11
-
-**Kind:** Needs testing
-
-- [ ] Templates stack: Sharpness III takes 3 templates from a level 1 Runesmith, 2 from level 3, 1 from level 5, and the menu preview shows the trim points before and after
-- [ ] Caps hold: Sharpness, Power and the Protections stop at III, Efficiency at IV, Fortune and Looting at II; the preview says when the item is at its maximum
-- [ ] The trim table is the smithing screen titled Ench Table: clicking gear and a template in the inventory fills the slots, the armour stand shows the armour, vanilla smithing does nothing there, and a real smithing table works as before
-- [ ] Copying is a craft: with copper a template gives 5 copies and with a diamond 1; the original stays in the grid, a copy, a stack or a player without the skill gets no result and the action bar says why; shift-click works and nothing is lost with a full inventory
-- [ ] Conflicts follow vanilla: Fire Protection on a Protection chestplate, or Smite on a Sharpness sword, is refused with the conflicting enchantment named
-- [ ] Weapons and tools need Gear Trims; Mending, Silk Touch and Infinity need a level 4 Runesmith
-- [ ] Each level added costs 2 XP levels, half with Practised Hand; Thrifty Hands keeps the template about a quarter of the time
-- [ ] Smithing tables only apply cosmetic trims, also for Runesmiths
-- [ ] Old gear: a carved Sharpness V or Protection IV is lowered to III on login; an item trimmed before 0.11 keeps its level and can take more templates
+- [ ] A player with one of them is told on join, chooses another with `/skills class choose <class>` and keeps the level and XP
+- [ ] Their scrolls turn into another class's scroll
+- [ ] The class menu shows six classes in both languages
 
 ### Minigames · #6
 

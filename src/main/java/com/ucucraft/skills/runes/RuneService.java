@@ -21,7 +21,7 @@ import java.util.Map;
 
 /**
  * The single place that reads/writes a rune on an item: PDC + the rendered trim/enchant/lore. The
- * PDC is the source of truth — trim and enchant are always rebuilt from it (see docs/runesmith.md),
+ * PDC is the source of truth — trim and enchant are always rebuilt from it (see docs/enchanter.md),
  * so nothing else (an anvil, another plugin) can quietly change the real level.
  */
 public final class RuneService {

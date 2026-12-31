@@ -20,6 +20,7 @@ help:
   entries:
     - "<white>/skills class</white> <gray>· your class, level and XP"
     - "<white>/skills class remove</white> <gray>· forget your class"
+    - "<white>/skills class choose <class></white> <gray>· pick a class after yours was removed"
     - "<white>/skills tree [reset]</white> <gray>· your skill tree, or reset it"
     - "<white>/skills learn [node]</white> <gray>· spend a skill point"
     - "<white>/skills stance [assault|guard]</white> <gray>· show or switch Warrior stance (level 3)"
@@ -38,7 +39,7 @@ class-names:
   hunter: "<gradient:#3a7d34:#8fd14f>Hunter</gradient>"
   thief: "<gradient:#5a4b81:#9b8cc4>Thief</gradient>"
   warrior: "<gradient:#c1121f:#f08a5d>Warrior</gradient>"
-  runesmith: "<gradient:#8e6bd6:#43c6e0>Runesmith</gradient>"
+  runesmith: "<gradient:#8e6bd6:#43c6e0>Enchanter</gradient>"
   fisher: "<gradient:#1f8f86:#4cc4b4>Fisher</gradient>"
   traveller: "<gradient:#9c8a2e:#e6d878>Traveller</gradient>"
   cook: "<gradient:#c9506e:#ffb0c0>Cook</gradient>"
@@ -52,6 +53,9 @@ stance:
   usage: "<yellow>Choose a stance with /skills stance assault or /skills stance guard."
 
 class:
+  retired: "<gold>The <yellow><class></yellow> class is gone: country paths do that work now. <gray>Pick another below and keep level <yellow><level></yellow>."
+  retired-choice: "<click:run_command:'/skills class choose <id>'><gray>- <class> <green>[choose]</green></click>"
+  choose-refused: "<red>You can't switch to <yellow><class></yellow> this way. It only works after your class was removed."
   none: "<gray>You have no class. Use a Scroll to choose one."
   info: "<white>Class: <yellow><class></yellow> <gray>| Level <yellow><level></yellow> <gray>| XP <yellow><xp></yellow>/<yellow><next></yellow>"
   assigned: "<green>You are now a <yellow><class></yellow>!"
@@ -66,6 +70,7 @@ class:
   capped: "<gray>Your <yellow><class></yellow> XP is full. Join a country to reach level <yellow><level></yellow>."
 
 scroll:
+  retired: "<green>That class is gone, so the scroll becomes a <yellow><class></yellow> one."
   received: "<green>You received a <yellow><class></yellow> scroll."
   used: "<green>The scroll dissolves as you learn the <yellow><class></yellow> path."
 
@@ -157,9 +162,6 @@ runes:
   read-header: "<gradient:#8e6bd6:#43c6e0>-- Rune --</gradient>"
   read-line: "<yellow><rune></yellow> <gray>level <yellow><roman></yellow> <gray>| modifier <yellow><modifier></yellow> <gray>| rerolls <yellow><rerolls></yellow>"
   read-cursed: "<dark_red>Cursed — the Strip Curses skill removes it."
-  shimmer-reclaimed: "<light_purple>The shimmer gives back <yellow><count></yellow> <light_purple>of <yellow><total></yellow> <light_purple>templates. They come back as copies that can't be duplicated."
-  shimmer-lost: "<gray>The shimmer washes away all <yellow><total></yellow> <gray>templates."
-  shimmer-template-name: "<white><pattern> Template"
   resonance-proc: "<gradient:#8e6bd6:#43c6e0>Resonance!</gradient>"
   # Lore line shown on runed gear. <name> = pattern name, <roman> = enchant level.
   rune-lore: "<light_purple><name> <dark_gray><roman>"
@@ -187,29 +189,12 @@ minigame:
   sequence-wrong: "<red>Wrong! The sequence broke."
   sequence-late: "<red>Too slow!"
 
-trim-table:
-  anvil-hint: "You can rename an item here. A Runesmith can combine two inputs."
-  hint: "For trim enchanting, sneak and use this table with an empty main hand."
-  window: "Ench Table"
-  cost: "<cost> XP levels"
-  unavailable: "This template doesn't fit this item"
-  conflict: "Conflicts with <existing> on this item"
-  needs-level: "Needs a level <level> Runesmith"
-  needs-gear-runes: "Weapons and tools need the <node> skill"
-  at-max: "Already at this enchantment's maximum (<max>)"
-  confirm: "Apply · 1 template and <cost> XP levels"
-  points: "Trim points <before> → <after> (+<per> per template)"
-  low-xp: "You need more XP levels for this enchantment."
-  applied: "<enchantment> <roman> applied."
-  spared: "<enchantment> <roman> applied, and the template survived."
-
-template-copy:
-  how: "Copy a template in a crafting table: the template, 3 emeralds, a diamond and a trim material."
-  left: "Copies left in this template after this one: <remaining>"
-  needs-skill: "Copying templates needs the Runesmith skill <node>."
-  need-single: "Put in a single template, not a stack."
-  is-copy: "This template is a copy and can't be copied again."
-  exhausted: "This template has no copies left."
+enchanter:
+  second-look: "New offers on the table."
+  second-look-cost: "New offers cost <levels> XP level and <lapis> lapis."
+  unbound: "The enchantment moved to the book."
+  unbind-cost: "That needs <levels> XP levels."
+  overflow: "The table gave one more enchantment."
 
 menu:
   title: "Classes"
@@ -290,25 +275,13 @@ menu:
       find: "Heartland, Glacier and Dunesea variants, fishing treasure"
       earn: "forging and fixing gear"
     runesmith:
-      summary: "The enchanter. Stacks templates on gear at the trim table."
+      summary: "Enchants past level I at the table, and joins books to gear at the anvil."
       find: "Silverbirch, Palehollow and Geodehaven variants, fishing treasure"
-      earn: "trimming gear and copying templates"
+      earn: "enchanting at the table and putting books on gear"
     harpooner:
       summary: "Fights with tridents and harpoons, fast as a sword. Throws them, too."
       find: "Stormcrown and Wreckers variants, tsunami mobs, fishing treasure"
       earn: "kills with a trident or harpoon"
-    fisher:
-      summary: "Fish bite sooner, grow bigger and come in pairs."
-      find: "Blackmere, Glacier and Shiverfjord variants, fishing treasure"
-      earn: "fish and treasure on the hook"
-    cook:
-      summary: "Fields and kitchens. Meals feed and warm everyone nearby."
-      find: "Heartland, Aurum, Verdhollow and Palehollow variants, fishing treasure"
-      earn: "ripe crops and food from the oven"
-    traveller:
-      summary: "Goes far and tires little. Good on foot and in the saddle."
-      find: "Westwood, Silverbirch, Snowpine, Dunesea and Geodehaven variants, fishing treasure"
-      earn: "seeing new land"
 
 # Skill trees: messages, then each node's name and description.
 tree:
@@ -431,107 +404,29 @@ tree:
       desc: "Break blocks 15% faster"
   runesmith:
     runes:
-      name: "Trims"
-      desc: "Stack templates on armour at the trim table"
+      name: "Open Book"
+      desc: "The enchanting table gives you every level, and you may combine items in an anvil"
     gear-runes:
-      name: "Gear Trims"
-      desc: "Trims on weapons, tools, bows, tridents and rods"
+      name: "Second Look"
+      desc: "Sneak and click the table with an empty hand: new offers for 1 level and 1 lapis"
     resonance:
       name: "Resonance"
-      desc: "Trimmed gear sometimes acts one level higher"
+      desc: "Enchanted gear sometimes acts one level higher"
     copy-templates:
-      name: "Copy Templates"
-      desc: "Copy any template in a crafting table"
+      name: "Overflow"
+      desc: "The table adds one more enchantment 25% of the time"
     move-runes:
-      name: "Thrifty Hands"
-      desc: "A trim leaves its template unused 25% of the time"
+      name: "Unbind"
+      desc: "Sneak and click the table with gear and a book in the other hand: one enchantment moves to the book"
     strip-curses:
       name: "Strip Curses"
       desc: "Remove Binding and Vanishing curses from an item"
     upgrade-runes:
-      name: "Practised Hand"
-      desc: "The trim table costs half the XP"
+      name: "Patient Anvil"
+      desc: "Anvils cost you half and never say Too Expensive"
     runeweaver:
-      name: "Runeweaver"
-      desc: "Templates you copy give one more copy"
-  fisher:
-    patience:
-      name: "Patience"
-      desc: "Fish bite 4% sooner per level"
-    strong-line:
-      name: "Strong Line"
-      desc: "Your line holds stronger fish"
-    wide-hook:
-      name: "Wide Hook"
-      desc: "The hook zone in a fight is 20% wider"
-    trophy-fish:
-      name: "Trophy Fish"
-      desc: "Fish are bigger, and your line holds stronger ones"
-    lucky-cast:
-      name: "Lucky Cast"
-      desc: "More treasure and rare fish"
-    double-catch:
-      name: "Double Catch"
-      desc: "A 20% chance of a second fish"
-    thrifty-bait:
-      name: "Thrifty Bait"
-      desc: "Half the time the bait stays on the hook"
-    sea-legs:
-      name: "Sea Legs"
-      desc: "Swim faster and hold your breath longer"
-  traveller:
-    wayfarer:
-      name: "Wayfarer"
-      desc: "Moving costs 10% less hunger per level"
-    long-stride:
-      name: "Long Stride"
-      desc: "Move 6% faster"
-    sure-step:
-      name: "Sure Step"
-      desc: "Walk up full blocks without jumping"
-    trailblazer:
-      name: "Trailblazer"
-      desc: "After 10 seconds of sprinting you run 15% faster"
-    rider:
-      name: "Rider"
-      desc: "Animals you ride go 15% faster"
-    soft-landing:
-      name: "Soft Landing"
-      desc: "Fall three more blocks safely and take 30% less from the rest"
-    any-road:
-      name: "Any Road"
-      desc: "Soul sand and honey hardly slow you"
-    field-rest:
-      name: "Field Rest"
-      desc: "Out of a fight, standing still heals you"
-  cook:
-    hearty-meals:
-      name: "Hearty Meals"
-      desc: "Food fills you 10% more per level"
-    shared-table:
-      name: "Shared Table"
-      desc: "Your meal also feeds people near you"
-    warming-meal:
-      name: "Warming Meal"
-      desc: "A meal gives you regeneration"
-    feast:
-      name: "Feast"
-      desc: "A meal gives you and people near you two extra hearts and regeneration"
-    green-thumb:
-      name: "Green Thumb"
-      desc: "A 25% chance of one more from a ripe crop"
-    reaper:
-      name: "Reaper"
-      desc: "Right-click a ripe crop to gather and replant it"
-    rich-harvest:
-      name: "Rich Harvest"
-      desc: "Another 25% chance of one more"
-    good-oven:
-      name: "Good Oven"
-      desc: "15% more food out of a furnace"
-    iron-stomach:
-      name: "Iron Stomach"
-      desc: "No food makes you sick. One extra heart"
+      name: "Master Enchanter"
+      desc: "The table adds one more enchantment 35% more often"
   harpooner:
     quick-stab:
       name: "Quick Stab"

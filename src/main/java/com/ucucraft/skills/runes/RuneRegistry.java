@@ -94,50 +94,21 @@ public final class RuneRegistry {
         return new Rune(id, pattern, enchantment, minLevel);
     }
 
-    private static final String TEMPLATE_SUFFIX = "_ARMOR_TRIM_SMITHING_TEMPLATE";
-
-    static String templatePatternId(ItemStack item) {
-        if (item == null) {
-            return null;
-        }
-        String name = item.getType().name();
-        return name.endsWith(TEMPLATE_SUFFIX)
-                ? name.substring(0, name.length() - TEMPLATE_SUFFIX.length()).toLowerCase(Locale.ROOT)
-                : null;
-    }
-
-    Enchantment tableEnchantment(ItemStack item) {
-        if (item != null && item.getType() == org.bukkit.Material.PAPER) {
-            String id = item.getPersistentDataContainer().get(TABLE_PATTERN, org.bukkit.persistence.PersistentDataType.STRING);
-            return tablePatterns.get(id);
-        }
-        Rune rune = get(templatePatternId(item));
-        return rune == null ? null : rune.enchantment();
-    }
-
-    /** The sprite of a paper template the trim table takes, or null for any other item. */
-    public NamespacedKey templateModel(ItemStack item) {
-        if (item == null || item.getType() != org.bukkit.Material.PAPER || tableEnchantment(item) == null) return null;
-        String id = item.getPersistentDataContainer().get(TABLE_PATTERN, org.bukkit.persistence.PersistentDataType.STRING);
-        // fortune is the old name of mariner.
-        return new NamespacedKey("ucucraft", "template_" + (id.equals("fortune") ? "mariner" : id));
-    }
-
-    /** The template the trim table takes for this enchantment: its paper pattern, else its vanilla pattern. */
-    String tableTemplateFor(Enchantment enchantment) {
-        for (var entry : tablePatterns.entrySet()) {
-            if (entry.getValue().equals(enchantment)) return entry.getKey();
-        }
-        Rune rune = byEnchantment(enchantment);
-        return rune == null ? null : rune.id();
-    }
-
-    static boolean isPaperPattern(String id) {
-        return org.bukkit.Material.matchMaterial(id.toUpperCase(Locale.ROOT) + TEMPLATE_SUFFIX) == null;
-    }
-
-    static NamespacedKey tablePatternKey() {
-        return TABLE_PATTERN;
+    /**
+     * The enchanted book a paper template from before 0.12 stands for, or null for any other item.
+     * Other plugins still hand out paper tagged ucucraftskills:trim_pattern; Skills turns it into the book.
+     */
+    public ItemStack bookOf(ItemStack item) {
+        if (item == null || item.getType() != org.bukkit.Material.PAPER || !item.hasItemMeta()) return null;
+        Enchantment enchantment = tablePatterns.get(item.getPersistentDataContainer()
+                .get(TABLE_PATTERN, org.bukkit.persistence.PersistentDataType.STRING));
+        if (enchantment == null) return null;
+        // What no table offers comes at a random level, the rest at I.
+        int level = enchantment.isTreasure()
+                ? java.util.concurrent.ThreadLocalRandom.current().nextInt(enchantment.getMaxLevel()) + 1 : 1;
+        ItemStack book = new ItemStack(org.bukkit.Material.ENCHANTED_BOOK);
+        book.editMeta(org.bukkit.inventory.meta.EnchantmentStorageMeta.class, meta -> meta.addStoredEnchant(enchantment, level, true));
+        return book;
     }
 
     public Rune get(String id) {

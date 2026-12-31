@@ -48,6 +48,17 @@ public final class ScrollListener implements Listener {
         event.setCancelled(true);
         Player player = event.getPlayer();
 
+        if (classManager.retired(classId)) {
+            // The scroll of a class that is gone becomes the scroll of one that isn't.
+            java.util.List<String> choices = classManager.choices();
+            if (choices.isEmpty()) return;
+            String other = choices.get(java.util.concurrent.ThreadLocalRandom.current().nextInt(choices.size()));
+            item.setAmount(item.getAmount() - 1);
+            player.getInventory().addItem(scroll.create(other)).values()
+                    .forEach(left -> player.getWorld().dropItem(player.getLocation(), left));
+            lang.send(player, "scroll.retired", Map.of("class", lang.plain(registry.get(other).displayNameKey())));
+            return;
+        }
         SkillClass skillClass = registry.get(classId);
         if (skillClass == null) {
             lang.send(player, "class.unknown", Map.of("id", classId));

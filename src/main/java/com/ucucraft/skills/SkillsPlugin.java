@@ -1,6 +1,5 @@
 package com.ucucraft.skills;
 
-import com.ucucraft.skills.runes.TrimTable;
 import com.ucucraft.skills.classes.ClassManager;
 import com.ucucraft.skills.classes.SkillClassRegistry;
 import com.ucucraft.skills.classes.impl.BlacksmithClass;
@@ -31,8 +30,6 @@ import com.ucucraft.skills.hunter.HunterSteadyAim;
 import com.ucucraft.skills.runes.EnchantmentGate;
 import com.ucucraft.skills.runes.ResonanceService;
 import com.ucucraft.skills.runes.RuneRegistry;
-import com.ucucraft.skills.runes.TemplateCopy;
-import com.ucucraft.skills.runes.RuneRoller;
 import com.ucucraft.skills.runes.RuneService;
 import com.ucucraft.skills.runes.RunesmithManager;
 import com.ucucraft.skills.smithing.ModifierRegistry;
@@ -61,8 +58,6 @@ public final class SkillsPlugin extends JavaPlugin {
     private ModifierRegistry modifierRegistry;
     private com.ucucraft.skills.smithing.ModifierRefresh modifierRefresh;
     private RuneRegistry runeRegistry;
-    private TemplateCopy templateCopy;
-    private TrimTable trimTable;
     private com.ucucraft.skills.menu.ClassMenu classMenu;
 
     @Override
@@ -83,9 +78,6 @@ public final class SkillsPlugin extends JavaPlugin {
         WarriorClass warriorClass = new WarriorClass(configManager);
         classRegistry.register(warriorClass);
         classRegistry.register(new RunesmithClass(configManager));
-        classRegistry.register(new com.ucucraft.skills.classes.impl.FisherClass(configManager));
-        classRegistry.register(new com.ucucraft.skills.classes.impl.TravellerClass(configManager));
-        classRegistry.register(new com.ucucraft.skills.classes.impl.CookClass(configManager));
         classRegistry.register(new com.ucucraft.skills.classes.impl.HarpoonerClass(configManager));
 
         classManager = new ClassManager(dataStore, classRegistry, lang, configManager);
@@ -145,37 +137,17 @@ public final class SkillsPlugin extends JavaPlugin {
         var harpooner = new com.ucucraft.skills.harpooner.HarpoonerCombat(this, configManager, classManager, lang);
         getServer().getPluginManager().registerEvents(harpooner, this);
         getServer().getScheduler().runTaskTimer(this, harpooner, 2, 2);
-        var traveller = new com.ucucraft.skills.traveller.TravellerPerks(this, configManager, classManager);
-        getServer().getPluginManager().registerEvents(traveller, this);
-        getServer().getScheduler().runTaskTimer(this, traveller, 20, 20);
-        var cook = new com.ucucraft.skills.cook.CookPerks(configManager, classManager);
-        getServer().getPluginManager().registerEvents(cook, this);
-        if (getServer().getPluginManager().isPluginEnabled("UcucraftItems")) {
-            try {
-                getServer().getPluginManager().registerEvents(
-                        new com.ucucraft.skills.fisher.FisherPerks(this, configManager, classManager), this);
-                getServer().getPluginManager().registerEvents(
-                        new com.ucucraft.skills.cook.FarmHarvest(classManager, cook), this);
-            } catch (NoClassDefFoundError oldItems) {
-                getLogger().warning("Fisher perks need a UcucraftItems build with the fishing events.");
-            }
-        }
 
-        // Runesmith: the trim table, template copies and curse stripping, plus the vanilla enchant cap.
+        // Enchanter (id runesmith): the table and anvil perks, curse stripping, and the level cap for everyone else.
         runeRegistry = new RuneRegistry(this);
         runeRegistry.load();
-        RuneRoller runeRoller = new RuneRoller(configManager);
         RuneService runeService = new RuneService(this, lang);
-        EnchantmentGate enchantmentGate = new EnchantmentGate(configManager, runeRegistry, runeService, classManager);
-        trimTable = new TrimTable(runeRegistry, enchantmentGate, lang, configManager, classManager);
-        getServer().getPluginManager().registerEvents(trimTable, this);
+        EnchantmentGate enchantmentGate = new EnchantmentGate(configManager, runeService, classManager);
+        getServer().getPluginManager().registerEvents(
+                new com.ucucraft.skills.runes.EnchanterPerks(configManager, classManager, lang, enchantmentGate), this);
         RunesmithManager runesmithManager = new RunesmithManager(lang, configManager, classManager,
                 runeRegistry, runeService, modifierService);
-        templateCopy = new TemplateCopy(this, lang, configManager, classManager, runeRegistry, runeRoller);
-        templateCopy.register();
-        getServer().getPluginManager().registerEvents(templateCopy, this);
-        ResonanceService resonanceService = new ResonanceService(configManager, lang, classManager,
-                runeService, runeRegistry, enchantmentGate);
+        ResonanceService resonanceService = new ResonanceService(configManager, lang, classManager, runeService);
 
         getServer().getPluginManager().registerEvents(new com.ucucraft.skills.smithing.DiamondTemper(classManager), this);
         getServer().getPluginManager().registerEvents(classManager, this);
@@ -195,13 +167,10 @@ public final class SkillsPlugin extends JavaPlugin {
         getServer().getPluginManager().registerEvents(enchantmentGate, this);
         if (getServer().getPluginManager().isPluginEnabled("UcucraftItems")) {
             try {
-                getServer().getPluginManager().registerEvents(new com.ucucraft.skills.runes.ShimmerReclaim(
-                        configManager, lang, classManager, runeRegistry, runeService, enchantmentGate,
-                        templateCopy), this);
                 getServer().getPluginManager().registerEvents(new com.ucucraft.skills.item.ShimmerScrolls(
                         configManager, classRegistry, scrollItem), this);
             } catch (NoClassDefFoundError oldItems) {
-                getLogger().warning("Shimmer template reclaim needs a UcucraftItems build with ShimmerDissolveEvent.");
+                getLogger().warning("Turning scrolls in shimmer needs a UcucraftItems build with ShimmerDissolveEvent.");
             }
         }
         getServer().getPluginManager().registerEvents(
@@ -222,8 +191,6 @@ public final class SkillsPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (trimTable != null) trimTable.closeViews();
-        if (templateCopy != null) templateCopy.unregister();
         if (classMenu != null) classMenu.closeAll(getServer().getOnlinePlayers());
         if (classManager != null) {
             classManager.saveAll();
@@ -238,6 +205,5 @@ public final class SkillsPlugin extends JavaPlugin {
         modifierRegistry.load();
         getServer().getOnlinePlayers().forEach(modifierRefresh::refresh);
         runeRegistry.load();
-        templateCopy.register();
     }
 }

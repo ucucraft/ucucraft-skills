@@ -22,11 +22,11 @@ import org.bukkit.inventory.meta.ItemMeta;
 import java.util.concurrent.ThreadLocalRandom;
 
 /**
- * Level-4 passive: held or worn gear with trim-table levels (or a rune carved before 0.11) has a
+ * Level-4 passive: held or worn enchanted gear has a
  * chance to act one level higher. Scoped to what Bukkit's public API can pre-compute — Fortune
  * drops, melee Sharpness/Smite/Bane damage, Protection reduction, and Mending's repair amount
  * (which has no vanilla levels, so it's scaled instead). Every proc still fires its sound and
- * particle, so the passive is never silently inert; see docs/runesmith.md.
+ * particle, so the passive is never silently inert; see docs/enchanter.md.
  */
 public final class ResonanceService implements Listener {
 
@@ -34,17 +34,13 @@ public final class ResonanceService implements Listener {
     private final LangManager lang;
     private final ClassManager classManager;
     private final RuneService runes;
-    private final RuneRegistry registry;
-    private final EnchantmentGate gate;
 
     public ResonanceService(ConfigManager config, LangManager lang, ClassManager classManager,
-                            RuneService runes, RuneRegistry registry, EnchantmentGate gate) {
-        this.gate = gate;
+                            RuneService runes) {
         this.config = config;
         this.lang = lang;
         this.classManager = classManager;
         this.runes = runes;
-        this.registry = registry;
     }
 
     @EventHandler
@@ -54,11 +50,11 @@ public final class ResonanceService implements Listener {
             return;
         }
         ItemStack tool = player.getInventory().getItemInMainHand();
-        if (!trimmed(tool) || !roll()) {
+        if (!enchanted(tool) || !roll()) {
             return;
         }
         proc(player, tool);
-        if (!trimmed(tool, Enchantment.FORTUNE)) {
+        if (!enchanted(tool, Enchantment.FORTUNE)) {
             return;
         }
         Block block = event.getBlock();
@@ -76,21 +72,21 @@ public final class ResonanceService implements Listener {
     public void onDamage(EntityDamageByEntityEvent event) {
         if (event.getDamager() instanceof Player attacker && eligible(attacker)) {
             ItemStack weapon = attacker.getInventory().getItemInMainHand();
-            if (trimmed(weapon) && roll()) {
+            if (enchanted(weapon) && roll()) {
                 proc(attacker, weapon);
-                if (trimmed(weapon, Enchantment.SHARPNESS) || trimmed(weapon, Enchantment.SMITE)
-                        || trimmed(weapon, Enchantment.BANE_OF_ARTHROPODS)) {
+                if (enchanted(weapon, Enchantment.SHARPNESS) || enchanted(weapon, Enchantment.SMITE)
+                        || enchanted(weapon, Enchantment.BANE_OF_ARTHROPODS)) {
                     event.setDamage(event.getDamage() + 0.5);
                 }
             }
         }
         if (event.getEntity() instanceof Player victim && eligible(victim)) {
             for (ItemStack piece : victim.getInventory().getArmorContents()) {
-                if (!trimmed(piece) || !roll()) {
+                if (!enchanted(piece) || !roll()) {
                     continue;
                 }
                 proc(victim, piece);
-                if (trimmed(piece, Enchantment.PROTECTION)) {
+                if (enchanted(piece, Enchantment.PROTECTION)) {
                     event.setDamage(Math.max(0, event.getDamage() * 0.96));
                 }
             }
@@ -103,7 +99,7 @@ public final class ResonanceService implements Listener {
         if (!eligible(player)) {
             return;
         }
-        if (!trimmed(event.getItem(), Enchantment.MENDING) || !roll()) {
+        if (!enchanted(event.getItem(), Enchantment.MENDING) || !roll()) {
             return;
         }
         proc(player, event.getItem());
@@ -126,31 +122,12 @@ public final class ResonanceService implements Listener {
         return ThreadLocalRandom.current().nextDouble() < chance;
     }
 
-    /** Whether the trim table (or an old carve) gave this item this enchantment. */
-    private boolean trimmed(ItemStack item, Enchantment enchantment) {
-        if (item == null || item.isEmpty()) {
-            return false;
-        }
-        if (gate.earned(item, enchantment) > 0) {
-            return true;
-        }
-        return runes.hasRune(item) && enchantment.equals(registry.enchantmentOf(item, runes));
+    private static boolean enchanted(ItemStack item, Enchantment enchantment) {
+        return item != null && !item.isEmpty() && item.containsEnchantment(enchantment);
     }
 
-    /** Whether the item has any trim-table level or an old carved rune. */
-    private boolean trimmed(ItemStack item) {
-        if (item == null || item.isEmpty()) {
-            return false;
-        }
-        if (runes.hasRune(item)) {
-            return true;
-        }
-        for (Enchantment enchantment : item.getEnchantments().keySet()) {
-            if (gate.earned(item, enchantment) > 0) {
-                return true;
-            }
-        }
-        return false;
+    private static boolean enchanted(ItemStack item) {
+        return item != null && !item.isEmpty() && !item.getEnchantments().isEmpty();
     }
 
     private void proc(Player player, ItemStack item) {

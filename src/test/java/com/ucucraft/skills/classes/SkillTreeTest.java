@@ -27,8 +27,7 @@ class SkillTreeTest {
 
     @Test void everyClassHasOneRootAndSoundLinks() {
         var trees = shipped();
-        assertEquals(Set.of("warrior", "hunter", "thief", "blacksmith", "runesmith",
-                "fisher", "traveller", "cook", "harpooner"), trees.keySet());
+        assertEquals(Set.of("warrior", "hunter", "thief", "blacksmith", "runesmith", "harpooner"), trees.keySet());
         for (SkillTree tree : trees.values()) {
             assertEquals(1, tree.nodes().stream().filter(SkillTree.Node::root).count(), tree.classId());
             assertTrue(tree.nodes().size() - 1 > 4, tree.classId() + " must offer more nodes than points");

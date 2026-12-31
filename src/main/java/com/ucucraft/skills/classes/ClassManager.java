@@ -212,6 +212,9 @@ public final class ClassManager implements Listener {
         Player player = event.getPlayer();
         PlayerProfile profile = profile(player);
         SkillClass skillClass = registry.get(profile.classId());
+        if (retired(profile.classId())) {
+            offerChoice(player);
+        }
         if (skillClass != null) {
             skillClass.applyBonuses(player, profile.level());
             // The country may have reached a new era while they were away.
@@ -231,6 +234,43 @@ public final class ClassManager implements Listener {
         if (profile != null) {
             store.save(profile);
         }
+    }
+
+    /** A class taken out of the game ({@code retired-classes}). Its players pick another and keep their level. */
+    public boolean retired(String classId) {
+        return classId != null && registry.get(classId) == null
+                && config.raw().getStringList("retired-classes").contains(classId);
+    }
+
+    /** The classes a player may still take, in menu order. */
+    public java.util.List<String> choices() {
+        return config.raw().getStringList("menu.order").stream().filter(registry::exists).toList();
+    }
+
+    public void offerChoice(Player player) {
+        PlayerProfile profile = profile(player);
+        lang.send(player, "class.retired", Map.of("class", lang.plain("class-names." + profile.classId()),
+                "level", String.valueOf(profile.level())));
+        for (String id : choices()) {
+            lang.send(player, "class.retired-choice", Map.of("id", id, "class", lang.plain(registry.get(id).displayNameKey())));
+        }
+    }
+
+    /** Swaps a retired class for another at the same level and XP. False when the player's class isn't retired. */
+    public boolean choose(Player player, String classId) {
+        PlayerProfile profile = profile(player);
+        if (!retired(profile.classId()) || !choices().contains(classId)) {
+            return false;
+        }
+        int level = profile.level();
+        double xp = profile.xp();
+        assign(player, classId);
+        profile.level(level);
+        profile.xp(xp);
+        registry.get(classId).applyBonuses(player, level);
+        applyTree(player);
+        store.save(profile);
+        return true;
     }
 
     public boolean assign(Player player, String classId) {

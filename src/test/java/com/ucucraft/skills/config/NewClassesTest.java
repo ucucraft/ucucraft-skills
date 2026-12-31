@@ -8,11 +8,11 @@ import java.util.List;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
-/** A config.yml from before the four newest classes still gets them, and keeps what its owner changed. */
+/** A config.yml from before the newest class still gets them, and keeps what its owner changed. */
 class NewClassesTest {
     private final YamlConfiguration shipped = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
 
-    private static final List<String> NEW = List.of("fisher", "traveller", "cook", "harpooner");
+    private static final List<String> NEW = List.of("harpooner");
 
     private YamlConfiguration old() {
         var config = YamlConfiguration.loadConfiguration(new File("src/main/resources/config.yml"));
@@ -35,7 +35,7 @@ class NewClassesTest {
             assertTrue(config.getStringList("menu.order").contains(id));
             assertEquals(shipped.getString("menu.colours." + id), config.getString("menu.colours." + id, "none"));
         }
-        assertEquals(3, config.getDouble("xp.fisher.common", 0));
+        assertEquals(4, config.getDouble("xp.harpooner.trident-kill", 0));
         assertEquals(0.5, config.getDouble("harpooner.attack-speed", 0));
         assertEquals("minecraft:stick", trees.get("warrior").node("strike").icon());
     }

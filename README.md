@@ -1,6 +1,6 @@
 # UCUCraft Skills
 
-Optional player professions with class scrolls, smithing and stacked trim enchanting.
+Optional player professions with class scrolls, smithing and enchanting.
 
 Targets Paper 26.4 and Java 25. Build from this checkout with `sh gradlew build`.
 
@@ -30,6 +30,6 @@ Targets Paper 26.4 and Java 25. Build from this checkout with `sh gradlew build`
 
 ## Messages
 
-Chat messages use the `[Skills]` prefix in blue (`[Навички]` in Ukrainian). Hunter aim, rune procs, trim table hints, minigame prompts and the damage readout use the action bar and mark it for the [Weather season line](https://github.com/ucucraft/ucucraft-map/blob/main/CONVENTIONS.md#sharing-the-action-bar). The sequence memory minigame shows its sequence as a title, an exception the conventions allow for gameplay displays. `lang/en.yml` and `lang/uk.yml` hold the text; pick one with `language` in `config.yml`. New keys are added to an existing file on startup and edited values are kept.
+Chat messages use the `[Skills]` prefix in blue (`[Навички]` in Ukrainian). Hunter aim, resonance procs, enchanting hints, minigame prompts and the damage readout use the action bar and mark it for the [Weather season line](https://github.com/ucucraft/ucucraft-map/blob/main/CONVENTIONS.md#sharing-the-action-bar). The sequence memory minigame shows its sequence as a title, an exception the conventions allow for gameplay displays. `lang/en.yml` and `lang/uk.yml` hold the text; pick one with `language` in `config.yml`. New keys are added to an existing file on startup and edited values are kept.
 
 [Architecture](docs/architecture.md) · [Profession guides](docs)
