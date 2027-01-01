@@ -102,6 +102,7 @@ Checked on a local server on 2026-12-31 with a simulated player: 20 enchants wit
 
 - [ ] Each class gains XP from its own work (see docs/levels.md) and the gain shows on the action bar
 - [ ] Spawner and spawn-egg mobs give no XP
+- [ ] Regional mobs, pirates, invaders and sea monsters give XP (checked on a local server with a simulated player), and an invasion does not level a class too fast
 - [ ] A citizen of a Stone Age country stops at level 1 with a full bar and is told the era for level 2
 - [ ] When the country reaches Copper Age, the level comes on the next XP gain or rejoin
 - [ ] The class menu shows "Level N of 5", the points to spend and the era the next level needs

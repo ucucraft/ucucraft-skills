@@ -42,7 +42,9 @@ All amounts are in `xp.<class>.<source>`. A class only gets XP from the sources 
 | Enchanter (`runesmith`) | `enchant`, `bind`, `unbind`, `strip` | 6, 8, 5, 15 | Enchanting at the table (times the button, 1 to 3), putting a book on gear in an anvil, moving an enchantment to a book, stripping a curse |
 
 Mobs from spawners, trial spawners, spawn eggs, commands or breeding never give XP, so mob farms
-can't level a class. Killing players gives nothing. Each gain shows on the action bar.
+can't level a class. Mobs from UcucraftMobs count: regional mobs, pirates, invasions, swarms and sea monsters
+are told apart from other plugins' spawns by the `ucucraftmobs:origin` tag, and sea monsters, which use
+harmless animals' bodies, by `ucucraftmobs:hostile`. Killing players gives nothing. Each gain shows on the action bar.
 
 XP per level is `base-xp * multiplier^(level - 1)`: 200, 320, 512 and 819, or 1851 in all from
 level 1 to 5.
