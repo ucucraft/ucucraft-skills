@@ -16,6 +16,16 @@ Hold a melee weapon, spear, tool or piece of armor in the main hand and the hamm
 
 What a modifier is for and its numbers are worded in `forge.for` and `forge.stat` of the language files. A modifier a server added itself shows its best star's name.
 
+## Repair
+
+The first line of the forge window mends worn gear. It takes the material an anvil would (the item's `repairable` component), from the smith's inventory, and the same four strikes. It spends no forge and no experience levels, and leaves modifier, crafting bonus and enchantments alone, so it also works on gear whose forges are used up. Custom items that merely look like an ingot don't count as material. Gear no material mends, such as tridents, has no such line.
+
+- `smithing.repair.full-cost` (2) is the material for gear about to break; less wear takes less, at least one.
+- `smithing.repair.least` (0.4) is the share of the wear mended at score 0. It grows evenly to all of it at 100.
+- `smithing.repair.xp-from` (25) is the percent of wear from which mending gives `xp.blacksmith.repair` (8) class XP.
+
+The material is spent when the hammering starts. Walking off scores the strikes made so far; changing the item in hand mends nothing. Repair needs the window, so it is missing without Countries or with `smithing.choice.enabled: false`. The code is [GearRepair](../src/main/java/com/ucucraft/skills/smithing/GearRepair.java).
+
 ## Gear a blacksmith crafts
 
 Weapons, spears, tools and armor a blacksmith crafts are better by `smithing.craft-bonus` percent for their level (2.5, 5, 7.5, 10, 15): attack damage, digging speed, armor and toughness, and durability. The lore names the smith. The bonus stays through forging and works for anyone. A tool upgraded on the smithing table takes the new material's numbers with the bonus and the modifier on top.

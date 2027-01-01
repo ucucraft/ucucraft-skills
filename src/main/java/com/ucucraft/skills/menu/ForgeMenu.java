@@ -3,6 +3,7 @@ package com.ucucraft.skills.menu;
 import com.ucucraft.skills.classes.ClassManager;
 import com.ucucraft.skills.config.ConfigManager;
 import com.ucucraft.skills.lang.LangManager;
+import com.ucucraft.skills.smithing.GearRepair;
 import com.ucucraft.skills.smithing.GearType;
 import com.ucucraft.skills.smithing.ModifierRegistry;
 import com.ucucraft.skills.smithing.ModifierService;
@@ -49,16 +50,17 @@ public final class ForgeMenu implements SmithingManager.Chooser {
     }
 
     @Override
-    public void open(Player player, ItemStack gear, int used, int max, Consumer<String> choose) {
-        ForgeScreen.Job job = job(player, gear, used, max);
+    public void open(Player player, ItemStack gear, int used, int max, GearRepair.Offer repair, Consumer<String> choose, Runnable mend) {
+        ForgeScreen.Job job = job(player, gear, used, max, repair);
         host.openMenu(player, new ForgeScreen(new ForgeScreen.Model() {
             @Override public ForgeScreen.Job job() { return job; }
             @Override public String text(String key, Map<String, String> placeholders) { return plain(lang.component(key, placeholders)); }
             @Override public void forge(String id) { choose.accept(id); }
+            @Override public void repair() { mend.run(); }
         }));
     }
 
-    private ForgeScreen.Job job(Player player, ItemStack gear, int used, int max) {
+    private ForgeScreen.Job job(Player player, ItemStack gear, int used, int max, GearRepair.Offer repair) {
         int level = classes.profile(player).level();
         var thresholds = config.raw().getIntegerList("smithing.game.stars");
         int masterpiece = config.raw().getInt("smithing.game.masterpiece", 90);
@@ -68,13 +70,13 @@ public final class ForgeMenu implements SmithingManager.Chooser {
                         l -> config.raw().getInt("smithing.levels." + Math.clamp(l, 1, 4) + ".max-tier", 2),
                         (key, values) -> plain(lang.component(key, values))))
                 .toList();
-        return new ForgeScreen.Job(gearName(player, gear), gear.getType().getKey().toString(), used, max, level,
-                modifiers.modifierId(gear), modifiers.modifierTier(gear), options);
+        return new ForgeScreen.Job(name(player, gear.effectiveName()), gear.getType().getKey().toString(), used, max, level,
+                modifiers.modifierId(gear), modifiers.modifierTier(gear), options,
+                repair == null ? null : new ForgeScreen.Repair(name(player, repair.material()), repair.worn(), repair.needs(), repair.has(), repair.least()));
     }
 
-    /** The item's name in the player's language where the server knows it. */
-    private String gearName(Player player, ItemStack gear) {
-        Component name = gear.effectiveName();
+    /** An item's name in the player's language where the server knows it. */
+    private static String name(Player player, Component name) {
         return plain(net.kyori.adventure.translation.GlobalTranslator.render(name, player.locale()));
     }
 

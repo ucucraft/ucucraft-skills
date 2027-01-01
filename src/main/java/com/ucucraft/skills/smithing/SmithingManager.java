@@ -44,9 +44,9 @@ public final class SmithingManager implements Listener, BlacksmithAccess {
     private SkillsPlugin plugin;
     private Chooser chooser;
 
-    /** The forge window. choose gets a modifier's id, or null for luck. */
+    /** The forge window. choose gets a modifier's id, or null for luck. repair is null for gear that can't be mended. */
     public interface Chooser {
-        void open(Player player, ItemStack gear, int used, int max, Consumer<String> choose);
+        void open(Player player, ItemStack gear, int used, int max, GearRepair.Offer repair, Consumer<String> choose, Runnable mend);
     }
 
     /** Without one, every forge is luck. */
@@ -111,36 +111,87 @@ public final class SmithingManager implements Listener, BlacksmithAccess {
         }
         // Masterwork and Grandmaster allow more forges on one item.
         int max = maxForges(player);
-        if (modifiers.rerollCount(gear) >= max) {
+        boolean window = chooser != null && config.raw().getBoolean("smithing.choice.enabled", true);
+        var repair = window ? repair(player, gear) : null;
+        // Worn gear can be mended when its forges are used up.
+        if (modifiers.rerollCount(gear) >= max && (repair == null || repair.worn() == 0)) {
             lang.send(player, "smithing.reroll-limit", Map.of("max", String.valueOf(max)));
             return;
         }
         var pool = registry.forgeable(type, modifiers.modifierId(gear));
-        if (pool.isEmpty()) {
+        if (pool.isEmpty() && repair == null) {
             lang.send(player, "smithing.no-modifier");
             return;
         }
         if (games.playing(player)) return;
-        if (chooser == null || !config.raw().getBoolean("smithing.choice.enabled", true)) {
+        if (!window) {
             forge(player, gear, type, null);
             return;
         }
         ItemStack shown = unworn(gear);
         Location anvil = event.getClickedBlock().getLocation();
-        chooser.open(player, gear.clone(), modifiers.rerollCount(gear), max, id ->
-                // The window gives the player's hands and place back first.
-                plugin.getServer().getScheduler().runTaskLater(plugin, () -> chosen(player, anvil, shown, id), 5));
+        // The window gives the player's hands and place back first.
+        chooser.open(player, gear.clone(), modifiers.rerollCount(gear), max, repair,
+                id -> plugin.getServer().getScheduler().runTaskLater(plugin, () -> chosen(player, anvil, shown, id), 5),
+                () -> plugin.getServer().getScheduler().runTaskLater(plugin, () -> mend(player, anvil, shown), 5));
+    }
+
+    private GearRepair.Offer repair(Player player, ItemStack gear) {
+        return !config.raw().getBoolean("smithing.repair.enabled", true) ? null
+                : GearRepair.offer(player, gear, config.raw().getInt("smithing.repair.full-cost", 2), least());
+    }
+
+    private double least() {
+        return config.raw().getDouble("smithing.repair.least", 0.4);
+    }
+
+    /** Whether the smith still stands at the anvil with the gear the window was opened for. */
+    private boolean ready(Player player, Location anvil, ItemStack shown) {
+        return player.isOnline() && !player.isDead() && unworn(player.getInventory().getItemInMainHand()).equals(shown)
+                && player.getWorld().equals(anvil.getWorld()) && player.getLocation().distanceSquared(anvil.toCenterLocation()) < 49
+                && Tag.ANVIL.isTagged(anvil.getBlock().getType()) && canForge(player) && !games.playing(player);
+    }
+
+    /** Hammers the wear out. The material is spent when the hammering starts, like a forge. */
+    private void mend(Player player, Location anvil, ItemStack shown) {
+        ItemStack gear = player.getInventory().getItemInMainHand();
+        var offer = ready(player, anvil, shown) ? repair(player, gear) : null;
+        if (offer == null || !offer.open()) {
+            lang.send(player, "smithing.game-dropped");
+            return;
+        }
+        boolean worth = offer.worn() >= config.raw().getInt("smithing.repair.xp-from", 25);
+        GearRepair.pay(player, gear, offer.needs());
+        if (!config.raw().getBoolean("smithing.game.enabled", true)) {
+            mended(player, gear, 100, worth);
+            return;
+        }
+        games.start(player, "forge", result -> {
+            ItemStack now = player.getInventory().getItemInMainHand();
+            if (!player.isOnline() || !unworn(now).equals(shown)) {
+                lang.send(player, "smithing.game-dropped");
+                return;
+            }
+            mended(player, now, result.score(), worth);
+        });
+    }
+
+    private void mended(Player player, ItemStack gear, int score, boolean worth) {
+        int percent = GearRepair.mend(gear, score, least());
+        player.getInventory().setItemInMainHand(gear);
+        player.showTitle(Title.title(lang.component("smithing.repair-title", Map.of("percent", String.valueOf(percent))),
+                lang.component("smithing.game-score", Map.of("score", String.valueOf(score))),
+                Title.Times.times(Duration.ZERO, Duration.ofSeconds(3), Duration.ofMillis(500))));
+        lang.send(player, "smithing.repair-done", Map.of("percent", String.valueOf(percent)));
+        if (worth) classes.award(player, "repair");
     }
 
     /** The forge picked in the window, if everything is still as it was when the window opened. */
     private void chosen(Player player, Location anvil, ItemStack shown, String id) {
-        if (!player.isOnline() || player.isDead()) return;
         ItemStack gear = player.getInventory().getItemInMainHand();
         Modifier modifier = id == null ? null : registry.get(id);
         GearType type = GearType.of(gear.getType());
-        boolean same = unworn(gear).equals(shown) && player.getWorld().equals(anvil.getWorld())
-                && player.getLocation().distanceSquared(anvil.toCenterLocation()) < 49 && Tag.ANVIL.isTagged(anvil.getBlock().getType());
-        if (!same || !canForge(player) || games.playing(player) || modifiers.rerollCount(gear) >= maxForges(player)
+        if (!ready(player, anvil, shown) || modifiers.rerollCount(gear) >= maxForges(player)
                 || id != null && (modifier == null || !modifier.positive() || !modifier.appliesTo(type)
                 || classes.profile(player).level() < levelFor(modifier.rarity()))) {
             lang.send(player, "smithing.game-dropped");

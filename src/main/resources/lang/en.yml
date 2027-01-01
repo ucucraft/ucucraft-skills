@@ -89,6 +89,8 @@ smithing:
   game-kept: "<gray>Your hammering: <yellow><score></yellow> of 100. The old stars stay"
   game-dropped: "<red>You put the work down before it was finished."
   reroll-done: "<green>Reforged into <name> <green>quality!"
+  repair-title: "<green>Repaired <yellow><percent>%</yellow> of the wear"
+  repair-done: "<green>You hammer out <yellow><percent>%</yellow> of the wear."
   fix-need-level: "<red>Fixing debuffs needs a level <yellow><level></yellow> blacksmith."
   fix-done: "<green>You hammer out the flaws — the debuff is gone."
   # Lore line shown on modified gear. <name> = proxy name, <tier> = star rating.
@@ -278,7 +280,7 @@ menu:
     blacksmith:
       summary: "Forges modifiers onto weapons, tools and armour with a hammer at an anvil."
       find: "Heartland, Glacier and Dunesea variants, fishing treasure"
-      earn: "forging and fixing gear"
+      earn: "forging and repairing gear"
     runesmith:
       summary: "Enchants past level I at the table, and joins books to gear at the anvil."
       find: "Silverbirch, Palehollow and Geodehaven variants, fishing treasure"
@@ -482,6 +484,14 @@ forge:
   locked: "Your smith needs level <level>"
   go: "Hammer"
   go-tip: "Spends one forge and starts four strikes"
+  repair: "Repair"
+  repair-worn: "<worn>% worn"
+  repair-whole: "Not worn"
+  repair-body: "Hammering mends the wear: <least>% of it at worst, all of it for a perfect score. It spends no forge and no experience levels. Modifier and enchantments stay."
+  repair-cost: "Takes <needs> × <material>. You have <has>."
+  repair-go: "Repair"
+  repair-tip: "Spends the material and starts four strikes"
+  spent: "No forges left"
   # What each modifier is for; a modifier without a line shows its best name.
   for:
     keen: "Damage and speed"

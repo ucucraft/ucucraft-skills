@@ -16,7 +16,8 @@ import java.util.Set;
 /** Refreshes unedited files from earlier releases on the first start of the balance update. */
 public final class BalanceDefaults {
     private static final Map<String, Set<String>> PREVIOUS = Map.ofEntries(
-            Map.entry("config.yml", Set.of("063d3600ea78ab833342e4b41b91e04c0667cfab66b81c99478969d496165d29",
+            Map.entry("config.yml", Set.of("244c13e16f5f9d1ec75267ed329eba20a3a0aa31122c805cbba48768ea2b174b",
+                    "063d3600ea78ab833342e4b41b91e04c0667cfab66b81c99478969d496165d29",
                     "6b7ca350279c10d6914babe60a56c0d2006711409f06bcbb0c9a8099daba8a24",
                     "c3addff25e41f67039d2386b8918fbc3d65a300f1a30d69e9b9aeb0cebb618d6",
                     "c4c4127201776697b25987fc2058c4908e7531cb9e33e73a10ede6b66006176f",
@@ -25,7 +26,8 @@ public final class BalanceDefaults {
                     "64dde35b7a961ccf87efb9e80bbce17677cc3a2fc2694da11c197dd75f8125dd",
                     "1fb92b19a33ec846c3969ef6fc10f3932fa5ca684c7bc749de8e5198a2eb4c6e",
                     "9fb951e7f1df0d799bd6fc1b1de990c15a34fce8fa54bd03eaf7f9664f3fa291")),
-            Map.entry("lang/en.yml", Set.of("7c7a8ea54c48f3f6dbce8d403c7c239bc1adcb4342a5b68459d79ed2be646e9f",
+            Map.entry("lang/en.yml", Set.of("acc103c64d592ce1f4338c3fdc0fd516239d44ecead984509c8a29cc0e2e5a62",
+                    "7c7a8ea54c48f3f6dbce8d403c7c239bc1adcb4342a5b68459d79ed2be646e9f",
                     "a74ee955c4adf0160a28a2c574e15f59a17477a9ebfb07872f2db8d547b08956",
                     "4ffc91014edb46de76d3489c78c648aad7de16e6b04d354bf1229d1478c9b471",
                     "7d4a69e75ebd3f5373c4dc05eca45cb33f3ff87feaee4b232406660d225bfb84",
@@ -33,7 +35,8 @@ public final class BalanceDefaults {
                     "8bbedf0861a50f076991dd602898f7cdf553351f479b271cc930e8a86abc72be",
                     "1f130dd9bece90d41e2f1dcfbba7edfb9c98ee98a1544335664b481d34997d48",
                     "1d52738e885c75c35cbfa8c7cca3c7eddc1ddcaff256893661266f8d9314a93c")),
-            Map.entry("lang/uk.yml", Set.of("b67d6625a517d9f745c14e76f4af6614f1d7e49ed7da01498b26f1f1f6cfdc4c",
+            Map.entry("lang/uk.yml", Set.of("9c615e4fb7aca5888d83dfdc03890fdf3894e460c729856be710989ca645b2ee",
+                    "b67d6625a517d9f745c14e76f4af6614f1d7e49ed7da01498b26f1f1f6cfdc4c",
                     "bab2f1cfe38bcdb3502fa88f3a73c698c441a2fd67c4363086f0f5def2369e5c",
                     "be5f301bbb2de4323e607aa44b169f7efe59c1f9702c18a8241f36c66bf931b4",
                     "1f40ec6881ca75ee1b03a269d980e6c43b210ad27d44fc5c77d7e597c4ab4120",

@@ -44,6 +44,7 @@ xp:
   blacksmith:
     forge: 25
     fix: 10
+    repair: 8         # gear worn by smithing.repair.xp-from percent or more
   runesmith:
     enchant: 6        # per table button: the third gives three times this
     bind: 8           # an enchanted book put on gear at an anvil
@@ -241,6 +242,14 @@ smithing:
   # Gear a blacksmith crafts is this many percent better, by class level: damage, digging speed,
   # protection and durability. Empty turns it off.
   craft-bonus: [2.5, 5, 7.5, 10, 15]
+  # Mending worn gear in the forge window, with the material an anvil would take. full-cost is how much of it
+  # gear about to break takes; less wear takes less, at least one. least is the share of the wear that even
+  # the worst hammering mends, a perfect one mends all. Takes no forge and no experience levels.
+  repair:
+    enabled: true
+    full-cost: 2
+    least: 0.4
+    xp-from: 25
   # How often luck brings a modifier against the others for the same gear, by the rarity in its file.
   # Hunters' bows use these too.
   rarity-weights: {common: 10, uncommon: 6, rare: 3}

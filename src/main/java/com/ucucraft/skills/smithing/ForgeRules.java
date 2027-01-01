@@ -35,6 +35,17 @@ public final class ForgeRules {
         return cell >= zoneStart && cell < zoneStart + zoneWidth ? Strike.GOOD : Strike.MISS;
     }
 
+    /** How much material mending takes: full for gear about to break, less for less wear, never nothing. */
+    public static int repairCost(int wear, int durability, int full) {
+        return wear <= 0 ? 0 : Math.max(1, Math.ceilDiv(wear * Math.max(1, full), Math.max(1, durability)));
+    }
+
+    /** How much of the wear this score mends: least of it for 0, all of it for 100. */
+    public static int mended(int wear, int score, double least) {
+        double share = Math.clamp(least, 0, 1) + (1 - Math.clamp(least, 0, 1)) * Math.clamp(score, 0, 100) / 100;
+        return wear <= 0 ? 0 : Math.clamp(Math.round(wear * share), 1, wear);
+    }
+
     /**
      * The least score that gives this many stars at a level's limit: 0 for the first star, -1 when
      * even a masterpiece falls short.

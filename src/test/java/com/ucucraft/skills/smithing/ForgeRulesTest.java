@@ -54,4 +54,16 @@ class ForgeRulesTest {
         }
         assertEquals(shipped.getIntegerList("minigames.forge.zones").size(), shipped.getDoubleList("minigames.forge.speeds").size());
     }
+
+    @Test void mendingCostsByWearAndPaysByScore() {
+        assertEquals(0, ForgeRules.repairCost(0, 1561, 2));
+        assertEquals(1, ForgeRules.repairCost(1, 1561, 2));
+        assertEquals(1, ForgeRules.repairCost(780, 1561, 2));
+        assertEquals(2, ForgeRules.repairCost(781, 1561, 2));
+        assertEquals(2, ForgeRules.repairCost(1560, 1561, 2));
+        assertEquals(400, ForgeRules.mended(1000, 0, .4));
+        assertEquals(700, ForgeRules.mended(1000, 50, .4));
+        assertEquals(1000, ForgeRules.mended(1000, 100, .4));
+        assertEquals(1, ForgeRules.mended(1, 0, .4));
+    }
 }

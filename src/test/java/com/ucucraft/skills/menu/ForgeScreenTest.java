@@ -72,6 +72,44 @@ class ForgeScreenTest {
         assertEquals(Arrays.asList((String) null), model.forged);
     }
 
+    @Test void wornGearIsMended() throws IOException {
+        for (String locale : List.of("en", "uk")) {
+            var ui = open(new FakeModel(locale, "armor", 4, null, 0));
+            click(ui, "option-repair");
+            preview(ui, locale + "-forge-repair-short");
+            press(ui);
+            assertTrue(ui.isOpen(), "one ingot of two is not enough");
+
+            var model = new FakeModel(locale, "tool", 4, "precise", 3).with(7, new ForgeScreen.Repair("Diamond", 100, 2, 64, 40));
+            ui = open(model);
+            preview(ui, locale + "-forge-repair-spent");
+            click(ui, "option-precise");
+            preview(ui, locale + "-forge-spent");
+            press(ui);
+            assertTrue(ui.isOpen() && model.forged.isEmpty(), "no forges left");
+            click(ui, "option-repair");
+            click(ui, "forge-go");
+            assertFalse(ui.isOpen());
+            assertEquals(1, model.repaired);
+
+            ui = open(new FakeModel(locale, "weapon", 4, null, 0).with(0, new ForgeScreen.Repair("Diamond", 0, 0, 3, 40)));
+            click(ui, "option-repair");
+            preview(ui, locale + "-forge-repair-whole");
+            press(ui);
+            assertTrue(ui.isOpen(), "nothing to mend");
+        }
+    }
+
+    /** Clicks the button even where it is greyed out. */
+    private static void press(UiSession ui) {
+        var go = ui.frame().hitById("forge-go");
+        if (go == null) return;
+        ui.pointer(go.bounds().cx(), go.bounds().cy());
+        settle(ui);
+        ui.click(Node.Click.PRIMARY);
+        settle(ui);
+    }
+
     private static void click(UiSession ui, String id) {
         var hit = ui.frame().hitById(id);
         assertNotNull(hit, id);
@@ -106,7 +144,8 @@ class ForgeScreenTest {
     private static final class FakeModel implements ForgeScreen.Model {
         final YamlConfiguration lang;
         final List<String> forged = new ArrayList<>();
-        final ForgeScreen.Job job;
+        ForgeScreen.Job job;
+        int repaired;
 
         FakeModel(String locale, String gear, int level, String current, int stars) {
             lang = YamlConfiguration.loadConfiguration(new File("src/main/resources/lang/" + locale + ".yml"));
@@ -134,7 +173,7 @@ class ForgeScreenTest {
                     config.getInt("smithing.choice.levels." + yaml.getString("rarity")), list));
             }
             options.sort(Comparator.comparingInt(ForgeScreen.Option::level));
-            job = new ForgeScreen.Job("Relentless Diamond Chestplate", "minecraft:diamond_chestplate", 2, 7, level, current, stars, options);
+            job = new ForgeScreen.Job("Relentless Diamond Chestplate", "minecraft:diamond_chestplate", 2, 7, level, current, stars, options, new ForgeScreen.Repair("Netherite Ingot", 74, 2, 1, 40));
         }
 
         private static int score(YamlConfiguration config, int star, int level) {
@@ -144,6 +183,12 @@ class ForgeScreenTest {
 
         @Override public ForgeScreen.Job job() { return job; }
         @Override public void forge(String id) { forged.add(id); }
+        @Override public void repair() { repaired++; }
+
+        FakeModel with(int used, ForgeScreen.Repair repair) {
+            job = new ForgeScreen.Job(job.gear(), job.icon(), used, job.max(), job.level(), job.current(), job.stars(), job.options(), repair);
+            return this;
+        }
 
         @Override public String text(String key, Map<String, String> placeholders) {
             String value = lang.getString(key);

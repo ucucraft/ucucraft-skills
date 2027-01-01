@@ -19,7 +19,7 @@ import static net.kyori.adventure.text.Component.text;
 
 /**
  * The forge window: every modifier the gear in hand can get, what each star of it gives and what it
- * takes. The smith picks one and hammers at it, or trusts to luck.
+ * takes. The smith picks one and hammers at it, trusts to luck, or mends the wear.
  */
 final class ForgeScreen extends Screen {
 
@@ -29,10 +29,15 @@ final class ForgeScreen extends Screen {
         String text(String key, Map<String, String> placeholders);
         /** Starts the hammering; null is luck. The window is closed already. */
         void forge(String id);
+        /** Starts the hammering that mends the gear. The window is closed already. */
+        void repair();
     }
 
     /** The gear on the anvil. current is its modifier's id or null, stars how many of it. */
-    record Job(String gear, String icon, int used, int max, int level, String current, int stars, List<Option> options) {}
+    record Job(String gear, String icon, int used, int max, int level, String current, int stars, List<Option> options, Repair repair) {}
+
+    /** Mending: percent of the gear worn off, the material it takes and the player has, and the percent of the wear any hammering mends. Null where it can't be mended. */
+    record Repair(String material, int worn, int needs, int has, int least) {}
 
     /** A modifier: what it is for, the smith level that can pick it, and its stars from the first. */
     record Option(String id, String name, int level, List<Star> stars) {}
@@ -45,11 +50,13 @@ final class ForgeScreen extends Screen {
 
     private final Model model;
     private String selected;
-    private boolean luck;
+    private boolean luck, mending;
 
     ForgeScreen(Model model) {
         this.model = model;
-        this.selected = model.job().current();
+        Job job = model.job();
+        this.selected = job.current();
+        this.mending = job.repair() != null && job.used() >= job.max();
     }
 
     @Override public Component title() { return text(t("forge.title")); }
@@ -69,8 +76,10 @@ final class ForgeScreen extends Screen {
 
     private Box list(UiSession ui, Job job, float width, float height) {
         int count = job.options().size() + 1, rows = Math.ceilDiv(count, 2);
-        float cellW = (width - 8 - GAP) / 2, cellH = Math.min(22, (height - 8 - GAP * (rows - 1)) / rows);
+        int lines = rows + (job.repair() == null ? 0 : 1);
+        float cellW = (width - 8 - GAP) / 2, cellH = Math.min(22, (height - 8 - GAP * (lines - 1)) / lines);
         var column = ui.kit().sunken().id("options").width(width).padding(4).gap(GAP);
+        if (job.repair() != null) column.add(repairCell(ui, job.repair(), width - 8, cellH));
         for (int r = 0; r < rows; r++) {
             var row = Box.row().gap(GAP);
             for (int i = r * 2; i < Math.min(count, r * 2 + 2); i++) {
@@ -85,8 +94,8 @@ final class ForgeScreen extends Screen {
         Kit kit = ui.kit();
         boolean open = job.level() >= option.level(), has = option.id().equals(job.current());
         var cell = tile(ui, "option-" + option.id(), option.name(), open ? kit.c("text") : kit.c("text-dim"), w, h, has || !open ? 26 : 9,
-            option.id().equals(selected) && !luck, () -> {
-                luck = false;
+            option.id().equals(selected) && !luck && !mending, () -> {
+                luck = mending = false;
                 selected = option.id();
             });
         if (has) cell.background(Argb.mix(kit.c("surface"), GOLD, .25)).add(kit.text("★".repeat(job.stars())).color(GOLD).scale(.6f));
@@ -95,7 +104,17 @@ final class ForgeScreen extends Screen {
     }
 
     private Box luckCell(UiSession ui, float w, float h) {
-        return tile(ui, "option-luck", t("forge.luck"), ui.kit().c("accent"), w, h, 9, luck, () -> luck = true);
+        return tile(ui, "option-luck", t("forge.luck"), ui.kit().c("accent"), w, h, 9, luck && !mending, () -> {
+            luck = true;
+            mending = false;
+        });
+    }
+
+    private Box repairCell(UiSession ui, Repair repair, float w, float h) {
+        Kit kit = ui.kit();
+        String worn = repair.worn() == 0 ? t("forge.repair-whole") : t("forge.repair-worn", "worn", repair.worn());
+        return tile(ui, "option-repair", t("forge.repair"), kit.c("accent"), w, h, 70, mending, () -> mending = true)
+            .add(kit.text(worn).color(repair.worn() == 0 ? kit.c("text-dim") : kit.c("text-muted")).scale(.6f));
     }
 
     private static Box tile(UiSession ui, String id, String name, int color, float w, float h, float taken, boolean on, Runnable pick) {
@@ -115,6 +134,7 @@ final class ForgeScreen extends Screen {
         Kit kit = ui.kit();
         float inner = width - 14;
         var card = kit.card().id("details").width(width).padding(6, 7).gap(4);
+        if (mending) return repairDetails(ui, job.repair(), card, inner);
         Option option = luck ? null : job.options().stream().filter(o -> o.id().equals(selected)).findFirst().orElse(null);
         if (option == null) {
             card.add(kit.text(t(luck ? "forge.luck" : "forge.pick")).color(kit.c("accent")),
@@ -137,15 +157,30 @@ final class ForgeScreen extends Screen {
         }
         card.add(Spacer.of(0).grow(1));
         if (option != null || luck) {
-            boolean open = luck || job.level() >= option.level();
-            if (!open) card.add(kit.text(t("forge.locked", "level", option.level())).color(kit.c("warning")).scale(.7f).minScale(.5f));
+            boolean left = job.used() < job.max(), open = left && (luck || job.level() >= option.level());
+            if (left && !open) card.add(kit.text(t("forge.locked", "level", option.level())).color(kit.c("warning")).scale(.7f).minScale(.5f));
             String id = luck ? null : option.id();
-            card.add(kit.primary("forge-go", text(t("forge.go")), text(t("forge.go-tip")), !open ? null : () -> {
+            card.add(kit.primary("forge-go", text(t(left ? "forge.go" : "forge.spent")), text(t("forge.go-tip")), !open ? null : () -> {
                 ui.close();
                 model.forge(id);
             }));
         }
         return card;
+    }
+
+    private Box repairDetails(UiSession ui, Repair repair, Box card, float inner) {
+        Kit kit = ui.kit();
+        boolean worn = repair.worn() > 0, enough = repair.has() >= repair.needs();
+        card.add(kit.text(t("forge.repair")).color(kit.c("accent")),
+            kit.paragraph(t("forge.repair-body", "least", repair.least()), "text").scale(.8f).preferredWidth(inner).maxLines(8));
+        if (worn) card.add(kit.paragraph(t("forge.repair-cost", "needs", repair.needs(), "material", repair.material(), "has", repair.has()),
+            enough ? "text-muted" : "warning").scale(.8f).preferredWidth(inner).maxLines(3));
+        else card.add(kit.text(t("forge.repair-whole")).color(kit.c("text-muted")).scale(.8f));
+        return card.add(Spacer.of(0).grow(1)).add(kit.primary("forge-go", text(t("forge.repair-go")), text(t("forge.repair-tip")),
+            !worn || !enough ? null : () -> {
+                ui.close();
+                model.repair();
+            }));
     }
 
     private String t(String key, Object... pairs) {

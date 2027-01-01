@@ -48,11 +48,12 @@ Checked with bots on a scratch server on 2026-12-25: someone without a class and
 
 **Kind:** Needs testing · **Environment:** with UcucraftItems
 
-Checked on a local server on 2027-01-01 with a simulated player: craft bonus by level, the window, a locked rare modifier, a picked one at full score, no stars lost on a bad try, a swapped item, wear, ore drops and a netherite upgrade.
+Checked on a local server on 2027-01-01 with a simulated player: craft bonus by level, the window, a locked rare modifier, a picked one at full score, no stars lost on a bad try, a swapped item, wear, ore drops and a netherite upgrade. Repair the same way: full and zero score, used-up forges, too little material, a swapped item, rose gold.
 
 - [ ] The forge at the anvil with the hammer, following [docs/blacksmith.md](docs/blacksmith.md)
 - [ ] The strike bar in the middle of the screen: readable, its cells equally wide, and fair to hit with normal ping
 - [ ] The first strike after the window closes isn't taken by the click that closed it
+- [ ] Repair in the forge window: the price is clear, and it is worth bringing gear to a smith instead of using an anvil or Mending
 - [ ] Is picking any modifier, plus 15% from a level 5 smith's crafting, too strong in fights between countries
 - [ ] Netherite Temper (level 5, after Tempered Skin): each piece of diamond armour adds 1 toughness and 0.1 knockback resistance to the blacksmith, and taking a piece off, resetting the tree or changing class takes it away
 - [ ] The same diamond armour gives nobody else the bonus
