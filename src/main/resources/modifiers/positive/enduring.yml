@@ -1,0 +1,21 @@
+# Wears out slower: wear is the share of durability loss skipped.
+positive: true
+categories: [weapon, spear, tool, armor]
+rarity: uncommon
+tiers:
+  1:
+    name: "<gray>Hardened</gray>"
+    work:
+      wear: 0.15
+  2:
+    name: "<white>Enduring</white>"
+    work:
+      wear: 0.25
+  3:
+    name: "<aqua>Unyielding</aqua>"
+    work:
+      wear: 0.35
+  4:
+    name: "<gold>Everlasting</gold>"
+    work:
+      wear: 0.45

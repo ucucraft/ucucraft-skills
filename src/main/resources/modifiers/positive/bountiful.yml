@@ -1,0 +1,21 @@
+# bounty: the chance that an ore drops one more.
+positive: true
+categories: [tool]
+rarity: rare
+tiers:
+  1:
+    name: "<gray>Lucky</gray>"
+    work:
+      bounty: 0.06
+  2:
+    name: "<white>Generous</white>"
+    work:
+      bounty: 0.1
+  3:
+    name: "<aqua>Bountiful</aqua>"
+    work:
+      bounty: 0.15
+  4:
+    name: "<gold>Motherlode</gold>"
+    work:
+      bounty: 0.2

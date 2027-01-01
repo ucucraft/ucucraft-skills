@@ -54,6 +54,10 @@ public final class ModifierRegistry {
             "modifiers/positive/jousting.yml",
             "modifiers/positive/phalanx.yml",
             "modifiers/positive/vanguard.yml",
+            "modifiers/positive/enduring.yml",
+            "modifiers/positive/bountiful.yml",
+            "modifiers/positive/warlike.yml",
+            "modifiers/positive/toiling.yml",
             "modifiers/negative/dull.yml",
             "modifiers/negative/brittle.yml",
             "modifiers/negative/heavy.yml",
@@ -92,7 +96,15 @@ public final class ModifierRegistry {
             "1dfe30a24b9d06fd1a20a87f06921d00543fc88f10b675b824e68f7ff584ecd3" /* braced */,
             "5cb61740c569753ffadc0a3352b7d69573331698034ff35c98df318fa4defe4b" /* stalking */,
             "2d51349d9a0f3e43fdb54995150bb276d4bf2d6e2a42b45c0476685b94645b23" /* hawkeye */,
-            "a8b45d0a57af172d5d9e8bca265583b9b3c9f7219739f7d4d8681ed9d959bd12" /* rapid */);
+            "a8b45d0a57af172d5d9e8bca265583b9b3c9f7219739f7d4d8681ed9d959bd12" /* rapid */,
+            // before the forge window (2027-01-01)
+            "812aa6010a5457202e86d1a80fa3551f9114fba33ecfdb5785e01d10cbe261e9" /* tidal */,
+            "cf5c9f5704da3ddca22ff7b25856b513ec60cbda84b6e11681c8d5b55517791e" /* feathered */,
+            "11a3f2324f67383b3082d1b79534b486aead63023a737ea61f44a76df2cee72c" /* seaworthy */,
+            "dca5b2275073dae5da3eabaa41ff6cf70fe8198b1251b0bbd0dd7b9cdc03ebbd" /* steadfast */,
+            "5044dcc41b6ab791f138677ab3e7c856b9985efc7bb72bc655e0a5544ed7364a" /* heatproof */,
+            "8b19b7a64c06ca41b9ceba193957043905863682744b358d3770eb4e09b5080c" /* silent */,
+            "38a61bbb7070461b4c9c9c5e3b301fbefa2fa0cefbb3510c0a247e6ff44c4173" /* precise */);
 
     private final Plugin plugin;
     private final Map<String, Modifier> byId = new LinkedHashMap<>();
@@ -183,7 +195,8 @@ public final class ModifierRegistry {
             tiers.put(tier, new ModifierTier(tier,
                     s.getString("name", id),
                     parseAttributes(id, s.getConfigurationSection("attributes")),
-                    new SpearWork(s.getDouble("spear.reach"), s.getDouble("spear.charge"), s.getInt("spear.ready"))));
+                    new SpearWork(s.getDouble("spear.reach"), s.getDouble("spear.charge"), s.getInt("spear.ready")),
+                    new GearWork(s.getDouble("work.wear"), s.getDouble("work.bounty"))));
         }
         if (tiers.isEmpty()) {
             plugin.getLogger().warning("Modifier '" + id + "' defines no valid tiers, skipping.");

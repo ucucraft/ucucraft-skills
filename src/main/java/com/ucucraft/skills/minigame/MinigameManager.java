@@ -97,7 +97,7 @@ public final class MinigameManager implements Listener {
         }
         MinigameSession session = new MinigameSession(this, player, game, onComplete, settings);
         active.put(player, session);
-        lang.send(player, "minigame.starting", Map.of("game", game.id()));
+        if (onComplete == null) lang.send(player, "minigame.starting", Map.of("game", game.id()));
         game.start(session);
         return true;
     }

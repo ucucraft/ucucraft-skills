@@ -7,15 +7,19 @@ tiers:
     name: "<gray>Quiet</gray>"
     attributes:
       sneaking_speed: 0.04
+      movement_speed: 0.001
   2:
     name: "<white>Silent</white>"
     attributes:
       sneaking_speed: 0.06
+      movement_speed: 0.0015
   3:
     name: "<aqua>Shadowed</aqua>"
     attributes:
       sneaking_speed: 0.09
+      movement_speed: 0.002
   4:
     name: "<gold>Phantom</gold>"
     attributes:
       sneaking_speed: 0.12
+      movement_speed: 0.003

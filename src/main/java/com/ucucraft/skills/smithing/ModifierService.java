@@ -11,6 +11,7 @@ import org.bukkit.attribute.AttributeModifier;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.EquipmentSlotGroup;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.Damageable;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.bukkit.persistence.PersistentDataContainer;
 import org.bukkit.persistence.PersistentDataType;
@@ -32,6 +33,8 @@ public final class ModifierService {
     private final NamespacedKey rerollKey;
     private final NamespacedKey makerKey;
     private final NamespacedKey spearKey;
+    private final NamespacedKey craftKey;
+    private final NamespacedKey crafterKey;
 
     public ModifierService(Plugin plugin, LangManager lang) {
         this.plugin = plugin;
@@ -42,6 +45,8 @@ public final class ModifierService {
         this.rerollKey = new NamespacedKey(plugin, "reroll_count");
         this.makerKey = new NamespacedKey(plugin, "maker");
         this.spearKey = new NamespacedKey(plugin, "spear_base");
+        this.craftKey = new NamespacedKey(plugin, "craft_bonus");
+        this.crafterKey = new NamespacedKey(plugin, "crafter");
     }
 
     /** Applies (or replaces) a modifier on the item, updating attributes, name and lore, signed by its maker. */
@@ -61,7 +66,7 @@ public final class ModifierService {
         pdc.set(tierKey, PersistentDataType.INTEGER, tier);
         pdc.set(debuffKey, PersistentDataType.BOOLEAN, !modifier.positive());
 
-        attributes(data, GearType.slotOf(item.getType())).forEach(meta::addAttributeModifier);
+        expected(item, meta, data).forEach(e -> meta.addAttributeModifier(e.getKey(), e.getValue()));
 
         Component proxy = lang.parse(data.name(), Map.of()).decoration(TextDecoration.ITALIC, false);
         meta.displayName(proxy.append(Component.text(" "))
@@ -70,24 +75,93 @@ public final class ModifierService {
         pdc.set(makerKey, PersistentDataType.STRING, maker.getUniqueId() + " " + maker.getName());
         List<Component> lore = new ArrayList<>();
         lore.add(lang.component("smithing.modifier-lore", Map.of("name", data.name(), "tier", stars(tier, modifier.maxTier()))));
-        lore.addAll(effects(data.spear()));
+        lore.addAll(effects(data));
         lore.add(lang.component("smithing.maker-lore", Map.of("player", maker.getName())));
+        craftLine(pdc).ifPresent(lore::add);
         meta.lore(lore.stream().map(line -> line.decoration(TextDecoration.ITALIC, false)).toList());
 
         item.setItemMeta(meta);
         work(item, data.spear());
     }
 
-    /** The changes of a spear that its tooltip doesn't list by itself, one line each. */
-    private List<Component> effects(SpearWork work) {
+    /**
+     * Marks gear a blacksmith crafted: bonus is the share its damage, digging speed, protection and
+     * durability are better by. It stays through every forge.
+     */
+    public void craft(ItemStack item, double bonus, Player smith) {
+        ItemMeta meta = item.getItemMeta();
+        if (!item.isDataOverridden(DataComponentTypes.ATTRIBUTE_MODIFIERS)) {
+            meta.setAttributeModifiers(item.getType().getDefaultAttributeModifiers());
+        }
+        PersistentDataContainer pdc = meta.getPersistentDataContainer();
+        pdc.set(craftKey, PersistentDataType.DOUBLE, bonus);
+        pdc.set(crafterKey, PersistentDataType.STRING, smith.getName());
+        expected(item, meta, null).forEach(e -> meta.addAttributeModifier(e.getKey(), e.getValue()));
+        if (meta instanceof Damageable worn) {
+            int durability = worn.hasMaxDamage() ? worn.getMaxDamage() : item.getType().getMaxDurability();
+            worn.setMaxDamage((int) Math.round(durability * (1 + bonus)));
+        }
+        List<Component> lore = meta.hasLore() ? new ArrayList<>(meta.lore()) : new ArrayList<>();
+        craftLine(pdc).ifPresent(line -> lore.add(line.decoration(TextDecoration.ITALIC, false)));
+        meta.lore(lore);
+        item.setItemMeta(meta);
+    }
+
+    public boolean isSmithMade(ItemStack item) {
+        return read(item, craftKey, PersistentDataType.DOUBLE) != null;
+    }
+
+    private java.util.Optional<Component> craftLine(PersistentDataContainer pdc) {
+        Double bonus = pdc.get(craftKey, PersistentDataType.DOUBLE);
+        return bonus == null ? java.util.Optional.empty() : java.util.Optional.of(lang.component("smithing.craft-lore", Map.of(
+                "value", number(bonus * 100), "player", pdc.getOrDefault(crafterKey, PersistentDataType.STRING, "?"))));
+    }
+
+    /**
+     * A tool or weapon made into another material on the smithing table keeps the old material's numbers
+     * once it has any of ours. This gives it the new material's own, with the work on top.
+     */
+    public boolean remake(ItemStack item) {
+        Double bonus = read(item, craftKey, PersistentDataType.DOUBLE);
+        String id = modifierId(item);
+        GearType type = GearType.of(item.getType());
+        if (bonus == null && id == null || type == null || type == GearType.ARMOR) return false;
+        if (type == GearType.SPEAR) {
+            item.resetData(DataComponentTypes.ATTACK_RANGE);
+            item.resetData(DataComponentTypes.KINETIC_WEAPON);
+        }
+        ItemMeta meta = item.getItemMeta();
+        meta.getPersistentDataContainer().remove(spearKey);
+        meta.setAttributeModifiers(item.getType().getDefaultAttributeModifiers());
+        if (bonus != null && meta instanceof Damageable worn) {
+            worn.setMaxDamage((int) Math.round(item.getType().getMaxDurability() * (1 + bonus)));
+        }
+        if (id != null && meta.hasDisplayName()) {
+            // The name was written out as "<modifier> <item>"; its first part is the modifier's.
+            Component shown = meta.displayName();
+            if (shown.children().size() >= 2) {
+                List<Component> parts = new ArrayList<>(shown.children());
+                parts.set(parts.size() - 1, Component.translatable(item.getType()));
+                meta.displayName(shown.children(parts));
+            }
+        }
+        item.setItemMeta(meta);
+        return true;
+    }
+
+    /** What the item's tooltip doesn't list by itself, one line each. */
+    private List<Component> effects(ModifierTier data) {
+        SpearWork work = data.spear();
         List<Component> lines = new ArrayList<>();
         if (work.reach() != 0) lines.add(lang.component("smithing.spear-reach", Map.of("value", number(work.reach()))));
         if (work.charge() != 0) lines.add(lang.component("smithing.spear-charge", Map.of("value", number(work.charge() * 100))));
         if (work.ready() != 0) lines.add(lang.component("smithing.spear-ready", Map.of("value", number(work.ready() / 20.0))));
+        if (data.work().wear() != 0) lines.add(lang.component("smithing.work-wear", Map.of("value", number(data.work().wear() * 100))));
+        if (data.work().bounty() != 0) lines.add(lang.component("smithing.work-bounty", Map.of("value", number(data.work().bounty() * 100))));
         return lines;
     }
 
-    private static String number(double value) {
+    static String number(double value) {
         return new java.math.BigDecimal(value).setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString();
     }
 
@@ -114,27 +188,64 @@ public final class ModifierService {
      * stay as they are. Returns whether anything changed; a modifier that no longer exists is left alone.
      */
     public boolean refresh(ItemStack item, ModifierRegistry registry) {
-        Modifier modifier = registry.get(modifierId(item));
+        String id = modifierId(item);
+        Modifier modifier = registry.get(id);
         ModifierTier data = modifier == null ? null : modifier.tier(modifierTier(item));
-        if (data == null) {
+        if (data == null && (id != null || !isSmithMade(item))) {
             return false;
         }
-        boolean reworked = work(item, data.spear());
+        boolean reworked = data != null && work(item, data.spear());
         ItemMeta meta = item.getItemMeta();
-        Map<Attribute, AttributeModifier> now = new HashMap<>();
-        for (Map.Entry<Attribute, AttributeModifier> e : ourAttributes(meta)) {
-            now.put(e.getKey(), e.getValue());
-        }
-        if (now.equals(attributes(data, GearType.slotOf(item.getType())))) {
+        var expected = expected(item, meta, data);
+        if (java.util.Set.copyOf(ourAttributes(meta)).equals(java.util.Set.copyOf(expected))) {
             return reworked;
         }
         if (!item.isDataOverridden(DataComponentTypes.ATTRIBUTE_MODIFIERS)) {
             meta.setAttributeModifiers(item.getType().getDefaultAttributeModifiers());
         }
         removeOurAttributes(meta);
-        attributes(data, GearType.slotOf(item.getType())).forEach(meta::addAttributeModifier);
+        expected.forEach(e -> meta.addAttributeModifier(e.getKey(), e.getValue()));
         item.setItemMeta(meta);
         return true;
+    }
+
+    /** Every attribute modifier of ours the item should carry: its modifier's (data may be null) and its maker's bonus. */
+    private List<Map.Entry<Attribute, AttributeModifier>> expected(ItemStack item, ItemMeta meta, ModifierTier data) {
+        EquipmentSlotGroup slot = GearType.slotOf(item.getType());
+        List<Map.Entry<Attribute, AttributeModifier>> out = new ArrayList<>();
+        if (data != null) attributes(data, slot).forEach((attribute, modifier) -> out.add(Map.entry(attribute, modifier)));
+        Double bonus = meta.getPersistentDataContainer().get(craftKey, PersistentDataType.DOUBLE);
+        if (bonus == null) return out;
+        craftBonus(GearType.of(item.getType()), item.getType().name().endsWith("_AXE"), bonus,
+                attribute -> own(item, meta, attribute)).forEach((attribute, amount) -> out.add(Map.entry(attribute, new AttributeModifier(
+                new NamespacedKey(plugin, "craft_" + attribute.getKey().getKey() + "_" + slot), amount,
+                AttributeModifier.Operation.ADD_NUMBER, slot))));
+        return out;
+    }
+
+    /** The maker's bonus in numbers; own gives what the item itself adds to an attribute. */
+    static Map<Attribute, Double> craftBonus(GearType type, boolean axe, double bonus, java.util.function.ToDoubleFunction<Attribute> own) {
+        Map<Attribute, Double> out = new HashMap<>();
+        if (type == GearType.WEAPON || type == GearType.SPEAR || axe) {
+            // A hand deals 1 by itself, and the tooltip counts it in.
+            out.put(Attribute.ATTACK_DAMAGE, bonus * (1 + own.applyAsDouble(Attribute.ATTACK_DAMAGE)));
+        }
+        if (type == GearType.TOOL) out.put(Attribute.BLOCK_BREAK_SPEED, bonus);
+        if (type == GearType.ARMOR) {
+            out.put(Attribute.ARMOR, bonus * own.applyAsDouble(Attribute.ARMOR));
+            out.put(Attribute.ARMOR_TOUGHNESS, bonus * own.applyAsDouble(Attribute.ARMOR_TOUGHNESS));
+        }
+        out.replaceAll((attribute, amount) -> Math.round(amount * 1000) / 1000.0);
+        out.values().removeIf(amount -> amount <= 0);
+        return out;
+    }
+
+    /** What the item adds to an attribute without our work. */
+    private double own(ItemStack item, ItemMeta meta, Attribute attribute) {
+        Multimap<Attribute, AttributeModifier> all = meta.hasAttributeModifiers() ? meta.getAttributeModifiers()
+                : item.getType().getDefaultAttributeModifiers();
+        return all.get(attribute).stream().filter(m -> !ours(m) && m.getOperation() == AttributeModifier.Operation.ADD_NUMBER)
+                .mapToDouble(AttributeModifier::getAmount).sum();
     }
 
     /**
@@ -163,7 +274,8 @@ public final class ModifierService {
         pdc.remove(debuffKey);
         pdc.remove(makerKey);
         meta.displayName(null);
-        meta.lore(null);
+        meta.lore(craftLine(pdc).map(line -> List.of(line.decoration(TextDecoration.ITALIC, false))).orElse(null));
+        expected(item, meta, null).forEach(e -> meta.addAttributeModifier(e.getKey(), e.getValue()));
         item.setItemMeta(meta);
         work(item, SpearWork.NONE);
     }
@@ -211,11 +323,14 @@ public final class ModifierService {
         if (modifiers == null) {
             return List.of();
         }
-        String namespace = plugin.getName().toLowerCase(java.util.Locale.ROOT);
         return modifiers.entries().stream()
-                .filter(e -> e.getValue().getKey().getNamespace().equals(namespace)
-                        && e.getValue().getKey().getKey().startsWith("mod_"))
+                .filter(e -> ours(e.getValue()))
                 .map(e -> Map.entry(e.getKey(), e.getValue())).toList();
+    }
+
+    private boolean ours(AttributeModifier modifier) {
+        NamespacedKey key = modifier.getKey();
+        return key.getNamespace().equals(idKey.getNamespace()) && (key.getKey().startsWith("mod_") || key.getKey().startsWith("craft_"));
     }
 
     private void removeOurAttributes(ItemMeta meta) {

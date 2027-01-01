@@ -232,7 +232,16 @@ smithing:
   # Forge with a hammer at an anvil, starting at blacksmith level 1.
   reroll:
     max-rerolls: 5
-  # How often a modifier comes up against the others for the same gear, by the rarity in its file.
+  # The forge window: the smith picks the modifier and the hammering decides its stars. levels is the
+  # smith level from which modifiers of each rarity can be picked; "Trust to luck" there can bring any
+  # of them at any level. Off, or without Countries (which draws the window): always luck.
+  choice:
+    enabled: true
+    levels: {common: 1, uncommon: 2, rare: 3}
+  # Gear a blacksmith crafts is this many percent better, by class level: damage, digging speed,
+  # protection and durability. Empty turns it off.
+  craft-bonus: [2.5, 5, 7.5, 10, 15]
+  # How often luck brings a modifier against the others for the same gear, by the rarity in its file.
   # Hunters' bows use these too.
   rarity-weights: {common: 10, uncommon: 6, rare: 3}
   # Forging is a game of hammer strikes (minigames.forge) scored 0 to 100: the better the strikes,

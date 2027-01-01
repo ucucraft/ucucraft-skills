@@ -1,0 +1,21 @@
+# Melee damage from armor: a full set of four stars gives +1.8.
+positive: true
+categories: [armor]
+rarity: rare
+tiers:
+  1:
+    name: "<gray>Spiked</gray>"
+    attributes:
+      attack_damage: 0.15
+  2:
+    name: "<white>Warlike</white>"
+    attributes:
+      attack_damage: 0.25
+  3:
+    name: "<aqua>Bloodthirsty</aqua>"
+    attributes:
+      attack_damage: 0.35
+  4:
+    name: "<gold>Warlord</gold>"
+    attributes:
+      attack_damage: 0.45

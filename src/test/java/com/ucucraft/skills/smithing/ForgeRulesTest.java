@@ -29,6 +29,21 @@ class ForgeRulesTest {
         assertEquals(Strike.MISS, ForgeRules.judge(15, 10, 5));
     }
 
+    /** What the window promises for a score is what the hammering gives. */
+    @Test void theWindowAndTheHammerAgree() {
+        List<Integer> needed = shipped.getIntegerList("smithing.game.stars");
+        for (int cap = 1; cap <= 4; cap++) {
+            for (int stars = 1; stars <= 5; stars++) {
+                int score = ForgeRules.scoreFor(stars, needed, cap, 90);
+                if (score < 0) assertTrue(ForgeRules.stars(100, needed, cap, 90) < stars, cap + " " + stars);
+                else {
+                    assertTrue(ForgeRules.stars(score, needed, cap, 90) >= stars, cap + " " + stars);
+                    if (score > 0) assertTrue(ForgeRules.stars(score - 1, needed, cap, 90) < stars, cap + " " + stars);
+                }
+            }
+        }
+    }
+
     @Test void betterPlayGivesMoreStars() {
         List<Integer> needed = shipped.getIntegerList("smithing.game.stars");
         int masterpiece = shipped.getInt("smithing.game.masterpiece");

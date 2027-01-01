@@ -8,18 +8,22 @@ tiers:
     attributes:
       oxygen_bonus: 1.0
       water_movement_efficiency: 0.05
+      armor: 0.2
   2:
     name: "<white>Seaworthy</white>"
     attributes:
       oxygen_bonus: 1.5
       water_movement_efficiency: 0.08
+      armor: 0.3
   3:
     name: "<aqua>Deepwater</aqua>"
     attributes:
       oxygen_bonus: 2.0
       water_movement_efficiency: 0.12
+      armor: 0.4
   4:
     name: "<gold>Abyssborn</gold>"
     attributes:
       oxygen_bonus: 3.0
       water_movement_efficiency: 0.16
+      armor: 0.5

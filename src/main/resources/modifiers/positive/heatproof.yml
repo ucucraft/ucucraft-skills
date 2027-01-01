@@ -7,15 +7,19 @@ tiers:
     name: "<gray>Tempered</gray>"
     attributes:
       burning_time: -0.1
+      armor_toughness: 0.3
   2:
     name: "<white>Heatproof</white>"
     attributes:
       burning_time: -0.15
+      armor_toughness: 0.5
   3:
     name: "<aqua>Fireproof</aqua>"
     attributes:
       burning_time: -0.2
+      armor_toughness: 0.75
   4:
     name: "<gold>Dragonhide</gold>"
     attributes:
       burning_time: -0.25
+      armor_toughness: 1.0

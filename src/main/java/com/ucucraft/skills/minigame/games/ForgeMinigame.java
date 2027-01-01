@@ -6,11 +6,13 @@ import com.ucucraft.skills.minigame.MinigameSession;
 import com.ucucraft.skills.smithing.ForgeRules;
 import com.ucucraft.skills.smithing.ForgeRules.Strike;
 import com.ucucraft.skills.util.ActionBars;
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ThreadLocalRandom;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.sound.Sound;
+import net.kyori.adventure.title.Title;
 import org.bukkit.Location;
 import org.bukkit.Particle;
 import org.bukkit.configuration.ConfigurationSection;
@@ -25,6 +27,8 @@ public final class ForgeMinigame implements Minigame {
     private static final int PAUSE = 10;
     /** The most a slow connection is made up for, in ticks. */
     private static final int MAX_LAG = 6;
+
+    private static final Title.Times TIMES = Title.Times.times(Duration.ZERO, Duration.ofMillis(600), Duration.ofMillis(150));
 
     private static final class State {
         int width;
@@ -62,7 +66,7 @@ public final class ForgeMinigame implements Minigame {
         st.pause = PAUSE;
         session.state(st);
         aim(st);
-        session.manager().lang().send(session.player(), "minigame.forge-prompt");
+        ActionBars.send(session.player(), session.manager().lang().component("minigame.forge-prompt"));
         session.track(session.manager().plugin().getServer().getScheduler()
                 .runTaskTimer(session.manager().plugin(), () -> tick(session), 1, 1).getTaskId());
     }
@@ -123,19 +127,19 @@ public final class ForgeMinigame implements Minigame {
 
     private void render(MinigameSession session, State st) {
         int marker = st.last != null ? st.frozen : ForgeRules.cell(st.tick, st.speed(), st.width);
-        StringBuilder bar = new StringBuilder("<dark_gray>[");
+        // One glyph for every cell, so the bar keeps its width while the marker runs.
+        StringBuilder bar = new StringBuilder();
         for (int i = 0; i < st.width; i++) {
-            Strike there = ForgeRules.judge(i, st.zoneStart, st.zone());
-            if (i == marker) bar.append("<white><bold>◆</bold></white>");
-            else bar.append(switch (there) {
+            bar.append(i == marker ? "<white>▮</white>" : switch (ForgeRules.judge(i, st.zoneStart, st.zone())) {
                 case PERFECT -> "<yellow>▮</yellow>";
                 case GOOD -> "<#e8762c>▮</#e8762c>";
-                case MISS -> "▬";
+                case MISS -> "<dark_gray>▮</dark_gray>";
             });
         }
         var lang = session.manager().lang();
         String word = st.last == null ? "<gray>" + Math.min(st.strike + 1, st.zones.size()) + "/" + st.zones.size() + "</gray>"
                 : lang.plain("minigame.forge-" + st.last.name().toLowerCase(java.util.Locale.ROOT));
-        ActionBars.send(session.player(), lang.parse(bar + "]</dark_gray> " + word, Map.of()));
+        // In the middle of the screen: open chat covers the line above the hotbar.
+        session.player().showTitle(Title.title(lang.parse(word, Map.of()), lang.parse(bar.toString(), Map.of()), TIMES));
     }
 }

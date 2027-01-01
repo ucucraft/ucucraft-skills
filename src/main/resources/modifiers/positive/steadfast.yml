@@ -8,18 +8,22 @@ tiers:
     attributes:
       knockback_resistance: 0.05
       explosion_knockback_resistance: 0.06
+      armor: 0.2
   2:
     name: "<white>Steadfast</white>"
     attributes:
       knockback_resistance: 0.07
       explosion_knockback_resistance: 0.1
+      armor: 0.3
   3:
     name: "<aqua>Immovable</aqua>"
     attributes:
       knockback_resistance: 0.085
       explosion_knockback_resistance: 0.14
+      armor: 0.4
   4:
     name: "<gold>Mountainous</gold>"
     attributes:
       knockback_resistance: 0.1
       explosion_knockback_resistance: 0.18
+      armor: 0.5

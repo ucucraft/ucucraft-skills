@@ -32,7 +32,7 @@ target to score a hit; each pass is one round and there are `beats` rounds. Win 
 visual — the optional `sound` only adds hit/miss feedback.
 
 ### forge
-A marker runs along a bar and back while a hot zone glows somewhere on it. Left-click strikes: the zone is worth 60, its middle cell 100, anything else or no click 0. `zones` lists the zone width of each strike and `speeds` the cells per tick. The score is the average. The player's ping (up to 6 ticks) is taken off the marker's position.
+Drawn as a title, so open chat doesn't cover it. A marker runs along a bar and back while a hot zone glows somewhere on it. Left-click strikes: the zone is worth 60, its middle cell 100, anything else or no click 0. `zones` lists the zone width of each strike and `speeds` the cells per tick. The score is the average. The player's ping (up to 6 ticks) is taken off the marker's position.
 
 ### sequence
 Shows a sequence of `start-length` numbers (1–4) as an on-screen **title** for `show-ms`; type it back

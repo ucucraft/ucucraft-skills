@@ -39,6 +39,8 @@ tiers:
   change them: `reach` adds blocks to jabs and charges, `charge` is the share of extra charge damage (0.1 is 10%), `ready` is
   how many ticks sooner a lowered spear can hit. The item's lore names these. The spear's own numbers are kept in its PDC
   (`spear_base`), so another forge starts from them ([`SpearWork`](../src/main/java/com/ucucraft/skills/smithing/SpearWork.java)).
+- **work** — what no attribute covers ([`GearEffects`](../src/main/java/com/ucucraft/skills/smithing/GearEffects.java)): `wear` is the share of
+  durability loss skipped, `bounty` the chance that an ore drops one more (not with Silk Touch). The lore names these.
 - Negative modifiers use the same schema with negative amounts (place them in `negative/`).
 
 Tiers need not start at 1 or be contiguous, but rolls only ever pick tiers a modifier actually
@@ -47,14 +49,14 @@ modifiers under the `ucucraftskills` namespace, so re-rolling or fixing never st
 
 ## Rarity
 
-A forge picks among the modifiers for the gear by weight: `smithing.rarity-weights` in `config.yml`, by default common 10, uncommon 6, rare 3. Hunters' bows use the same weights. Stars don't depend on rarity.
+At the anvil rarity sets the smith level that can pick a modifier (`smithing.choice.levels`). Luck picks among the modifiers for the gear by weight: `smithing.rarity-weights` in `config.yml`, by default common 10, uncommon 6, rare 3. Hunters' bows use the same weights. Stars don't depend on rarity.
 
 | Gear | Common | Uncommon | Rare |
 |---|---|---|---|
-| Weapon | cleaving, crushing | keen, frenzied | brutal, lunging |
-| Spear | phalanx, vanguard | pointed, darting, poised | long-shaft, jousting |
-| Tool | swift-digging, tidal | precise, light-haft | far-reach |
-| Armor | feathered, heatproof, seaworthy, silent | reinforced, steadfast | warding, swift-stride |
+| Weapon | cleaving, crushing | keen, frenzied, enduring | brutal, lunging |
+| Spear | phalanx, vanguard | pointed, darting, poised, enduring | long-shaft, jousting |
+| Tool | swift-digging, tidal | precise, light-haft, enduring | far-reach, bountiful |
+| Armor | feathered, heatproof, seaworthy, silent | reinforced, steadfast, enduring, toiling | warding, swift-stride, warlike |
 | Bow | braced, stalking | hawkeye | rapid |
 
 ## How a tier gets chosen

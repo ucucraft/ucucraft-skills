@@ -59,6 +59,7 @@ public final class SkillsPlugin extends JavaPlugin {
     private com.ucucraft.skills.smithing.ModifierRefresh modifierRefresh;
     private RuneRegistry runeRegistry;
     private com.ucucraft.skills.menu.ClassMenu classMenu;
+    private com.ucucraft.skills.menu.ForgeMenu forgeMenu;
 
     @Override
     public void onEnable() {
@@ -96,11 +97,15 @@ public final class SkillsPlugin extends JavaPlugin {
         ModifierService modifierService = new ModifierService(this, lang);
         modifierRefresh = new com.ucucraft.skills.smithing.ModifierRefresh(modifierService, modifierRegistry);
         getServer().getPluginManager().registerEvents(modifierRefresh, this);
+        getServer().getPluginManager().registerEvents(
+                new com.ucucraft.skills.smithing.GearEffects(modifierService, modifierRegistry), this);
         ModifierRoller modifierRoller = new ModifierRoller(configManager, modifierRegistry);
         if (getServer().getPluginManager().isPluginEnabled("UcucraftItems")) {
             try {
-                new SmithingManager(classManager, configManager, lang, modifierService, modifierRegistry, modifierRoller,
-                        minigameManager).register(this);
+                SmithingManager smithing = new SmithingManager(classManager, configManager, lang, modifierService, modifierRegistry,
+                        modifierRoller, minigameManager);
+                smithing.register(this);
+                connectForge(smithing, modifierService);
             } catch (NoClassDefFoundError missingHammerApi) {
                 getLogger().warning("Blacksmith hammer requires UcucraftItems 1.1.0 or later.");
             }
@@ -189,8 +194,18 @@ public final class SkillsPlugin extends JavaPlugin {
                 this, lang, classManager, classRegistry, scrollItem, minigameManager, damageMeter, classMenu));
     }
 
+    private void connectForge(SmithingManager smithing, ModifierService modifierService) {
+        try {
+            forgeMenu = com.ucucraft.skills.menu.ForgeMenu.connect(this, smithing, classManager, configManager, lang,
+                    modifierRegistry, modifierService);
+        } catch (NoClassDefFoundError noCountries) {
+            getLogger().info("Countries isn't installed: the forge has no window, and its modifiers stay luck.");
+        }
+    }
+
     @Override
     public void onDisable() {
+        if (forgeMenu != null) forgeMenu.closeAll(getServer().getOnlinePlayers());
         if (classMenu != null) classMenu.closeAll(getServer().getOnlinePlayers());
         if (classManager != null) {
             classManager.saveAll();

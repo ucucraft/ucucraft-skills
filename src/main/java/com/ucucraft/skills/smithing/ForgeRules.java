@@ -36,6 +36,17 @@ public final class ForgeRules {
     }
 
     /**
+     * The least score that gives this many stars at a level's limit: 0 for the first star, -1 when
+     * even a masterpiece falls short.
+     */
+    public static int scoreFor(int stars, List<Integer> thresholds, int levelCap, int masterpiece) {
+        if (stars <= 1) return 0;
+        if (stars == levelCap + 1) return masterpiece;
+        if (stars > levelCap || stars - 2 >= thresholds.size()) return -1;
+        return Math.min(thresholds.get(stars - 2), masterpiece);
+    }
+
+    /**
      * Stars for a score of 0 to 100: one, plus one for each threshold reached, up to what the
      * smith's level allows. A masterpiece goes one star beyond the level.
      */

@@ -48,7 +48,12 @@ Checked with bots on a scratch server on 2026-12-25: someone without a class and
 
 **Kind:** Needs testing · **Environment:** with UcucraftItems
 
+Checked on a local server on 2027-01-01 with a simulated player: craft bonus by level, the window, a locked rare modifier, a picked one at full score, no stars lost on a bad try, a swapped item, wear, ore drops and a netherite upgrade.
+
 - [ ] The forge at the anvil with the hammer, following [docs/blacksmith.md](docs/blacksmith.md)
+- [ ] The strike bar in the middle of the screen: readable, its cells equally wide, and fair to hit with normal ping
+- [ ] The first strike after the window closes isn't taken by the click that closed it
+- [ ] Is picking any modifier, plus 15% from a level 5 smith's crafting, too strong in fights between countries
 - [ ] Netherite Temper (level 5, after Tempered Skin): each piece of diamond armour adds 1 toughness and 0.1 knockback resistance to the blacksmith, and taking a piece off, resetting the tree or changing class takes it away
 - [ ] The same diamond armour gives nobody else the bonus
 - [ ] Modifier tiers roll as described in [docs/modifiers.md](docs/modifiers.md), names and lore show the modifier

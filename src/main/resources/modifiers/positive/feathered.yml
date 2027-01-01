@@ -8,18 +8,22 @@ tiers:
     attributes:
       safe_fall_distance: 1.0
       fall_damage_multiplier: -0.05
+      armor: 0.2
   2:
     name: "<white>Feathered</white>"
     attributes:
       safe_fall_distance: 1.5
       fall_damage_multiplier: -0.08
+      armor: 0.3
   3:
     name: "<aqua>Soaring</aqua>"
     attributes:
       safe_fall_distance: 2.0
       fall_damage_multiplier: -0.11
+      armor: 0.4
   4:
     name: "<gold>Weightless</gold>"
     attributes:
       safe_fall_distance: 2.5
       fall_damage_multiplier: -0.14
+      armor: 0.5

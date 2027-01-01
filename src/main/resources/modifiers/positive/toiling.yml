@@ -1,0 +1,21 @@
+# Digging speed from armor: a full set of four stars gives +24%.
+positive: true
+categories: [armor]
+rarity: uncommon
+tiers:
+  1:
+    name: "<gray>Worker's</gray>"
+    attributes:
+      block_break_speed: 0.02
+  2:
+    name: "<white>Miner's</white>"
+    attributes:
+      block_break_speed: 0.03
+  3:
+    name: "<aqua>Delver's</aqua>"
+    attributes:
+      block_break_speed: 0.045
+  4:
+    name: "<gold>Titan's</gold>"
+    attributes:
+      block_break_speed: 0.06
